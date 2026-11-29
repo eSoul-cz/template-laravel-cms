@@ -46,7 +46,10 @@ final readonly class GetPublishOverviewQueryHandler implements QueryHandlerInter
         );
     }
 
-    /** Empty cache (new deploy, cleared cache): estimated from the latest `updated_at`. */
+    /**
+     * Empty cache (new deploy, cleared cache): estimated from the latest `updated_at` of the pages the site shows or showed.
+     * A draft page and a pending revision (which never touches `pages`) are no change of the site.
+     */
     private function lastChangedAt(): ?CarbonImmutable
     {
         $cached = ContentChanges::cachedAt();
@@ -55,7 +58,7 @@ final readonly class GetPublishOverviewQueryHandler implements QueryHandlerInter
             return $cached;
         }
 
-        $latest = collect([Page::query()->max('updated_at'), SiteSetting::query()->max('updated_at')])
+        $latest = collect([Page::withTrashed()->affectingTheSite()->max('updated_at'), SiteSetting::query()->max('updated_at')])
             ->filter(static fn (mixed $value): bool => is_string($value))
             ->map(static fn (string $value): CarbonImmutable => CarbonImmutable::parse($value))
             ->max();
