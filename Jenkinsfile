@@ -29,7 +29,7 @@ laravelPipeline(
         typecheck: false,
         test: false,
         additionalTests: [
-            [name: 'Build', command: 'pnpm run build', env: [WAYFINDER_TYPES_PREGENERATED: 'true']],
+            [name: 'Build', command: 'pnpm run build', env: [PHP_ARTIFACTS_PREGENERATED: 'true']],
         ],
     ],
 

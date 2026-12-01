@@ -20,6 +20,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Forwarded headers are trusted only from the TRUSTED_PROXIES setting (empty trusts nobody).
         $middleware->replace(FrameworkTrustProxies::class, TrustProxies::class);
+
+        $middleware->web(append: [
+            // @esoul-slot web-middleware
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
