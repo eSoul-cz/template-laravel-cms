@@ -13,9 +13,9 @@ use RuntimeException;
  */
 final class InvalidPageContent extends RuntimeException
 {
-    /** @param  list<string>  $problems */
+    /** @param  list<Message>  $problems */
     public function __construct(public readonly array $problems)
     {
-        parent::__construct(implode("\n", $problems));
+        parent::__construct(Message::encode(...$problems));
     }
 }

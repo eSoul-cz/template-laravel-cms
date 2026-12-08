@@ -39,6 +39,6 @@ final readonly class RefreshPublishCommandHandler implements CommandHandlerInter
             ]);
         }
 
-        return new PublishOutcome($publish->id, $publish->status, $publish->message, $publish->build_ref);
+        return new PublishOutcome($publish->id, $publish->status, $publish->messageText(), $publish->build_ref);
     }
 }

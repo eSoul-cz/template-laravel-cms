@@ -10,6 +10,7 @@ use App\Infrastructure\Models\Page;
 use App\Infrastructure\Models\Site;
 use Esoul\LaravelCqrs\Facades\QueryBus;
 use Illuminate\Support\Facades\Storage;
+use Tests\Support\Problems;
 use Tests\Support\SampleContent;
 use Tests\Support\Sites;
 use Tests\TestCase;
@@ -20,8 +21,8 @@ final class ContentExporterTest extends TestCase
     {
         $problems = QueryBus::execute(new ExportContentQuery(Sites::main()->id))->problems;
 
-        self::assertContains('There is no published page in the default language.', $problems);
-        self::assertContains('The home page of the default language must be one of its published pages.', $problems);
+        self::assertContains('problems.export.noDefaultPage', Problems::flatten($problems));
+        self::assertContains('problems.export.defaultHomeMissing', Problems::flatten($problems));
     }
 
     public function test_only_published_pages_are_exported_in_order(): void
@@ -136,8 +137,8 @@ final class ContentExporterTest extends TestCase
         $site->locales()->where('locale', 'en')->firstOrFail()->update(['home_page_id' => Page::query()->where('slug', 'draft')->firstOrFail()->id]);
 
         self::assertContains(
-            'The home page of the default language must be one of its published pages.',
-            QueryBus::execute(new ExportContentQuery($site->id))->problems,
+            'problems.export.defaultHomeMissing',
+            Problems::flatten(QueryBus::execute(new ExportContentQuery($site->id))->problems),
         );
     }
 
@@ -149,8 +150,8 @@ final class ContentExporterTest extends TestCase
         $site->locales()->where('locale', 'cs')->firstOrFail()->update(['home_page_id' => null]);
 
         self::assertContains(
-            'The language cs has no home page: publish its home page, or offer the default home page in other languages.',
-            QueryBus::execute(new ExportContentQuery($site->id))->problems,
+            'problems.export.homeMissing{locale=cs}',
+            Problems::flatten(QueryBus::execute(new ExportContentQuery($site->id))->problems),
         );
     }
 
@@ -167,9 +168,9 @@ final class ContentExporterTest extends TestCase
             ['type' => 'carousel', 'data' => []],
         ], ['slug' => 'Bad Slug', 'title' => 'Broken']);
 
-        $problems = implode("\n", QueryBus::execute(new ExportContentQuery($site->id))->problems);
+        $problems = implode("\n", Problems::flatten(QueryBus::execute(new ExportContentQuery($site->id))->problems));
 
-        foreach (['Site settings (en)', 'contact e-mail', 'images/missing.png does not exist', 'Page "Bad Slug" (en)', 'single hyphens', 'heading is empty', 'file type text/', 'no alt text', 'unknown block type'] as $expected) {
+        foreach (['problems.where.siteSettings{locale=en}', 'problems.export.contactEmailInvalid', 'problems.export.fileMissing{path=images/missing.png}', 'problems.where.page{slug=Bad Slug,locale=en}', 'problems.export.slugShape', 'problems.export.headingEmpty', 'problems.export.fileTypeNotAllowed{mime=text/', 'problems.export.imageNoAlt', 'problems.export.blockTypeUnknown'] as $expected) {
             self::assertStringContainsString($expected, $problems);
         }
     }
@@ -179,7 +180,7 @@ final class ContentExporterTest extends TestCase
         $site = Sites::main();
         $site->settingsFor('en')->update(['site_name' => '']);
 
-        self::assertContains('Site settings (en): the site name is empty.', QueryBus::execute(new ExportContentQuery($site->id))->problems);
+        self::assertContains('problems.where.siteSettings{locale=en} » problems.export.siteNameEmpty', Problems::flatten(QueryBus::execute(new ExportContentQuery($site->id))->problems));
     }
 
     public function test_a_directory_as_an_image_is_a_problem_not_a_crash(): void
@@ -193,9 +194,9 @@ final class ContentExporterTest extends TestCase
             ['type' => 'image', 'data' => ['image' => 'images', 'alt' => 'A']],
         ], ['slug' => 'home', 'title' => 'Home', 'og_image' => 'images']);
 
-        $problems = implode("\n", QueryBus::execute(new ExportContentQuery($site->id))->problems);
+        $problems = implode("\n", Problems::flatten(QueryBus::execute(new ExportContentQuery($site->id))->problems));
 
-        self::assertStringContainsString('the file images does not exist', $problems);
+        self::assertStringContainsString('problems.export.fileMissing{path=images}', $problems);
     }
 
     /**

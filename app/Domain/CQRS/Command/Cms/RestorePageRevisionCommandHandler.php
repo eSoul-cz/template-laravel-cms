@@ -6,6 +6,7 @@ namespace App\Domain\CQRS\Command\Cms;
 
 use App\Application\Dto\Cms\SavedPage;
 use App\Domain\Cms\InvalidPageContent;
+use App\Domain\Cms\Message;
 use App\Domain\Cms\PageRevisionNotRestorable;
 use App\Domain\Cms\RevisionSource;
 use App\Domain\Cms\RevisionStatus;
@@ -43,7 +44,7 @@ final readonly class RestorePageRevisionCommandHandler implements CommandHandler
         $revision = PageRevision::query()->findOrFail($command->revisionId);
 
         if ($revision->status === RevisionStatus::Pending) {
-            throw new PageRevisionNotRestorable('This revision waits for approval: accept or reject it instead.');
+            throw new PageRevisionNotRestorable(new Message('problems.revision.pendingDecide'));
         }
 
         $this->revisions->assertSlugAvailable($revision);
@@ -60,7 +61,7 @@ final readonly class RestorePageRevisionCommandHandler implements CommandHandler
         }
 
         if (Page::query()->whereKey($revision->page_id)->doesntExist()) {
-            throw new PageRevisionNotRestorable('The page of this revision is deleted; an assistant does not bring deleted pages back.');
+            throw new PageRevisionNotRestorable(new Message('problems.revision.pageDeletedForAssistant'));
         }
 
         return $this->commandBus->dispatch(new ProposePageRevisionCommand(

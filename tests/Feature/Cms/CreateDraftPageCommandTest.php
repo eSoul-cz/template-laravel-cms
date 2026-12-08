@@ -23,6 +23,7 @@ use Esoul\LaravelCqrs\Facades\QueryBus;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\PageFixtures;
+use Tests\Support\Problems;
 use Tests\Support\SampleContent;
 use Tests\Support\Sites;
 use Tests\TestCase;
@@ -33,15 +34,15 @@ final class CreateDraftPageCommandTest extends TestCase
     public static function invalidContent(): array
     {
         return [
-            'blank title' => [['title' => '  '], 'The title is required.'],
-            'title of 256 characters' => [['title' => str_repeat('a', 256)], 'The title must be at most 255 characters.'],
-            'slug with capitals' => [['slug' => 'Pricing'], 'a-z, 0-9 and single hyphens'],
-            'slug with a double hyphen' => [['slug' => 'a--b'], 'a-z, 0-9 and single hyphens'],
-            'slug of 101 characters' => [['slug' => str_repeat('a', 101)], 'The slug must be at most 100 characters.'],
-            'description of 301 characters' => [['description' => str_repeat('a', 301)], 'The description must be at most 300 characters.'],
-            'unknown block type' => [['blocks' => [['type' => 'video', 'data' => []]]], 'unknown block type "video"'],
-            'text over its maximum length' => [['blocks' => [['type' => 'text', 'data' => ['body' => str_repeat('a', 20001)]]]], 'at most 20000 characters'],
-            'image outside images/' => [['blocks' => [['type' => 'image', 'data' => ['image' => '../.env', 'alt' => 'x']]]], 'path of an uploaded image'],
+            'blank title' => [['title' => '  '], 'problems.page.titleRequired'],
+            'title of 256 characters' => [['title' => str_repeat('a', 256)], 'problems.page.titleTooLong'],
+            'slug with capitals' => [['slug' => 'Pricing'], 'problems.page.slugShape'],
+            'slug with a double hyphen' => [['slug' => 'a--b'], 'problems.page.slugShape'],
+            'slug of 101 characters' => [['slug' => str_repeat('a', 101)], 'problems.page.slugTooLong'],
+            'description of 301 characters' => [['description' => str_repeat('a', 301)], 'problems.page.descriptionTooLong'],
+            'unknown block type' => [['blocks' => [['type' => 'video', 'data' => []]]], 'problems.blocks.unknownType'],
+            'text over its maximum length' => [['blocks' => [['type' => 'text', 'data' => ['body' => str_repeat('a', 20001)]]]], 'problems.blocks.fieldTooLong'],
+            'image outside images/' => [['blocks' => [['type' => 'image', 'data' => ['image' => '../.env', 'alt' => 'x']]]], 'problems.blocks.fieldImagePath'],
         ];
     }
 
@@ -150,7 +151,7 @@ final class CreateDraftPageCommandTest extends TestCase
             CommandBus::dispatch(new CreateDraftPageCommand($arguments['title'], $arguments['slug'], $arguments['description'], $arguments['blocks'], User::factory()->create()));
             self::fail('Expected InvalidPageContent.');
         } catch (InvalidPageContent $invalid) {
-            self::assertStringContainsString($problem, implode("\n", $invalid->problems));
+            self::assertContains($problem, Problems::keys($invalid->problems));
         }
 
         self::assertSame(0, Page::query()->count());
@@ -168,7 +169,8 @@ final class CreateDraftPageCommandTest extends TestCase
                 CommandBus::dispatch(new CreateDraftPageCommand('Other', $slug, null, [], User::factory()->create()));
                 self::fail('Expected InvalidPageContent.');
             } catch (InvalidPageContent $invalid) {
-                self::assertSame(["The slug \"{$slug}\" is used by another page in the same language on the same site."], $invalid->problems);
+                self::assertSame(['problems.page.slugTaken'], Problems::keys($invalid->problems));
+                self::assertSame($slug, $invalid->problems[0]->values['slug']);
             }
         }
     }

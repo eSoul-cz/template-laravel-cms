@@ -7,6 +7,7 @@ namespace App\Infrastructure\Models;
 use App\Domain\Cms\RevisionAuthor;
 use App\Domain\Cms\RevisionSource;
 use App\Domain\Cms\RevisionStatus;
+use App\Infrastructure\Localization\MessageText;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -67,7 +68,9 @@ class PageRevision extends Model
     /** "<user>", or "<user> via <assistant>" for an assistant; null for the system. */
     public function authorLabel(): ?string
     {
-        return RevisionAuthor::label($this->user?->name, $this->source, $this->assistant);
+        $author = RevisionAuthor::label($this->user?->name, $this->source, $this->assistant);
+
+        return $author === null ? null : MessageText::render($author);
     }
 
     /** @return array<string, string> */

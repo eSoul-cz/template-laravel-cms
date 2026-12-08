@@ -1,0 +1,39 @@
+revisions:
+    history:
+        title: 'Historie'
+    columns:
+        saved: 'Uloženo'
+        source: 'Zdroj'
+        status: 'Stav'
+        author: 'Autor'
+        decidedBy: 'Rozhodl(a)'
+        title: 'Název'
+        slug: 'Adresa (slug)'
+        name: 'Název'
+        blocks: 'Bloky'
+    review:
+        label: 'Zobrazit změny'
+        heading: 'Navržené změny stránky „%{title}“'
+        description: 'Autor návrhu: %{author}. Řádky s - jsou na stránce teď, řádky s + by je nahradily.'
+        unknownAuthor: 'neznámý autor'
+        close: 'Zavřít'
+    accept:
+        label: 'Přijmout'
+        heading: 'Přijmout tento návrh?'
+        description: 'Stránka získá navržený název, adresu, popis a obsah, které nahradí stávající (ty zůstanou v historii). Živý web se změní po další publikaci.'
+        invalid: 'Tento návrh už není platný'
+        blocked: 'Tento návrh nelze přijmout'
+        done: 'Návrh byl přijat'
+    reject:
+        label: 'Zamítnout'
+        heading: 'Zamítnout tento návrh?'
+        description: 'Stránka zůstane, jak je. Návrh zůstane v historii jako zamítnutý.'
+        blocked: 'Tento návrh nelze zamítnout'
+        done: 'Návrh byl zamítnut'
+    restore:
+        label: 'Obnovit'
+        heading: 'Obnovit tuto revizi?'
+        description: 'Stránka získá obsah této revize. Stávající obsah zůstane v historii.'
+        invalid: 'Tato revize už neodpovídá katalogu bloků'
+        blocked: 'Tuto revizi nelze obnovit'
+        done: 'Revize byla obnovena'

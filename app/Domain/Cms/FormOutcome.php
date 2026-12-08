@@ -6,7 +6,7 @@ namespace App\Domain\Cms;
 
 /**
  * How a form submission ended. `code` is what the frontend sees (`?form=<code>` and the JSON `code`); the
- * human messages are in `lang/<language>/forms.php` (`outcomes.<code>`), in the language of the visitor's page.
+ * human messages are catalog copy (`forms.outcomes.*`), in the language of the visitor's page.
  */
 enum FormOutcome: string
 {

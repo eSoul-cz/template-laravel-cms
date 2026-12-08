@@ -89,7 +89,7 @@ final class PageQueriesTest extends TestCase
         self::assertNotNull($detail->pendingRevision);
         self::assertSame('Proposed', $detail->pendingRevision->title);
         self::assertSame('New', $detail->pendingRevision->description);
-        self::assertSame(['Title', 'Description'], $detail->pendingRevision->changes);
+        self::assertSame(['admin.labels.diff.title', 'admin.labels.diff.description'], $detail->pendingRevision->changes);
         self::assertSame('Jana Nováková via Claude', $detail->pendingRevision->author);
         self::assertSame('Claude', $detail->pendingRevision->assistant);
         self::assertSame('About', $detail->pendingRevision->pageTitle);
@@ -183,7 +183,7 @@ final class PageQueriesTest extends TestCase
         $pending = QueryBus::execute(new GetPendingRevisionsQuery());
 
         self::assertSame(['Two', 'One'], array_map(static fn ($revision): string => $revision->pageTitle, $pending));
-        self::assertSame([['Content'], ['Title']], array_map(static fn ($revision): array => $revision->changes, $pending));
+        self::assertSame([['admin.labels.diff.blocks'], ['admin.labels.diff.title']], array_map(static fn ($revision): array => $revision->changes, $pending));
         self::assertSame(['Jana Nováková via ChatGPT', 'Jana Nováková via Claude'], array_map(static fn ($revision): ?string => $revision->author, $pending));
     }
 }

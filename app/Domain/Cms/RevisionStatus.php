@@ -15,12 +15,13 @@ enum RevisionStatus: string
     case Pending = 'pending';
     case Rejected = 'rejected';
 
-    public function label(): string
+    /** The catalog key of the word the admin shows. */
+    public function textKey(): string
     {
         return match ($this) {
-            self::Applied => 'Applied',
-            self::Pending => 'Waiting for approval',
-            self::Rejected => 'Rejected',
+            self::Applied => 'admin.labels.revisionStatus.applied',
+            self::Pending => 'admin.labels.revisionStatus.pending',
+            self::Rejected => 'admin.labels.revisionStatus.rejected',
         };
     }
 

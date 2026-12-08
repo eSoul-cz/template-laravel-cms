@@ -27,6 +27,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\Support\PageFixtures;
+use Tests\Support\Problems;
 use Tests\Support\SampleContent;
 use Tests\Support\Sites;
 use Tests\TestCase;
@@ -53,7 +54,7 @@ final class SharedBlockTest extends TestCase
         $key = SharedBlock::query()->findOrFail($inner)->translation_key;
 
         $this->expectException(InvalidSharedBlock::class);
-        $this->expectExceptionMessage('Block 1: unknown block type "shared".');
+        $this->expectExceptionMessage('problems.blocks.unknownType');
 
         CommandBus::dispatch(new SaveSharedBlockCommand(null, ['name' => 'Outer', 'locale' => 'en', 'blocks' => [['type' => 'shared', 'data' => ['shared_block' => $key]]]], null));
     }
@@ -65,7 +66,7 @@ final class SharedBlockTest extends TestCase
         CommandBus::dispatch(new SaveSharedBlockCommand(null, ['name' => 'Kontakt', 'locale' => 'cs', 'translation_key' => $key, 'blocks' => self::BLOCKS], null));
 
         $this->expectException(InvalidSharedBlock::class);
-        $this->expectExceptionMessage('The shared block already has a translation in cs.');
+        $this->expectExceptionMessage('problems.sharedBlock.translationTaken');
 
         CommandBus::dispatch(new SaveSharedBlockCommand(null, ['name' => 'Kontakt 2', 'locale' => 'cs', 'translation_key' => $key, 'blocks' => self::BLOCKS], null));
     }
@@ -75,7 +76,7 @@ final class SharedBlockTest extends TestCase
         Sites::main();
 
         $this->expectException(InvalidPageContent::class);
-        $this->expectExceptionMessage('The shared block 00000000-0000-4000-8000-0000000000ff does not exist.');
+        $this->expectExceptionMessage('problems.page.sharedBlockMissing');
 
         CommandBus::dispatch(new SavePageCommand(null, [
             'title' => 'Home',
@@ -96,7 +97,7 @@ final class SharedBlockTest extends TestCase
         PageFixtures::page('kontakt', 'Kontakt', blocks: [['type' => 'shared', 'data' => ['shared_block' => $englishKey]]], site: $site, locale: 'cs');
 
         $this->expectException(InvalidPageContent::class);
-        $this->expectExceptionMessage("The shared block {$czechKey} has no variant in en or in the default language of the page's sites.");
+        $this->expectExceptionMessage('problems.page.sharedBlockNoVariant');
 
         PageFixtures::page('offer', 'Offer', blocks: [['type' => 'shared', 'data' => ['shared_block' => $czechKey]]], site: $site);
     }
@@ -171,8 +172,9 @@ final class SharedBlockTest extends TestCase
 
         $problems = QueryBus::execute(new ExportContentQuery($site->id))->problems;
 
-        self::assertContains('Page "about" (en), block 3: the shared block does not exist in en.', $problems);
-        self::assertContains('Page "o-nas" (cs), block 2: the shared block does not exist in cs or en.', $problems);
+        $flat = Problems::flatten($problems);
+        self::assertContains('problems.where.pageBlock{at=problems.where.page{slug=about,locale=en},index=3} » problems.export.sharedBlockMissing{locale=en}', $flat);
+        self::assertContains('problems.where.pageBlock{at=problems.where.page{slug=o-nas,locale=cs},index=2} » problems.export.sharedBlockMissingFallback{locale=cs,fallback=en}', $flat);
     }
 
     public function test_the_admin_creates_and_edits_a_shared_block(): void

@@ -1,0 +1,43 @@
+pages:
+    modelLabel: 'stránka'
+    pluralModelLabel: 'stránky'
+    navigationLabel: 'Stránky'
+    labelInAction: 'stránku'
+    heading: 'Stránky'
+    sections:
+        page: 'Stránka'
+        onSite: 'Na webu'
+        sitesDescription: 'Weby, na kterých se stránka zobrazuje; pořadí, příznak menu a příznak úvodní stránky platí pro každý web zvlášť.'
+        content: 'Obsah'
+    fields:
+        title: 'Název'
+        slug: 'Adresa (slug)'
+        slugHelp: 'Část URL cesty: a–z, 0–9 a jednotlivé spojovníky, jedinečná v rámci webu a jazyka. U úvodní stránky se ignoruje, ta je na / (nebo /<jazyk>/).'
+        description: 'Popis'
+        descriptionHelp: 'Meta popis pro vyhledávače.'
+        language: 'Jazyk'
+        published: 'Publikováno'
+        noindex: 'Skrýt před vyhledávači'
+        noindexHelp: 'Stránka dostane noindex a vynechá se ze sitemapy, z llms.txt i z verzí v Markdownu (například poděkování).'
+        offerInOtherLocales: 'Nabízet v dalších jazycích'
+        offerInOtherLocalesHelp: 'Jazyky bez překladu této stránky ji zobrazí v tomto jazyce. Vypněte u stránek, které cizímu návštěvníkovi nedávají smysl.'
+        socialImage: 'Obrázek pro sdílení'
+        socialImageHelp: 'Obrázek Open Graph této stránky (doporučeno 1200 × 630 px). Je-li prázdný, použije se obrázek webu.'
+        site: 'Web'
+        sites: 'Weby'
+        sort: 'Pořadí'
+        inMenu: 'V menu'
+        isHome: 'Úvodní stránka'
+        isHomeHelp: 'Ve svém jazyce na tomto webu.'
+    table:
+        home: 'Úvodní'
+        updatedAt: 'Aktualizováno'
+    filters:
+        needsTranslation: 'Potřebuje překlad do'
+    builder:
+        label: 'Bloky'
+        addBlock: 'Přidat blok'
+    notifications:
+        invalid: 'Stránka není platná'
+        deletedTitle: 'Tato stránka je smazaná'
+        deletedBody: 'Obnovte revizi na záložce Historie a stránka se vrátí.'

@@ -7,7 +7,9 @@ namespace App\Infrastructure\Cms;
 use App\Application\Cms\CmsSettings;
 use App\Application\Cms\PublishFinished;
 use App\Domain\Cms\DeployScheme;
+use App\Domain\Cms\Message;
 use App\Domain\Cms\PublishStatus;
+use App\Infrastructure\Localization\MessageText;
 use App\Infrastructure\Models\Publish;
 use App\Infrastructure\Models\Site;
 use App\Infrastructure\Models\User;
@@ -32,7 +34,7 @@ final readonly class PublishNotifications
 
         if ($publish->status === PublishStatus::Success) {
             $this->send(
-                Notification::make()->success()->title("{$publish->site->name} is live")->body($publish->release === null ? null : "Release {$publish->release}."),
+                Notification::make()->success()->title(langText('admin.publish.notification.liveTitle', format: ['site' => $publish->site->name]))->body($publish->release === null ? null : langText('admin.publish.notification.liveBody', format: ['release' => $publish->release])),
                 $this->editor($publish->user),
             );
 
@@ -40,18 +42,18 @@ final readonly class PublishNotifications
         }
 
         $this->send(
-            Notification::make()->danger()->title("Publishing {$publish->site->name} failed")
-                ->body(trim('The previous version stays live. ' . $this->tail((string) $publish->message))),
+            Notification::make()->danger()->title(langText('admin.publish.notification.failedTitle', format: ['site' => $publish->site->name]))
+                ->body(trim(langText('admin.publish.notification.failedBody', format: ['reason' => $this->tail((string) $publish->messageText())]))),
             $this->editorAndAdministrators($publish->user),
         );
     }
 
-    /** @param  list<string>  $problems */
+    /** @param  list<Message>  $problems */
     public function notPublished(Site $site, ?User $editor, array $problems): void
     {
         $this->send(
-            Notification::make()->warning()->title("{$site->name} was not published")
-                ->body("The change is saved, the site stays on its last release until the content can be published:\n" . implode("\n", $problems)),
+            Notification::make()->warning()->title(langText('admin.publish.notification.notPublishedTitle', format: ['site' => $site->name]))
+                ->body(langText('admin.publish.notification.notPublishedBody', format: ['problems' => MessageText::lines($problems)])),
             $this->editor($editor),
         );
     }
@@ -59,8 +61,8 @@ final readonly class PublishNotifications
     public function failedToStart(Site $site, ?User $editor, ?string $message): void
     {
         $this->send(
-            Notification::make()->danger()->title("Publishing {$site->name} failed")
-                ->body(trim('The publisher did not accept the publish after several tries; the previous version stays live. ' . $message)),
+            Notification::make()->danger()->title(langText('admin.publish.notification.failedTitle', format: ['site' => $site->name]))
+                ->body(trim(langText('admin.publish.notification.startFailedBody', format: ['message' => $message ?? '']))),
             $this->editorAndAdministrators($editor),
         );
     }

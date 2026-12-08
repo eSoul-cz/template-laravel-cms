@@ -1,0 +1,28 @@
+blocks:
+    heading:
+        label: 'Nadpis'
+        level:
+            label: 'Úroveň'
+            h2: 'Nadpis 2'
+            h3: 'Nadpis 3'
+        text:
+            label: 'Text'
+    text:
+        label: 'Text'
+        body:
+            label: 'Obsah'
+            hint: 'Prostý text. Prázdný řádek začíná nový odstavec.'
+    image:
+        label: 'Obrázek'
+        image:
+            label: 'Obrázek'
+        alt:
+            label: 'Alternativní text'
+            hint: 'Popište obrázek pro čtečky obrazovky.'
+        caption:
+            label: 'Popisek'
+    shared:
+        label: 'Sdílený'
+        sharedBlock:
+            label: 'Sdílený blok'
+            hint: 'Sdílený blok, jehož obsah se tu zobrazí, v jazyce stránky.'

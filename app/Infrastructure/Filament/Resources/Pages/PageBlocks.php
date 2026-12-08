@@ -18,6 +18,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Str;
 
 /** The Builder field of the page form, generated from the block catalogue so that it accepts what the validator accepts. */
 final class PageBlocks
@@ -27,16 +28,18 @@ final class PageBlocks
         $catalogue ??= resolve(BlockCatalogue::class);
 
         return Builder::make('blocks')
+            ->label(langText('admin.pages.builder.label'))
             ->hiddenLabel()
             ->collapsible()
             ->blockNumbers(false)
-            ->addActionLabel('Add block')
+            ->addActionLabel(langText('admin.pages.builder.addBlock'))
             ->blocks(array_map(self::block(...), $catalogue->types));
     }
 
     private static function block(BlockType $type): Block
     {
         return Block::make($type->name)
+            ->label($type->labelKey !== null ? langText($type->labelKey) : Str::headline($type->name))
             ->icon(self::icon($type->icon))
             ->schema(array_map(self::field(...), $type->fields));
     }
@@ -46,7 +49,7 @@ final class PageBlocks
         $component = match ($field->type) {
             BlockFieldType::Text => TextInput::make($field->name)->maxLength($field->maxLength),
             BlockFieldType::Textarea => Textarea::make($field->name)->rows(6)->maxLength($field->maxLength),
-            BlockFieldType::Choice => Select::make($field->name)->options($field->options),
+            BlockFieldType::Choice => Select::make($field->name)->options(array_map(langText(...), $field->options)),
             BlockFieldType::Image => FileUpload::make($field->name)
                 ->disk(PublicMediaStore::MEDIA_DISK)
                 ->directory('images')
@@ -58,9 +61,10 @@ final class PageBlocks
         };
 
         return $component
+            ->label($field->labelKey !== null ? langText($field->labelKey) : Str::headline($field->name))
             ->required($field->required)
             ->default($field->default)
-            ->helperText($field->hint);
+            ->helperText($field->hintKey !== null ? langText($field->hintKey) : null);
     }
 
     /**

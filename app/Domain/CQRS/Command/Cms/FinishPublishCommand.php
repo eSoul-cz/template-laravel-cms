@@ -17,6 +17,7 @@ final readonly class FinishPublishCommand implements CommandInterface
     /**
      * @param  string|null  $buildUrl  the Jenkins build
      * @param  string|null  $release  the release the publisher installed
+     * @param  bool  $unstable  the build finished unstable but the site was deployed
      */
     public function __construct(
         public int $publishId,
@@ -25,5 +26,6 @@ final readonly class FinishPublishCommand implements CommandInterface
         public ?string $contentHash,
         public ?string $message,
         public ?string $release = null,
+        public bool $unstable = false,
     ) {}
 }

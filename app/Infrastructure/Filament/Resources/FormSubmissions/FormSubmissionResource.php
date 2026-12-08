@@ -38,9 +38,32 @@ final class FormSubmissionResource extends Resource
 
     protected static ?int $navigationSort = 30;
 
-    protected static ?string $modelLabel = 'form submission';
+    public static function getModelLabel(): string
+    {
+        return langText('admin.formSubmissions.modelLabel');
+    }
 
-    protected static ?string $pluralModelLabel = 'Form submissions';
+    public static function getPluralModelLabel(): string
+    {
+        return langText('admin.formSubmissions.pluralModelLabel');
+    }
+
+    /** The label in Filament's own phrases ("Create :label", the record title): the form a sentence takes after a verb. */
+    public static function getTitleCaseModelLabel(): string
+    {
+        return langText('admin.formSubmissions.labelInAction');
+    }
+
+    /** The heading of the list and the breadcrumb. */
+    public static function getTitleCasePluralModelLabel(): string
+    {
+        return langText('admin.formSubmissions.heading');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return langText('admin.formSubmissions.navigationLabel');
+    }
 
     public static function canCreate(): bool
     {
@@ -50,19 +73,19 @@ final class FormSubmissionResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Submission')->columns(2)->schema([
-                TextEntry::make('name'),
-                TextEntry::make('email')->copyable(),
-                TextEntry::make('form'),
-                TextEntry::make('created_at')->dateTime(),
-                TextEntry::make('locale')->label('Language')->visible(static fn (FormSubmission $record): bool => $record->locale !== null),
+            Section::make(langText('admin.formSubmissions.section.submission'))->columns(2)->schema([
+                TextEntry::make('name')->label(langText('admin.formSubmissions.field.name')),
+                TextEntry::make('email')->label(langText('admin.formSubmissions.field.email'))->copyable(),
+                TextEntry::make('form')->label(langText('admin.formSubmissions.field.form')),
+                TextEntry::make('created_at')->label(langText('admin.formSubmissions.field.createdAt'))->dateTime(),
+                TextEntry::make('locale')->label(langText('admin.formSubmissions.field.locale'))->visible(static fn (FormSubmission $record): bool => $record->locale !== null),
                 TextEntry::make('mail_status')
-                    ->label('E-mail')
+                    ->label(langText('admin.formSubmissions.field.mailStatus'))
                     ->badge()
-                    ->formatStateUsing(static fn (FormMailStatus $state): string => $state->label())
+                    ->formatStateUsing(static fn (FormMailStatus $state): string => langText($state->textKey()))
                     ->color(static fn (FormMailStatus $state): string => $state->color()),
-                TextEntry::make('recaptcha_score')->label('reCAPTCHA score')->placeholder('not verified'),
-                TextEntry::make('message')->columnSpanFull()->extraAttributes(['class' => 'whitespace-pre-line']),
+                TextEntry::make('recaptcha_score')->label(langText('admin.formSubmissions.field.recaptchaScore'))->placeholder(langText('admin.formSubmissions.field.recaptchaNotVerified')),
+                TextEntry::make('message')->label(langText('admin.formSubmissions.field.message'))->columnSpanFull()->extraAttributes(['class' => 'whitespace-pre-line']),
             ]),
         ]);
     }
@@ -71,15 +94,15 @@ final class FormSubmissionResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('site.name')->label('Site')->placeholder('—')->visible(static fn (): bool => CmsAdmin::sites()->count() > 1),
-                TextColumn::make('name')->searchable(),
-                TextColumn::make('email')->searchable(),
+                TextColumn::make('site.name')->label(langText('admin.formSubmissions.field.site'))->placeholder('—')->visible(static fn (): bool => CmsAdmin::sites()->count() > 1),
+                TextColumn::make('name')->label(langText('admin.formSubmissions.field.name'))->searchable(),
+                TextColumn::make('email')->label(langText('admin.formSubmissions.field.email'))->searchable(),
                 TextColumn::make('mail_status')
-                    ->label('E-mail')
+                    ->label(langText('admin.formSubmissions.field.mailStatus'))
                     ->badge()
-                    ->formatStateUsing(static fn (FormMailStatus $state): string => $state->label())
+                    ->formatStateUsing(static fn (FormMailStatus $state): string => langText($state->textKey()))
                     ->color(static fn (FormMailStatus $state): string => $state->color()),
-                TextColumn::make('created_at')->dateTime()->sortable(),
+                TextColumn::make('created_at')->label(langText('admin.formSubmissions.field.createdAt'))->dateTime()->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
             ->recordActions([ViewAction::make(), DeleteAction::make()])

@@ -22,17 +22,24 @@ enum TranslationState: string
     /** No version in the language and none in the default language to fall back to. */
     case Missing = 'missing';
 
-    public function label(): string
+    /** The catalog key of the status word. */
+    public function textKey(): string
     {
         return match ($this) {
-            self::Translated => 'translated',
-            self::Outdated => 'outdated',
-            self::Draft => 'draft',
-            self::Deleted => 'deleted',
-            self::FallsBack => 'falls back',
-            self::NotOffered => 'not offered',
-            self::Missing => 'missing',
+            self::Translated => 'admin.translations.state.translated',
+            self::Outdated => 'admin.translations.state.outdated',
+            self::Draft => 'admin.translations.state.draft',
+            self::Deleted => 'admin.translations.state.deleted',
+            self::FallsBack => 'admin.translations.state.fallsBack',
+            self::NotOffered => 'admin.translations.state.notOffered',
+            self::Missing => 'admin.translations.state.missing',
         };
+    }
+
+    /** The status word in the language of the admin. */
+    public function label(): string
+    {
+        return langText($this->textKey());
     }
 
     public function color(): string

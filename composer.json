@@ -1,6 +1,6 @@
 {
     "name": "esoul-cz/template-laravel-cms",
-    "description": "eSoul Laravel 13 headless CMS: a Filament 5 admin that edits pages and site settings, the content export for an Astro site, the Publish button and the form endpoint.",
+    "description": "eSoul Laravel 13 headless CMS: a Filament 5 admin that edits pages and site settings, the content export for an Astro site, the Publish button and the form endpoint; the LSR text catalog (addon i18n) is always part of it.",
     "$schema": "https://getcomposer.org/schema.json",
     "type": "project",
     "keywords": [
@@ -14,7 +14,10 @@
         "laravel/tinker": "^3.0",
         "esoul-cz/laravel-cqrs": "^1.0",
         "ext-bcmath": "*",
-        "filament/filament": "^5.0"
+        "filament/filament": "^5.0",
+        "lsr/text-catalog": "^0.5",
+        "lsr/translations": "^0.2",
+        "symfony/html-sanitizer": "^7.4 || ^8.0"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
@@ -36,7 +39,8 @@
             "Database\\Seeders\\": "database/seeders/"
         },
         "files": [
-            "bootstrap/telemetry.php"
+            "bootstrap/telemetry.php",
+            "app/Infrastructure/Localization/helpers.php"
         ]
     },
     "autoload-dev": {

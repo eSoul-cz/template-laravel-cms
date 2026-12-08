@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use LogicException;
 use RuntimeException;
+use Tests\Support\Problems;
 use Tests\Support\SampleContent;
 use Tests\Support\Sites;
 use Tests\TestCase;
@@ -96,7 +97,8 @@ final class PublisherTriggerTest extends TestCase
             CommandBus::dispatch(new StartPublishCommand(User::factory()->create(), $site->id));
             self::fail('Expected PublishBlocked.');
         } catch (PublishBlocked $blocked) {
-            self::assertSame(['The site is not configured, set CMS_SITE_EXAMPLE_PUBLISHER_TOKEN.'], $blocked->problems);
+            self::assertSame(['problems.publish.notConfigured'], Problems::keys($blocked->problems));
+            self::assertSame('CMS_SITE_EXAMPLE_PUBLISHER_TOKEN', $blocked->problems[0]->values['variables']);
         }
 
         Http::assertNothingSent();

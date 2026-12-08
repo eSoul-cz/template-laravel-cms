@@ -12,6 +12,7 @@ use App\Domain\Cms\Blocks\BlockValidator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\BlockShapes;
+use Tests\Support\Problems;
 
 final class BlockValidatorTest extends TestCase
 {
@@ -58,21 +59,21 @@ final class BlockValidatorTest extends TestCase
     {
         $problems = new BlockValidator(BlockCatalogue::standard())->validate([['type' => 'video', 'data' => []]]);
 
-        self::assertSame(['Block 1: unknown block type "video".'], $problems);
+        self::assertSame(['problems.where.block{index=1} » problems.blocks.unknownType{type=video}'], Problems::flatten($problems));
     }
 
     public function test_an_unknown_field_is_rejected(): void
     {
         $problems = new BlockValidator(BlockCatalogue::standard())->validate([['type' => 'text', 'data' => ['body' => 'Hello', 'html' => '<b>x</b>']]]);
 
-        self::assertSame(['Block 1 (text): unknown field "html".'], $problems);
+        self::assertSame(['problems.where.blockOfType{index=1,type=text} » problems.blocks.unknownField{field=html}'], Problems::flatten($problems));
     }
 
     public function test_an_unknown_key_of_the_block_is_rejected(): void
     {
         $problems = new BlockValidator(BlockCatalogue::standard())->validate([['type' => 'text', 'data' => ['body' => 'Hello'], 'class' => 'x']]);
 
-        self::assertSame(['Block 1: unknown key class.'], $problems);
+        self::assertSame(['problems.where.block{index=1} » problems.blocks.unknownKey{keys=class}'], Problems::flatten($problems));
     }
 
     public function test_the_wrong_type_of_a_value_is_rejected(): void

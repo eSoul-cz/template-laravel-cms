@@ -11,6 +11,7 @@ use App\Domain\CQRS\Command\Cms\SavePageCommand;
 use App\Infrastructure\Filament\CmsAdmin;
 use App\Infrastructure\Filament\Resources\Pages\PageResource;
 use App\Infrastructure\Filament\Translations\TranslationSwitcher;
+use App\Infrastructure\Localization\MessageText;
 use App\Infrastructure\Models\Page;
 use App\Infrastructure\Models\SharedBlock;
 use App\Infrastructure\Models\User;
@@ -64,7 +65,7 @@ final class EditPage extends EditRecord
 
         // Deleted pages stay in the list for their history, but they are written back only by a restore, which brings the page back.
         if ($record->trashed()) {
-            Notification::make()->warning()->title('This page is deleted')->body('Restore a revision in the History tab to bring it back.')->persistent()->send();
+            Notification::make()->warning()->title(langText('admin.pages.notifications.deletedTitle'))->body(langText('admin.pages.notifications.deletedBody'))->persistent()->send();
 
             throw new Halt();
         }
@@ -75,7 +76,7 @@ final class EditPage extends EditRecord
         try {
             CommandBus::dispatch(new SavePageCommand($record->id, PageResource::withPlacements($data), RevisionSource::Admin, $user instanceof User ? $user : null));
         } catch (InvalidPageContent $invalid) {
-            Notification::make()->danger()->title('The page is not valid')->body(implode("\n", $invalid->problems))->persistent()->send();
+            Notification::make()->danger()->title(langText('admin.pages.notifications.invalid'))->body(MessageText::lines($invalid->problems))->persistent()->send();
 
             // Stops the save without an error page, like halt() does.
             throw new Halt();

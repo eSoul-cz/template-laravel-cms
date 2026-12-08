@@ -63,11 +63,39 @@ final class PageResource extends Resource
 
     protected static ?int $navigationSort = 10;
 
+    public static function getModelLabel(): string
+    {
+        return langText('admin.pages.modelLabel');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return langText('admin.pages.pluralModelLabel');
+    }
+
+    /** The label in Filament's own phrases ("Create :label", the record title): the form a sentence takes after a verb. */
+    public static function getTitleCaseModelLabel(): string
+    {
+        return langText('admin.pages.labelInAction');
+    }
+
+    /** The heading of the list and the breadcrumb. */
+    public static function getTitleCasePluralModelLabel(): string
+    {
+        return langText('admin.pages.heading');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return langText('admin.pages.navigationLabel');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Page')->columns(2)->schema([
+            Section::make(langText('admin.pages.sections.page'))->columns(2)->schema([
                 TextInput::make('title')
+                    ->label(langText('admin.pages.fields.title'))
                     ->required()
                     ->maxLength(PageLimits::TITLE)
                     ->live(onBlur: true)
@@ -78,34 +106,36 @@ final class PageResource extends Resource
                         }
                     }),
                 TextInput::make('slug')
+                    ->label(langText('admin.pages.fields.slug'))
                     ->required()
                     ->maxLength(PageLimits::SLUG)
                     ->regex(ContentExport::SLUG_PATTERN)
-                    ->helperText('URL path segment: a-z, 0-9 and single hyphens, unique per site and language. Ignored for a home page, which lives at / (or /<language>/).'),
+                    ->helperText(langText('admin.pages.fields.slugHelp')),
                 Textarea::make('description')
+                    ->label(langText('admin.pages.fields.description'))
                     ->rows(2)
                     ->maxLength(PageLimits::DESCRIPTION)
-                    ->helperText('Meta description for search engines.')
+                    ->helperText(langText('admin.pages.fields.descriptionHelp'))
                     ->columnSpanFull(),
                 Select::make('locale')
-                    ->label('Language')
+                    ->label(langText('admin.pages.fields.language'))
                     ->options(static fn (): array => self::languageOptions())
                     ->default(static fn (): ?string => array_key_first(self::languageOptions()))
                     ->required()
                     ->disabledOn('edit')
                     ->visible(static fn (): bool => CmsAdmin::isMultilingual()),
-                Toggle::make('is_published')->label('Published')->default(true),
+                Toggle::make('is_published')->label(langText('admin.pages.fields.published'))->default(true),
                 Toggle::make('noindex')
-                    ->label('Hide from search engines')
-                    ->helperText('The page gets noindex and is left out of the sitemap, llms.txt and the Markdown versions (thank-you pages, for example).'),
+                    ->label(langText('admin.pages.fields.noindex'))
+                    ->helperText(langText('admin.pages.fields.noindexHelp')),
                 Toggle::make('offer_in_other_locales')
-                    ->label('Offer in other languages')
+                    ->label(langText('admin.pages.fields.offerInOtherLocales'))
                     ->default(true)
-                    ->helperText('Languages without a translation of this page show it in this language. Turn off for pages that make no sense to a foreign visitor.')
+                    ->helperText(langText('admin.pages.fields.offerInOtherLocalesHelp'))
                     ->visible(static fn (): bool => CmsAdmin::isMultilingual()),
                 FileUpload::make('og_image')
-                    ->label('Social image')
-                    ->helperText('Open Graph image of this page (1200 x 630 px recommended). The site image is used when empty.')
+                    ->label(langText('admin.pages.fields.socialImage'))
+                    ->helperText(langText('admin.pages.fields.socialImageHelp'))
                     ->disk(PublicMediaStore::MEDIA_DISK)
                     ->directory('images')
                     ->visibility('public')
@@ -114,20 +144,21 @@ final class PageResource extends Resource
                     ->maxSize(10240)
                     ->columnSpanFull(),
             ]),
-            Section::make('On the site')
+            Section::make(langText('admin.pages.sections.onSite'))
                 ->columns(3)
                 ->statePath('placement')
                 ->visible(static fn (): bool => CmsAdmin::sites()->count() === 1)
                 ->schema(self::placementFields()),
-            Section::make('Sites')
-                ->description('The sites the page appears on; its order, menu flag and home flag are per site.')
+            Section::make(langText('admin.pages.fields.sites'))
+                ->description(langText('admin.pages.sections.sitesDescription'))
                 ->visible(static fn (): bool => CmsAdmin::sites()->count() > 1)
                 ->schema([
                     Repeater::make('sites')
+                        ->label(langText('admin.pages.fields.sites'))
                         ->hiddenLabel()
                         ->schema([
                             Select::make('site_id')
-                                ->label('Site')
+                                ->label(langText('admin.pages.fields.site'))
                                 ->options(static fn (): array => CmsAdmin::siteOptions())
                                 ->required()
                                 ->distinct(),
@@ -136,7 +167,7 @@ final class PageResource extends Resource
                         ->columns(4)
                         ->defaultItems(0),
                 ]),
-            Section::make('Content')->schema([
+            Section::make(langText('admin.pages.sections.content'))->schema([
                 PageBlocks::builder(),
             ]),
             // On a translation: the default language's page beside the content.
@@ -150,35 +181,35 @@ final class PageResource extends Resource
 
         return $table
             ->columns([
-                TextColumn::make('title')->searchable()->sortable(),
-                TextColumn::make('slug')->searchable(),
-                TextColumn::make('locale')->label('Language')->visible(static fn (): bool => CmsAdmin::isMultilingual()),
+                TextColumn::make('title')->label(langText('admin.pages.fields.title'))->searchable()->sortable(),
+                TextColumn::make('slug')->label(langText('admin.pages.fields.slug'))->searchable(),
+                TextColumn::make('locale')->label(langText('admin.pages.fields.language'))->visible(static fn (): bool => CmsAdmin::isMultilingual()),
                 TranslationColumn::make(),
-                TextColumn::make('sites.name')->label('Sites')->badge()->visible( ! $single),
+                TextColumn::make('sites.name')->label(langText('admin.pages.fields.sites'))->badge()->visible( ! $single),
                 IconColumn::make('home')
-                    ->label('Home')
+                    ->label(langText('admin.pages.table.home'))
                     ->boolean()
                     ->state(static fn (Page $record): bool => SiteLocale::query()->where('home_page_id', $record->id)->whereIn('site_id', CmsAdmin::sites()->modelKeys())->exists()),
-                IconColumn::make('is_published')->label('Published')->boolean(),
-                TextColumn::make('site_sort')->label('Sort')->sortable()->visible($single),
-                TextColumn::make('updated_at')->dateTime()->sortable(),
+                IconColumn::make('is_published')->label(langText('admin.pages.fields.published'))->boolean(),
+                TextColumn::make('site_sort')->label(langText('admin.pages.fields.sort'))->sortable()->visible($single),
+                TextColumn::make('updated_at')->label(langText('admin.pages.table.updatedAt'))->dateTime()->sortable(),
             ])
             ->defaultSort($single ? 'site_sort' : 'title')
             ->filters([
                 TrashedFilter::make(),
                 SelectFilter::make('site')
-                    ->label('Site')
+                    ->label(langText('admin.pages.fields.site'))
                     ->options(static fn (): array => CmsAdmin::siteOptions())
                     ->query(static fn (Builder $query, array $data): Builder => is_numeric($data['value'] ?? null)
                         ? $query->whereHas('sites', static fn (Builder $sites): Builder => $sites->whereKey((int) $data['value']))
                         : $query)
                     ->visible( ! $single),
                 SelectFilter::make('locale')
-                    ->label('Language')
+                    ->label(langText('admin.pages.fields.language'))
                     ->options(static fn (): array => self::languageOptions())
                     ->visible(static fn (): bool => CmsAdmin::isMultilingual()),
                 SelectFilter::make('needs_translation')
-                    ->label('Needs translation in')
+                    ->label(langText('admin.pages.filters.needsTranslation'))
                     ->options(static fn (): array => self::languageOptions())
                     ->query(static fn (Builder $query, array $data): Builder => is_string($data['value'] ?? null) && $data['value'] !== ''
                         ? self::needingTranslation($query, $data['value'])
@@ -318,9 +349,9 @@ final class PageResource extends Resource
     private static function placementFields(): array
     {
         return [
-            TextInput::make('sort')->numeric()->integer()->minValue(0)->default(0)->required(),
-            Toggle::make('in_menu')->label('In the menu')->default(true)->inline(false),
-            Toggle::make('is_home')->label('Home page')->inline(false)->helperText('Of its language on this site.'),
+            TextInput::make('sort')->label(langText('admin.pages.fields.sort'))->numeric()->integer()->minValue(0)->default(0)->required(),
+            Toggle::make('in_menu')->label(langText('admin.pages.fields.inMenu'))->default(true)->inline(false),
+            Toggle::make('is_home')->label(langText('admin.pages.fields.isHome'))->inline(false)->helperText(langText('admin.pages.fields.isHomeHelp')),
         ];
     }
 

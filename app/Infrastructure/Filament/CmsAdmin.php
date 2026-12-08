@@ -28,7 +28,7 @@ final class CmsAdmin
     /** "Saved. Publishing…" with `DEPLOY_SCHEME=auto`, where a saved change publishes itself; null keeps Filament's title. */
     public static function publishingTitle(): ?string
     {
-        return CmsSettings::deployScheme() === DeployScheme::Auto ? 'Saved. Publishing…' : null;
+        return CmsSettings::deployScheme() === DeployScheme::Auto ? langText('admin.common.savedPublishing') : null;
     }
 
     /** The current site of the `scoped` mode; null in the `shared` mode. */

@@ -9,9 +9,9 @@ use RuntimeException;
 /** The languages of a site cannot be saved; `problems` are the reasons shown in the admin. */
 final class InvalidSiteLocales extends RuntimeException
 {
-    /** @param  list<string>  $problems */
+    /** @param  list<Message>  $problems */
     public function __construct(public readonly array $problems)
     {
-        parent::__construct(implode("\n", $problems));
+        parent::__construct(Message::encode(...$problems));
     }
 }

@@ -10,11 +10,13 @@ final readonly class BlockType
     /**
      * @param  list<BlockField>  $fields
      * @param  string|null  $icon  name of a Heroicon case of the admin (for example `OutlinedH1`)
+     * @param  string|null  $labelKey  catalog key of the name the admin shows; null falls back to the headline of the type's name
      */
     public function __construct(
         public string $name,
         public array $fields,
         public ?string $icon = null,
+        public ?string $labelKey = null,
     ) {}
 
     public function field(string $name): ?BlockField

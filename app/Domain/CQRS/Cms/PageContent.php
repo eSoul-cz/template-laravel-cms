@@ -9,6 +9,7 @@ use App\Domain\Cms\Blocks\BlockValidator;
 use App\Domain\Cms\ContentExport;
 use App\Domain\Cms\ContentLocale;
 use App\Domain\Cms\InvalidPageContent;
+use App\Domain\Cms\Message;
 use App\Domain\Cms\PageLimits;
 use App\Domain\Cms\SiteMode;
 use App\Infrastructure\Models\Page;
@@ -41,10 +42,12 @@ final readonly class PageContent
         $exists = $page?->exists === true;
         $problems = [];
 
-        foreach (['title', 'slug'] as $required) {
-            if ( ! $exists && ! array_key_exists($required, $attributes)) {
-                $problems[] = "The {$required} is required.";
-            }
+        if ( ! $exists && ! array_key_exists('title', $attributes)) {
+            $problems[] = new Message('problems.page.titleRequired');
+        }
+
+        if ( ! $exists && ! array_key_exists('slug', $attributes)) {
+            $problems[] = new Message('problems.page.slugRequired');
         }
 
         if (array_key_exists('title', $attributes)) {
@@ -63,7 +66,7 @@ final readonly class PageContent
         $locale = $attributes['locale'] ?? $page?->getAttribute('locale');
 
         if ( ! is_string($locale) || ! ContentLocale::isValid($locale)) {
-            $problems[] = 'The language must be a language code (cs, en, de-at).';
+            $problems[] = new Message('problems.language.invalid');
             $locale = null;
         }
 
@@ -83,11 +86,11 @@ final readonly class PageContent
         }
 
         if (array_key_exists('description', $attributes)) {
-            $problems = [...$problems, ...$this->optionalText('description', $attributes['description'], PageLimits::DESCRIPTION)];
+            $problems = [...$problems, ...$this->optionalText($attributes['description'], PageLimits::DESCRIPTION, 'problems.page.descriptionMustBeText', 'problems.page.descriptionTooLong')];
         }
 
         if (array_key_exists('og_image', $attributes)) {
-            $problems = [...$problems, ...$this->optionalText('og_image', $attributes['og_image'], PageLimits::PATH)];
+            $problems = [...$problems, ...$this->optionalText($attributes['og_image'], PageLimits::PATH, 'problems.page.ogImageMustBeText', 'problems.page.ogImageTooLong')];
         }
 
         if (array_key_exists('blocks', $attributes)) {
@@ -132,12 +135,12 @@ final readonly class PageContent
     }
 
     /**
-     * @return array{0: array<int, Placement>, 1: list<string>}
+     * @return array{0: array<int, Placement>, 1: list<Message>}
      */
     private function placements(mixed $sites): array
     {
         if ( ! is_array($sites)) {
-            return [[], ['The sites must be a list.']];
+            return [[], [new Message('problems.page.sitesNotList')]];
         }
 
         $placements = [];
@@ -147,13 +150,13 @@ final readonly class PageContent
             $siteId = is_array($item) && is_numeric($item['site_id'] ?? null) ? (int) $item['site_id'] : null;
 
             if ($siteId === null) {
-                $problems[] = 'Every site of the page needs its site.';
+                $problems[] = new Message('problems.page.siteMissing');
 
                 continue;
             }
 
             if (array_key_exists($siteId, $placements)) {
-                $problems[] = 'A page is on each site at most once.';
+                $problems[] = new Message('problems.page.siteTwice');
 
                 continue;
             }
@@ -161,7 +164,7 @@ final readonly class PageContent
             $sort = filter_var($item['sort'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
 
             if ($sort === false) {
-                $problems[] = 'The order of a page on a site is a whole number from 0.';
+                $problems[] = new Message('problems.page.sortInvalid');
                 $sort = 0;
             }
 
@@ -175,24 +178,24 @@ final readonly class PageContent
         $known = Site::query()->whereKey(array_keys($placements))->count();
 
         if ($known !== count($placements)) {
-            $problems[] = 'A site of the page does not exist.';
+            $problems[] = new Message('problems.page.siteUnknown');
         }
 
         if (CmsSettings::siteMode() === SiteMode::Scoped && count($placements) !== 1) {
-            $problems[] = 'A page belongs to exactly one site.';
+            $problems[] = new Message('problems.page.singleSite');
         }
 
         return [$placements, $problems];
     }
 
-    /** @return list<string> */
+    /** @return list<Message> */
     private function title(mixed $title): array
     {
         if ( ! is_string($title) || trim($title) === '') {
-            return ['The title is required.'];
+            return [new Message('problems.page.titleRequired')];
         }
 
-        return mb_strlen($title) > PageLimits::TITLE ? ['The title must be at most ' . PageLimits::TITLE . ' characters.'] : [];
+        return mb_strlen($title) > PageLimits::TITLE ? [new Message('problems.page.titleTooLong', ['max' => PageLimits::TITLE])] : [];
     }
 
     /**
@@ -201,7 +204,7 @@ final readonly class PageContent
      * with a shared lock, so a variant being deleted at the same time is waited for.
      *
      * @param  list<int>  $siteIds
-     * @return list<string>
+     * @return list<Message>
      */
     private function sharedBlocks(mixed $blocks, ?string $locale, array $siteIds): array
     {
@@ -222,9 +225,9 @@ final readonly class PageContent
             $locales = $variants->get($key, []);
 
             if ($locales === []) {
-                $problems[] = "The shared block {$key} does not exist.";
+                $problems[] = new Message('problems.page.sharedBlockMissing', ['key' => $key]);
             } elseif ($locale !== null && ! in_array($locale, $locales, true) && array_diff($defaults, $locales) !== []) {
-                $problems[] = "The shared block {$key} has no variant in {$locale} or in the default language of the page's sites.";
+                $problems[] = new Message('problems.page.sharedBlockNoVariant', ['key' => $key, 'locale' => $locale]);
             }
         }
 
@@ -233,20 +236,20 @@ final readonly class PageContent
 
     /**
      * @param  list<int>  $siteIds  the sites the page will be on
-     * @return list<string>
+     * @return list<Message>
      */
     private function slug(mixed $slug, string $locale, ?int $ownId, array $siteIds): array
     {
         if ( ! is_string($slug) || $slug === '') {
-            return ['The slug is required.'];
+            return [new Message('problems.page.slugRequired')];
         }
 
         if (mb_strlen($slug) > PageLimits::SLUG) {
-            return ['The slug must be at most ' . PageLimits::SLUG . ' characters.'];
+            return [new Message('problems.page.slugTooLong', ['max' => PageLimits::SLUG])];
         }
 
         if (preg_match(ContentExport::SLUG_PATTERN, $slug) !== 1) {
-            return ['The slug may contain only a-z, 0-9 and single hyphens.'];
+            return [new Message('problems.page.slugShape')];
         }
 
         if ($siteIds === []) {
@@ -260,12 +263,12 @@ final readonly class PageContent
             ->whereHas('sites', static fn (Builder $sites): Builder => $sites->whereKey($siteIds))
             ->exists();
 
-        return $taken ? ["The slug \"{$slug}\" is used by another page in the same language on the same site."] : [];
+        return $taken ? [new Message('problems.page.slugTaken', ['slug' => $slug])] : [];
     }
 
     /**
      * @param  list<int>  $siteIds
-     * @return list<string>
+     * @return list<Message>
      */
     private function localeOnSites(string $locale, array $siteIds): array
     {
@@ -275,10 +278,10 @@ final readonly class PageContent
             ->orderBy('key')
             ->pluck('key');
 
-        return $missing->isEmpty() ? [] : ["The language {$locale} is not a language of the site " . $missing->implode(', ') . '.'];
+        return $missing->isEmpty() ? [] : [new Message('problems.language.notOnSites', ['locale' => $locale, 'sites' => $missing->implode(', ')])];
     }
 
-    /** @return list<string> */
+    /** @return list<Message> */
     private function translation(mixed $translationKey, string $locale, ?int $ownId): array
     {
         if ($translationKey === null) {
@@ -286,7 +289,7 @@ final readonly class PageContent
         }
 
         if ( ! is_string($translationKey) || ! Str::isUuid($translationKey)) {
-            return ['The translation key must be a UUID.'];
+            return [new Message('problems.translationKey.invalid')];
         }
 
         $taken = Page::withTrashed()
@@ -295,20 +298,24 @@ final readonly class PageContent
             ->when($ownId !== null, static fn (Builder $pages): Builder => $pages->whereKeyNot($ownId))
             ->exists();
 
-        return $taken ? ["The page already has a translation in {$locale}."] : [];
+        return $taken ? [new Message('problems.page.translationTaken', ['locale' => $locale])] : [];
     }
 
-    /** @return list<string> */
-    private function optionalText(string $name, mixed $value, int $maxLength): array
+    /**
+     * @param  string  $textKey  the problem of a value that is not text
+     * @param  string  $longKey  the problem of a text over the maximum length
+     * @return list<Message>
+     */
+    private function optionalText(mixed $value, int $maxLength, string $textKey, string $longKey): array
     {
         if ($value === null) {
             return [];
         }
 
         if ( ! is_string($value)) {
-            return ["The {$name} must be text."];
+            return [new Message($textKey)];
         }
 
-        return mb_strlen($value) > $maxLength ? ["The {$name} must be at most {$maxLength} characters."] : [];
+        return mb_strlen($value) > $maxLength ? [new Message($longKey, ['max' => $maxLength])] : [];
     }
 }

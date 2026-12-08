@@ -32,20 +32,31 @@ final class RollbackNotice
 
         $rollback->loadMissing('user');
         $paused = CmsSettings::deployScheme() === DeployScheme::Auto && $site->auto_publish_paused;
-        $when = 'Rolled back ' . $rollback->finished_at?->format('Y-m-d H:i') . ($rollback->user === null ? '' : " by {$rollback->user->name}") . '.';
         $known = $rollback->status === PublishStatus::Success;
-
-        if ( ! $known) {
-            $when = 'A rollback ' . $rollback->finished_at?->format('Y-m-d H:i') . ($rollback->user === null ? '' : " by {$rollback->user->name}")
-                . ' got no answer, and the publisher could not say which release the site serves. Check the site.';
-        }
+        $format = [
+            'site' => $site->name,
+            'release' => (string) $rollback->release,
+            'time' => $rollback->finished_at?->format('Y-m-d H:i') ?? '',
+            'user' => $rollback->user->name ?? '',
+        ];
+        $when = match (true) {
+            $known && $rollback->user === null => langText('admin.publish.rollbackNotice.when', format: $format),
+            $known => langText('admin.publish.rollbackNotice.whenBy', format: $format),
+            $rollback->user === null => langText('admin.publish.rollbackNotice.whenUnknown', format: $format),
+            default => langText('admin.publish.rollbackNotice.whenUnknownBy', format: $format),
+        };
+        $heading = match (true) {
+            $known && $paused => langText('admin.publish.rollbackNotice.headingPaused', format: $format),
+            $known => langText('admin.publish.rollbackNotice.heading', format: $format),
+            $paused => langText('admin.publish.rollbackNotice.headingUnknownPaused', format: $format),
+            default => langText('admin.publish.rollbackNotice.headingUnknown', format: $format),
+        };
 
         return [
-            'heading' => ($known ? "{$site->name} runs an older release, {$rollback->release}" : "{$site->name} may run an older release, {$rollback->release}")
-                . ($paused ? '; automatic publishing is paused' : ''),
-            'description' => $when . ($paused
-                ? ' Saved changes wait until an administrator resumes publishing on the Publish page, which publishes the current content.'
-                : ' The next publish replaces it with the current content.'),
+            'heading' => $heading,
+            'description' => $when . ' ' . ($paused
+                ? langText('admin.publish.rollbackNotice.followPaused')
+                : langText('admin.publish.rollbackNotice.followManual')),
         ];
     }
 

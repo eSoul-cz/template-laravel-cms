@@ -80,7 +80,7 @@ final class ScopedSiteModeTest extends TestCase
         $beta = Sites::create('beta');
 
         $this->expectException(InvalidPageContent::class);
-        $this->expectExceptionMessage('A page belongs to exactly one site.');
+        $this->expectExceptionMessage('problems.page.singleSite');
 
         CommandBus::dispatch(new SavePageCommand(null, [
             'title' => 'Both',

@@ -37,3 +37,9 @@ Thumbs.db
 /public/css/filament
 /public/fonts/filament
 /public/js/filament
+
+# i18n addon: catalog build output; the PO files under lang/gettext stay committed (docs/i18n.md)
+/lang/gettext/*.pot
+/lang/gettext/**/*.mo
+/lang/gettext/**/*.php
+/bootstrap/cache/text-catalog.php

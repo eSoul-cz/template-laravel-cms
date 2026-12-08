@@ -9,6 +9,7 @@ use App\Application\Cms\SitePublishLock;
 use App\Application\Cms\SiteSecrets;
 use App\Application\Contract\Cms\SiteRollback;
 use App\Domain\Cms\BuildTriggerKind;
+use App\Domain\Cms\Message;
 use App\Domain\Cms\PublishStatus;
 use App\Domain\Cms\PublishTrigger;
 use App\Domain\Cms\RollbackRefusal;
@@ -59,13 +60,13 @@ final readonly class RollBackSiteCommandHandler implements CommandHandlerInterfa
         $site = Site::query()->findOrFail($command->siteId);
 
         if (CmsSettings::buildTrigger() !== BuildTriggerKind::Publisher) {
-            throw new RollbackRefused(RollbackRefusal::Unsupported, 'Only a site built by its publisher is rolled back from the admin.');
+            throw new RollbackRefused(RollbackRefusal::Unsupported, detail: new Message('problems.rollback.publisherOnly'));
         }
 
         $missing = $this->secrets->missing($site->key, [SiteVariable::PublisherToken]);
 
         if ($missing !== []) {
-            throw new RollbackRefused(RollbackRefusal::Unsupported, 'The site is not configured, set ' . implode(', ', $missing) . '.');
+            throw new RollbackRefused(RollbackRefusal::Unsupported, detail: new Message('problems.publish.notConfigured', ['variables' => implode(', ', $missing)]));
         }
 
         // An automatic publish checks the pause and starts under the same lock, so none starts between the switch and the pause.
@@ -74,7 +75,7 @@ final readonly class RollBackSiteCommandHandler implements CommandHandlerInterfa
         try {
             $lock->block(self::LOCK_WAIT_SECONDS);
         } catch (LockTimeoutException) {
-            throw new RollbackRefused(RollbackRefusal::Busy, 'An automatic publish of the site is being started.');
+            throw new RollbackRefused(RollbackRefusal::Busy, detail: new Message('problems.rollback.autoPublishStarting'));
         }
 
         try {
@@ -100,19 +101,19 @@ final readonly class RollBackSiteCommandHandler implements CommandHandlerInterfa
             // Nobody can say whether the site switched: the attempt holds automatic publishing like a rollback, since a
             // publish could undo a switch that did happen, until an administrator checks the site and resumes.
             if ($refused->reason === RollbackRefusal::Failed && $served === null) {
-                $message = $refused->getMessage() . ' Whether the site switched is not known: the publisher could not say which release it serves.';
+                $note = new Message('admin.labels.publish.rollbackUnknown', ['message' => $refused->getMessage()]);
 
-                $this->db->transaction(function () use ($site, $command, $from, $message, $startedAt): void {
-                    $this->record($site, $command, PublishStatus::Unknown, $command->release, $from, $message, $startedAt);
+                $this->db->transaction(function () use ($site, $command, $from, $refused, $note, $startedAt): void {
+                    $this->record($site, $command, PublishStatus::Unknown, $command->release, $from, $refused->getMessage(), $note, $startedAt);
                     $this->pause($site);
                 });
 
-                throw new RollbackRefused(RollbackRefusal::Unknown, $message);
+                throw new RollbackRefused(RollbackRefusal::Unknown, detail: $note);
             }
 
             if ($served !== $command->release) {
-                $known = $served === null ? '' : " The site serves {$served}.";
-                $this->record($site, $command, PublishStatus::Failed, $command->release, $from, $refused->getMessage() . $known, $startedAt);
+                $note = $served === null ? null : new Message('admin.labels.publish.rollbackServes', ['message' => $refused->getMessage(), 'release' => $served]);
+                $this->record($site, $command, PublishStatus::Failed, $command->release, $from, $refused->getMessage(), $note, $startedAt);
 
                 throw $refused;
             }
@@ -122,8 +123,11 @@ final readonly class RollBackSiteCommandHandler implements CommandHandlerInterfa
 
         // The record and the pause hold together: a rollback in the history always holds automatic publishing.
         return $this->db->transaction(function () use ($site, $command, $switched, $startedAt): int {
-            $previous = $switched['previous'] ?? 'an unknown release';
-            $id = $this->record($site, $command, PublishStatus::Success, $switched['current'], $switched['previous'], "Rolled back from {$previous} to {$switched['current']}.", $startedAt);
+            $note = new Message('admin.labels.publish.rolledBack', [
+                'from' => $switched['previous'] ?? new Message('admin.labels.publish.unknownRelease'),
+                'to' => $switched['current'],
+            ]);
+            $id = $this->record($site, $command, PublishStatus::Success, $switched['current'], $switched['previous'], null, $note, $startedAt);
             // Owner's decision (2026-12-08): the next automatic publish would undo the rollback, so it waits for an administrator.
             $this->pause($site);
 
@@ -140,7 +144,7 @@ final readonly class RollBackSiteCommandHandler implements CommandHandlerInterfa
         Site::query()->whereKey($site->id)->update(['auto_publish_paused' => true]);
     }
 
-    private function record(Site $site, RollBackSiteCommand $command, PublishStatus $status, string $release, ?string $previous, string $message, CarbonInterface $startedAt): int
+    private function record(Site $site, RollBackSiteCommand $command, PublishStatus $status, string $release, ?string $previous, ?string $message, ?Message $note, CarbonInterface $startedAt): int
     {
         // The live site has the content of the build that made the release: the export hash of that build.
         $built = $status === PublishStatus::Success
@@ -156,6 +160,7 @@ final readonly class RollBackSiteCommandHandler implements CommandHandlerInterfa
             'release' => $release,
             'previous_release' => $previous,
             'message' => $message,
+            ...Publish::noteColumns($note),
             'started_at' => $startedAt,
             'finished_at' => now(),
         ])->id;

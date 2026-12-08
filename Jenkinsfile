@@ -37,5 +37,8 @@ laravelPipeline(
     deploy: [[branches: ['main', 'master']]],
 
     // Addons add options of the pipeline here (a slot of the template; keep this line).
+    // @esoul-addon i18n
+    extraPrepareCommands: ['php artisan translations:compile', 'php artisan texts:cache:compile'],
+    // @esoul-addon-end i18n
     // @esoul-slot pipeline-options
 )

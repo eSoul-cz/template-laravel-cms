@@ -13,11 +13,13 @@ The form is a plain `<form method="post" action="https://admin.example.com/forms
 of the page the form is on (`cs`, `en`, `de-at`; ADR-0012).
 
 0. **Language** (middleware `UseFormLocale`): every answer, the validation errors and a refused origin included, is in the language of
-   `locale`, looked up by its language part (`de-at` reads `lang/de`); without `locale` in `APP_LOCALE`, and a language
-   without translations falls back to `APP_FALLBACK_LOCALE`. The template ships `lang/en` and `lang/cs` (`forms.php`, and `validation.php` for the rules of the form); a project
-   adds `lang/<language>/forms.php` **and** `lang/<language>/validation.php` (the rules of the form) for each language of its sites, e.g. `lang/de/`; without
-   `validation.php` the validation errors of that language fall back to `APP_FALLBACK_LOCALE`. The submission records the language (`locale`; a value that is not a
-   language code is not recorded).
+   `locale`, looked up by its language part (`de-at` answers in `de`); without `locale` in `APP_LOCALE`. The answers are catalog copy
+   (`resources/text-catalog/forms.neon`, `docs/i18n.md`), and the validation errors come from the `laravel.po` of the locale. Both exist
+   for the locales of `lang/locales.json`, which the template ships as `cs_CZ` and `en_US`. A language of a site outside that list gets
+   the default locale of the catalog. **For another language of its sites** (`de`), a project adds that locale to the catalog: its
+   `catalog.po` (the whole catalog, the admin's text included, so about 400 entries) and its `laravel.po`, both complete, then lists it
+   (`docs/i18n.md`, "Adding a locale"). The submission records the language (`locale`; a value that is not a language code is not
+   recorded).
 
 1. **Origin check** (middleware `RequireAllowedFormOrigin`, `FormOrigins`): the `Origin` header, else the origin of the `Referer`, must be the
    URL or one of the other origins of a site (admin: **Sites**), or one of the extra origins of `CMS_FORMS_ALLOWED_ORIGINS`. Otherwise
@@ -56,7 +58,7 @@ A plain post gets `303` to `return_to` (an absolute URL on an allowed origin; de
 | `unavailable` | 503 | no reCAPTCHA secret in production |
 | `failed` | 503 | database, e-mail and the last-resort file all failed |
 
-The wording of the messages is in `lang/<language>/forms.php` (`outcomes.<code>`).
+The wording of the messages is catalog copy: `forms.outcomes.<code>` in `resources/text-catalog/forms.neon`, translated in the PO files.
 
 ## Setup
 

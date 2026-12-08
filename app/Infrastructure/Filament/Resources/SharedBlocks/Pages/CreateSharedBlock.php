@@ -10,6 +10,7 @@ use App\Domain\Cms\InvalidSharedBlock;
 use App\Domain\CQRS\Command\Cms\SaveSharedBlockCommand;
 use App\Infrastructure\Filament\CmsAdmin;
 use App\Infrastructure\Filament\Resources\SharedBlocks\SharedBlockResource;
+use App\Infrastructure\Localization\MessageText;
 use App\Infrastructure\Models\SharedBlock;
 use App\Infrastructure\Models\SiteLocale;
 use App\Infrastructure\Models\User;
@@ -67,7 +68,7 @@ final class CreateSharedBlock extends CreateRecord
             $source = $this->editableSource();
 
             if ($source === null) {
-                Notification::make()->danger()->title('The shared block to translate is gone')->body('Open "Translate to …" again from the shared block.')->persistent()->send();
+                Notification::make()->danger()->title(langText('admin.sharedBlocks.notifications.translationSourceGoneTitle'))->body(langText('admin.sharedBlocks.notifications.translationSourceGoneBody'))->persistent()->send();
 
                 throw new Halt();
             }
@@ -82,7 +83,7 @@ final class CreateSharedBlock extends CreateRecord
         try {
             $id = CommandBus::dispatch(new SaveSharedBlockCommand(null, $data, $user instanceof User ? $user : null));
         } catch (InvalidSharedBlock $invalid) {
-            Notification::make()->danger()->title('The shared block is not valid')->body(implode("\n", $invalid->problems))->persistent()->send();
+            Notification::make()->danger()->title(langText('admin.sharedBlocks.notifications.invalid'))->body(MessageText::lines($invalid->problems))->persistent()->send();
 
             throw new Halt();
         }

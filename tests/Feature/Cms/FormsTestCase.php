@@ -51,6 +51,12 @@ abstract class FormsTestCase extends TestCase
         parent::tearDown();
     }
 
+    /** The answer offers this address as the other way to get in touch: the address in it, not its wording. */
+    protected static function assertOffersContact(TestResponse $response, string $contact): void
+    {
+        self::assertStringContainsString($contact, (string) $response->json('message'));
+    }
+
     /** A site whose URL is the origin of the posts ({@see self::SITE}), so the submissions are recorded on it. */
     protected function siteOnOrigin(string $key = Sites::KEY): Site
     {
@@ -98,5 +104,18 @@ abstract class FormsTestCase extends TestCase
                 ...($json ? ['Accept' => 'application/json'] : []),
                 ...$headers,
             ]);
+    }
+
+    /** What a text is in a language: for a test of which language an answer is in, not of its wording. */
+    protected function textIn(string $locale, Closure $render): string
+    {
+        $previous = app()->getLocale();
+        app()->setLocale($locale);
+
+        try {
+            return (string) $render();
+        } finally {
+            app()->setLocale($previous);
+        }
     }
 }

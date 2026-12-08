@@ -21,7 +21,7 @@ final class SourcePanel
 {
     public static function make(): Section
     {
-        return Section::make('Source')
+        return Section::make(langText('admin.translations.sourcePanel.heading'))
             ->description(static fn (Page|SharedBlock|null $record): ?string => self::description($record))
             ->collapsible()
             ->visible(static fn (Page|SharedBlock|null $record): bool => self::source($record) !== null)
@@ -44,7 +44,10 @@ final class SourcePanel
     {
         $source = self::source($record);
 
-        return $source === null ? null : TranslationSwitcher::languageName($source->locale) . ', saved ' . $source->updated_at?->format('j M Y H:i');
+        return $source === null ? null : langText('admin.translations.sourcePanel.description', format: [
+            'language' => TranslationSwitcher::languageName($source->locale),
+            'date' => $source->updated_at?->translatedFormat('j M Y H:i') ?? '',
+        ]);
     }
 
     /** @return list<TextEntry> */
@@ -56,15 +59,15 @@ final class SourcePanel
 
         $entries = $source instanceof Page
             ? [
-                TextEntry::make('source_title')->label('Title')->state($source->title),
-                TextEntry::make('source_description')->label('Description')->state($source->description)->placeholder('—'),
+                TextEntry::make('source_title')->label(langText('admin.translations.sourcePanel.field.title'))->state($source->title),
+                TextEntry::make('source_description')->label(langText('admin.translations.sourcePanel.field.description'))->state($source->description)->placeholder('—'),
             ]
-            : [TextEntry::make('source_name')->label('Name')->state($source->name)];
+            : [TextEntry::make('source_name')->label(langText('admin.translations.sourcePanel.field.name'))->state($source->name)];
 
         foreach (array_values($source->blocks ?? []) as $index => $block) {
-            $type = is_array($block) && is_string($block['type'] ?? null) ? $block['type'] : 'block';
+            $type = is_array($block) && is_string($block['type'] ?? null) ? $block['type'] : langText('admin.translations.sourcePanel.unknownBlockType');
             $entries[] = TextEntry::make("source_block_{$index}")
-                ->label('Block ' . ($index + 1) . " ({$type})")
+                ->label(langText('admin.translations.sourcePanel.block', format: ['number' => $index + 1, 'type' => $type]))
                 ->state(self::texts(is_array($block) ? $block : [], $source->locale))
                 ->listWithLineBreaks()
                 ->placeholder('—');
@@ -85,7 +88,9 @@ final class SourcePanel
         $type = is_string($block['type'] ?? null) ? resolve(BlockCatalogue::class)->find($block['type']) : null;
 
         if ($type?->name === BlockCatalogue::SHARED) {
-            return ['Shared block: ' . (self::sharedBlockName($data['shared_block'] ?? null, $locale) ?? 'missing')];
+            return [langText('admin.translations.sourcePanel.sharedBlock', format: [
+                'name' => self::sharedBlockName($data['shared_block'] ?? null, $locale) ?? langText('admin.translations.sourcePanel.sharedBlockMissing'),
+            ])];
         }
 
         $texts = [];

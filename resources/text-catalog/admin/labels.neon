@@ -1,0 +1,44 @@
+labels:
+    revisionStatus:
+        applied: 'Použito'
+        pending: 'Čeká na schválení'
+        rejected: 'Zamítnuto'
+    revisionSource:
+        admin: 'Administrace'
+        assistant: 'Asistent'
+        system: 'Systém'
+    publishStatus:
+        queued: 'Ve frontě'
+        running: 'Běží'
+        success: 'Úspěch'
+        failed: 'Selhalo'
+        unknown: 'Neznámý'
+    formMailStatus:
+        pending: 'Čeká'
+        sent: 'Odesláno'
+        failed: 'Selhalo'
+    buildDuration:
+        publisher: 'několik sekund'
+        jenkins: 'několik minut'
+    author:
+        person: '%{name}'
+        viaAssistant: '%{user} přes %{assistant}'
+        deletedUser: 'smazaný uživatel'
+        anAssistant: 'asistenta'
+    diff:
+        title: 'Název'
+        slug: 'Adresa (slug)'
+        description: 'Popis'
+        blocks: 'Obsah'
+        unchanged: 'Návrh se neliší od aktuální stránky.'
+    publish:
+        rolledBack: 'Vráceno z %{from} na %{to}.'
+        unknownRelease: 'neznámého vydání'
+        markedFailed: 'Označeno jako neúspěšné uživatelem %{user}.'
+        timedOut: 'Vypršel časový limit: build v časovém limitu nehlásil žádný výsledek.'
+        rollbackUnknown: '%{message} Není známo, zda se web přepnul: publisher nedokázal říct, které vydání web obsluhuje.'
+        rollbackServes: '%{message} Web nyní obsluhuje vydání %{release}.'
+        late: 'Výsledek dorazil poté, co bylo publikování ukončeno.'
+        lateWith: 'Výsledek dorazil poté, co bylo publikování ukončeno. %{message}'
+        unstable: 'Build byl nestabilní, ale web byl nasazen.'
+        unstableWith: 'Build byl nestabilní, ale web byl nasazen. %{message}'

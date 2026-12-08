@@ -8,6 +8,7 @@ use App\Application\Cms\SiteSecrets;
 use App\Application\Contract\Cms\BuildTrigger;
 use App\Application\Contract\Cms\CoalescingBuildTrigger;
 use App\Application\Dto\Cms\PublishOutcome;
+use App\Domain\Cms\Message;
 use App\Domain\Cms\PublishBlocked;
 use App\Domain\Cms\PublishStatus;
 use App\Domain\Cms\SiteVariable;
@@ -46,13 +47,13 @@ final readonly class StartPublishCommandHandler implements CommandHandlerInterfa
 
         // The publisher takes a publish during a build into the next one; a Jenkins job builds one at a time.
         if ( ! $this->builds instanceof CoalescingBuildTrigger && $this->publishes->get($site->id) instanceof Publish) {
-            throw new PublishBlocked(['A publish of this site is already queued or running.']);
+            throw new PublishBlocked([new Message('problems.publish.alreadyRunning')]);
         }
 
         $missing = [...$this->secrets->missing($site->key, self::SITE_VARIABLES), ...$this->builds->missingConfiguration($site->key)];
 
         if ($missing !== []) {
-            throw new PublishBlocked(['The site is not configured, set ' . implode(', ', $missing) . '.']);
+            throw new PublishBlocked([new Message('problems.publish.notConfigured', ['variables' => implode(', ', $missing)])]);
         }
 
         $export = $this->queryBus->execute(new ExportContentQuery($site->id));
@@ -83,6 +84,6 @@ final readonly class StartPublishCommandHandler implements CommandHandlerInterfa
             ]);
         }
 
-        return new PublishOutcome($publish->id, $publish->status, $publish->message, $publish->build_ref);
+        return new PublishOutcome($publish->id, $publish->status, $publish->messageText(), $publish->build_ref);
     }
 }

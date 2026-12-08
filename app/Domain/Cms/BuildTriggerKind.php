@@ -12,12 +12,12 @@ enum BuildTriggerKind: string
     /** The site's Jenkins job: minutes, one publish of a site at a time. */
     case Jenkins = 'jenkins';
 
-    /** How long a publish takes, for the texts of the admin. */
-    public function duration(): string
+    /** The catalog key of how long a publish takes, for the texts of the admin. */
+    public function durationTextKey(): string
     {
         return match ($this) {
-            self::Publisher => 'a few seconds',
-            self::Jenkins => 'a few minutes',
+            self::Publisher => 'admin.labels.buildDuration.publisher',
+            self::Jenkins => 'admin.labels.buildDuration.jenkins',
         };
     }
 }

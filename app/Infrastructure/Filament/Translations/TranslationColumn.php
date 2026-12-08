@@ -20,7 +20,7 @@ final class TranslationColumn
         $batch = null;
 
         return TextColumn::make('translations')
-            ->label('Languages')
+            ->label(langText('admin.translations.column.languages'))
             ->badge()
             ->state(static function (Page|SharedBlock $record, HasTable $livewire) use (&$batch): array {
                 // One batch for the rows of the list page: the status needs the versions of all of them.

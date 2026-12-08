@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\CQRS\Command\Cms;
 
 use App\Application\Dto\Cms\SavedPage;
+use App\Domain\Cms\Message;
 use App\Domain\Cms\PageRevisionNotRestorable;
 use App\Domain\Cms\RevisionStatus;
 use App\Infrastructure\Models\PageRevision;
@@ -30,7 +31,7 @@ final readonly class RejectPageRevisionCommandHandler implements CommandHandlerI
             $revision = PageRevision::query()->lockForUpdate()->findOrFail($command->revisionId);
 
             if ($revision->status !== RevisionStatus::Pending) {
-                throw new PageRevisionNotRestorable('This revision does not wait for approval any more.');
+                throw new PageRevisionNotRestorable(new Message('problems.revision.notPending'));
             }
 
             $revision->update(['status' => RevisionStatus::Rejected, 'decided_by' => $command->decider->id]);

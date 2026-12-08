@@ -29,10 +29,9 @@ final class FormsRecaptchaTest extends FormsTestCase
     {
         $this->siteOnOrigin()->settingsFor('en')->update(['contact_email' => 'office@example.com']);
 
-        $this->submit(['recaptcha_token' => ''], json: true)
+        self::assertOffersContact($this->submit(['recaptcha_token' => ''], json: true)
             ->assertStatus(422)
-            ->assertJsonPath('code', 'captcha_missing')
-            ->assertJsonPath('message', 'Enable JavaScript or contact us at office@example.com to send this form.');
+            ->assertJsonPath('code', 'captcha_missing'), 'office@example.com');
 
         $this->submit(['recaptcha_token' => ''])->assertRedirect('https://example.com/?form=captcha_missing#form-result');
         self::assertSame(0, FormSubmission::query()->count());
@@ -48,13 +47,10 @@ final class FormsRecaptchaTest extends FormsTestCase
         $site->addLocale('de');
         $site->settingsFor('cs')->update(['contact_email' => 'kancelar@example.com']);
 
-        $this->submit(['recaptcha_token' => '', 'locale' => 'cs'], json: true)
-            ->assertJsonPath('message', 'Pro odeslání formuláře zapněte JavaScript nebo nám napište na kancelar@example.com.');
+        self::assertOffersContact($this->submit(['recaptcha_token' => '', 'locale' => 'cs'], json: true)->assertJsonPath('code', 'captcha_missing'), 'kancelar@example.com');
         // A language without a contact of its own, or one the site does not have, uses the default language's.
-        $this->submit(['recaptcha_token' => '', 'locale' => 'de'], json: true)
-            ->assertJsonPath('message', 'Enable JavaScript or contact us at office@example.com to send this form.');
-        $this->submit(['recaptcha_token' => '', 'locale' => 'fr'], json: true)
-            ->assertJsonPath('message', 'Enable JavaScript or contact us at office@example.com to send this form.');
+        self::assertOffersContact($this->submit(['recaptcha_token' => '', 'locale' => 'de'], json: true)->assertJsonPath('code', 'captcha_missing'), 'office@example.com');
+        self::assertOffersContact($this->submit(['recaptcha_token' => '', 'locale' => 'fr'], json: true)->assertJsonPath('code', 'captcha_missing'), 'office@example.com');
     }
 
     public function test_a_language_the_site_no_longer_has_uses_the_default_contact(): void
@@ -66,14 +62,12 @@ final class FormsRecaptchaTest extends FormsTestCase
         // Removing a language keeps its settings row.
         $site->locales()->where('locale', 'cs')->delete();
 
-        $this->submit(['recaptcha_token' => '', 'locale' => 'cs'], json: true)
-            ->assertJsonPath('message', 'Pro odeslání formuláře zapněte JavaScript nebo nám napište na office@example.com.');
+        self::assertOffersContact($this->submit(['recaptcha_token' => '', 'locale' => 'cs'], json: true)->assertJsonPath('code', 'captcha_missing'), 'office@example.com');
     }
 
     public function test_the_contact_alternative_falls_back_to_the_first_recipient(): void
     {
-        $this->submit(['recaptcha_token' => ''], json: true)
-            ->assertJsonPath('message', 'Enable JavaScript or contact us at owner@example.com to send this form.');
+        self::assertOffersContact($this->submit(['recaptcha_token' => ''], json: true)->assertJsonPath('code', 'captcha_missing'), 'owner@example.com');
     }
 
     public function test_a_low_score_is_rejected(): void

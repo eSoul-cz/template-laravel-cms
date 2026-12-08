@@ -7,6 +7,7 @@ namespace App\Infrastructure\Http\Controllers;
 use App\Application\Contract\Cms\PublicMediaStore;
 use App\Domain\CQRS\Query\Cms\ExportContentQuery;
 use App\Infrastructure\Http\Middleware\AuthenticateCmsToken;
+use App\Infrastructure\Localization\MessageText;
 use Esoul\LaravelCqrs\Facades\QueryBus;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ final readonly class ExportController
 
         // The same rules as the frontend schema: better a clear 422 here than a failing build.
         if ($export->problems !== []) {
-            return response()->json(['message' => 'The content does not satisfy the export contract.', 'problems' => $export->problems], 422);
+            return response()->json(['message' => 'The content does not satisfy the export contract.', 'problems' => array_map(MessageText::render(...), $export->problems)], 422);
         }
 
         // A write failure is a 500 and the site build fails: the site must not link a file that does not exist.

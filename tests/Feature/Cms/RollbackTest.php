@@ -89,6 +89,7 @@ final class RollbackTest extends TestCase
             [PublishStatus::Success, $this->admin->id, self::OLDER, self::NEWER, 'sha256:older'],
             [$rollback->status, $rollback->user_id, $rollback->release, $rollback->previous_release, $rollback->content_hash],
         );
+        self::assertSame(['admin.labels.publish.rolledBack', ['from' => self::NEWER, 'to' => self::OLDER]], [$rollback->message_key, $rollback->message_values]);
         self::assertTrue($this->site->refresh()->auto_publish_paused);
         // The site serves the older build: it is live, the newer one can be rolled back to.
         self::assertSame($this->older->id, app(CurrentPublish::class)->live($this->site->id)?->id);
@@ -239,7 +240,9 @@ final class RollbackTest extends TestCase
             self::assertSame(RollbackRefusal::Failed, $refused->reason);
         }
 
-        self::assertSame(PublishStatus::Failed, Publish::query()->where('trigger', PublishTrigger::Rollback)->sole()->status);
+        $rollback = Publish::query()->where('trigger', PublishTrigger::Rollback)->sole();
+        self::assertSame(PublishStatus::Failed, $rollback->status);
+        self::assertSame(['admin.labels.publish.rollbackServes', self::NEWER], [$rollback->message_key, $rollback->message_values['release'] ?? null]);
         self::assertFalse($this->site->refresh()->auto_publish_paused);
     }
 
@@ -342,7 +345,9 @@ final class RollbackTest extends TestCase
             self::assertSame(RollbackRefusal::Unknown, $refused->reason);
         }
 
-        self::assertSame(PublishStatus::Unknown, Publish::query()->where('trigger', PublishTrigger::Rollback)->sole()->status);
+        $rollback = Publish::query()->where('trigger', PublishTrigger::Rollback)->sole();
+        self::assertSame(PublishStatus::Unknown, $rollback->status);
+        self::assertSame('admin.labels.publish.rollbackUnknown', $rollback->message_key);
         self::assertTrue(app(CurrentPublish::class)->autoPublishPaused($this->site->id));
         // What is live is not known: the newest build stays the one the admin works from.
         self::assertSame($this->newer->id, app(CurrentPublish::class)->live($this->site->id)?->id);

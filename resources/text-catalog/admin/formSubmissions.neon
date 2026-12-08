@@ -1,0 +1,19 @@
+formSubmissions:
+    modelLabel: 'odeslaný formulář'
+    pluralModelLabel: 'Odeslané formuláře'
+    navigationLabel: 'Odeslané formuláře'
+    labelInAction: 'odeslaný formulář'
+    heading: 'Odeslané formuláře'
+    section:
+        submission: 'Odeslání'
+    field:
+        site: 'Web'
+        name: 'Jméno'
+        email: 'E-mail'
+        form: 'Formulář'
+        createdAt: 'Vytvořeno'
+        locale: 'Jazyk'
+        mailStatus: 'Stav e-mailu'
+        recaptchaScore: 'Skóre reCAPTCHA'
+        recaptchaNotVerified: 'neověřeno'
+        message: 'Zpráva'

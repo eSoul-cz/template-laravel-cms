@@ -70,7 +70,7 @@ final class RestoreByAssistantTest extends TestCase
             CommandBus::dispatch(new RestorePageRevisionCommand($first->id, RevisionSource::Assistant, User::factory()->create()));
             self::fail('Expected PageRevisionNotRestorable.');
         } catch (PageRevisionNotRestorable $blocked) {
-            self::assertStringContainsString('deleted', $blocked->getMessage());
+            self::assertSame('problems.revision.pageDeletedForAssistant', $blocked->problem->key);
         }
 
         self::assertTrue($page->refresh()->trashed());
@@ -98,7 +98,7 @@ final class RestoreByAssistantTest extends TestCase
                 CommandBus::dispatch(new RestorePageRevisionCommand($pending->revisionId ?? 0, $source, $user));
                 self::fail('Expected PageRevisionNotRestorable.');
             } catch (PageRevisionNotRestorable $blocked) {
-                self::assertStringContainsString('accept or reject it', $blocked->getMessage());
+                self::assertSame('problems.revision.pendingDecide', $blocked->problem->key);
             }
         }
 

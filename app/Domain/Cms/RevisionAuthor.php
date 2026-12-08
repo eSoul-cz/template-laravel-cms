@@ -10,16 +10,17 @@ final class RevisionAuthor
     /**
      * @param  string|null  $user  name of the user; null for the system or a deleted user
      * @param  string|null  $assistant  name of the assistant the user connected, when the command was given one
-     * @return string|null null when neither a user nor an assistant is known
+     * @return Message|null the name, or the wording of an assistant's revision; null when neither a user nor an assistant is known
      */
-    public static function label(?string $user, RevisionSource $source, ?string $assistant): ?string
+    public static function label(?string $user, RevisionSource $source, ?string $assistant): ?Message
     {
         if ($source !== RevisionSource::Assistant) {
-            return $user;
+            return $user === null ? null : new Message('admin.labels.author.person', ['name' => $user]);
         }
 
-        $via = $assistant === null || trim($assistant) === '' ? 'an assistant' : $assistant;
-
-        return ($user ?? 'a deleted user') . ' via ' . $via;
+        return new Message('admin.labels.author.viaAssistant', [
+            'user' => $user ?? new Message('admin.labels.author.deletedUser'),
+            'assistant' => $assistant === null || trim($assistant) === '' ? new Message('admin.labels.author.anAssistant') : $assistant,
+        ]);
     }
 }

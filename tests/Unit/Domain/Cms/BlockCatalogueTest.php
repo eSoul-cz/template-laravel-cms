@@ -10,6 +10,7 @@ use App\Domain\Cms\Blocks\BlockFieldType;
 use App\Domain\Cms\Blocks\BlockType;
 use App\Domain\Cms\Blocks\BlockValidator;
 use PHPUnit\Framework\TestCase;
+use Tests\Support\Problems;
 
 final class BlockCatalogueTest extends TestCase
 {
@@ -118,7 +119,7 @@ final class BlockCatalogueTest extends TestCase
         $validator = new BlockValidator($catalogue);
 
         self::assertSame(['heading', 'text', 'image'], array_column($catalogue->describe(), 'type'));
-        self::assertSame(['Block 1: unknown block type "shared".'], $validator->validate([['type' => 'shared', 'data' => ['shared_block' => '00000000-0000-4000-8000-000000000010']]]));
+        self::assertSame(['problems.where.block{index=1} » problems.blocks.unknownType{type=shared}'], Problems::flatten($validator->validate([['type' => 'shared', 'data' => ['shared_block' => '00000000-0000-4000-8000-000000000010']]])));
     }
 
     public function test_a_shared_block_is_named_by_its_translation_key(): void
@@ -126,7 +127,7 @@ final class BlockCatalogueTest extends TestCase
         $validator = new BlockValidator(BlockCatalogue::standard());
 
         self::assertSame([], $validator->validate([['type' => 'shared', 'data' => ['shared_block' => '00000000-0000-4000-8000-000000000010']]]));
-        self::assertSame(['Block 1 (shared): the field "shared_block" must be the translation key of a shared block.'], $validator->validate([['type' => 'shared', 'data' => ['shared_block' => 'contact']]]));
-        self::assertSame(['Block 1 (shared): the field "shared_block" is required.'], $validator->validate([['type' => 'shared', 'data' => []]]));
+        self::assertSame(['problems.where.blockOfType{index=1,type=shared} » problems.blocks.fieldSharedKey{field=shared_block}'], Problems::flatten($validator->validate([['type' => 'shared', 'data' => ['shared_block' => 'contact']]])));
+        self::assertSame(['problems.where.blockOfType{index=1,type=shared} » problems.blocks.fieldRequired{field=shared_block}'], Problems::flatten($validator->validate([['type' => 'shared', 'data' => []]])));
     }
 }

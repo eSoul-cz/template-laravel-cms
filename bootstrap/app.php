@@ -22,6 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->replace(FrameworkTrustProxies::class, TrustProxies::class);
 
         $middleware->web(append: [
+            // @esoul-addon i18n
+            \App\Infrastructure\Http\Middleware\SetLocale::class,
+            // @esoul-addon-end i18n
             // @esoul-slot web-middleware
         ]);
     })

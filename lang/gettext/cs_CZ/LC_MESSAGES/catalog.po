@@ -1,0 +1,2236 @@
+msgid ""
+msgstr ""
+"Language: cs_CZ\n"
+"Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : ((n >= 2 && n <= 4) ? 1 : 2);\n"
+"X-Domain: catalog\n"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.change.revisions"
+msgid "%{count} revize"
+msgid_plural "%{count} revizí"
+msgstr[0] "%{count} revize"
+msgstr[1] "%{count} revize"
+msgstr[2] "%{count} revizí"
+
+#: resources/text-catalog/admin/sharedBlocks.neon
+msgctxt "admin.sharedBlocks.table.pages"
+msgid "%{count} stránka"
+msgid_plural "%{count} stránek"
+msgstr[0] "%{count} stránka"
+msgstr[1] "%{count} stránky"
+msgstr[2] "%{count} stránek"
+
+#: resources/text-catalog/admin/blocks.neon
+msgctxt "admin.blocks.heading.label"
+msgid "Nadpis"
+msgstr "Nadpis"
+
+#: resources/text-catalog/admin/blocks.neon
+msgctxt "admin.blocks.heading.level.h2"
+msgid "Nadpis 2"
+msgstr "Nadpis 2"
+
+#: resources/text-catalog/admin/blocks.neon
+msgctxt "admin.blocks.heading.level.h3"
+msgid "Nadpis 3"
+msgstr "Nadpis 3"
+
+#: resources/text-catalog/admin/blocks.neon
+msgctxt "admin.blocks.heading.level.label"
+msgid "Úroveň"
+msgstr "Úroveň"
+
+#: resources/text-catalog/admin/blocks.neon
+msgctxt "admin.blocks.heading.text.label"
+msgid "Text"
+msgstr "Text"
+
+#: resources/text-catalog/admin/blocks.neon
+msgctxt "admin.blocks.image.alt.hint"
+msgid "Popište obrázek pro čtečky obrazovky."
+msgstr "Popište obrázek pro čtečky obrazovky."
+
+#: resources/text-catalog/admin/blocks.neon
+msgctxt "admin.blocks.image.alt.label"
+msgid "Alternativní text"
+msgstr "Alternativní text"
+
+#: resources/text-catalog/admin/blocks.neon
+msgctxt "admin.blocks.image.caption.label"
+msgid "Popisek"
+msgstr "Popisek"
+
+#: resources/text-catalog/admin/blocks.neon
+msgctxt "admin.blocks.image.image.label"
+msgid "Obrázek"
+msgstr "Obrázek"
+
+#: resources/text-catalog/admin/blocks.neon
+msgctxt "admin.blocks.image.label"
+msgid "Obrázek"
+msgstr "Obrázek"
+
+#: resources/text-catalog/admin/blocks.neon
+msgctxt "admin.blocks.shared.label"
+msgid "Sdílený"
+msgstr "Sdílený"
+
+#: resources/text-catalog/admin/blocks.neon
+msgctxt "admin.blocks.shared.sharedBlock.hint"
+msgid "Sdílený blok, jehož obsah se tu zobrazí, v jazyce stránky."
+msgstr "Sdílený blok, jehož obsah se tu zobrazí, v jazyce stránky."
+
+#: resources/text-catalog/admin/blocks.neon
+msgctxt "admin.blocks.shared.sharedBlock.label"
+msgid "Sdílený blok"
+msgstr "Sdílený blok"
+
+#: resources/text-catalog/admin/blocks.neon
+msgctxt "admin.blocks.text.body.hint"
+msgid "Prostý text. Prázdný řádek začíná nový odstavec."
+msgstr "Prostý text. Prázdný řádek začíná nový odstavec."
+
+#: resources/text-catalog/admin/blocks.neon
+msgctxt "admin.blocks.text.body.label"
+msgid "Obsah"
+msgstr "Obsah"
+
+#: resources/text-catalog/admin/blocks.neon
+msgctxt "admin.blocks.text.label"
+msgid "Text"
+msgstr "Text"
+
+#: resources/text-catalog/admin/common.neon
+msgctxt "admin.common.savedPublishing"
+msgid "Uloženo. Publikuje se…"
+msgstr "Uloženo. Publikuje se…"
+
+#: resources/text-catalog/admin/common.neon
+msgctxt "admin.common.site"
+msgid "Web"
+msgstr "Web"
+
+#: resources/text-catalog/admin/common.neon
+msgctxt "admin.common.sites"
+msgid "Weby"
+msgstr "Weby"
+
+#: resources/text-catalog/admin/formSubmissions.neon
+msgctxt "admin.formSubmissions.field.createdAt"
+msgid "Vytvořeno"
+msgstr "Vytvořeno"
+
+#: resources/text-catalog/admin/formSubmissions.neon
+msgctxt "admin.formSubmissions.field.email"
+msgid "E-mail"
+msgstr "E-mail"
+
+#: resources/text-catalog/admin/formSubmissions.neon
+msgctxt "admin.formSubmissions.field.form"
+msgid "Formulář"
+msgstr "Formulář"
+
+#: resources/text-catalog/admin/formSubmissions.neon
+msgctxt "admin.formSubmissions.field.locale"
+msgid "Jazyk"
+msgstr "Jazyk"
+
+#: resources/text-catalog/admin/formSubmissions.neon
+msgctxt "admin.formSubmissions.field.mailStatus"
+msgid "Stav e-mailu"
+msgstr "Stav e-mailu"
+
+#: resources/text-catalog/admin/formSubmissions.neon
+msgctxt "admin.formSubmissions.field.message"
+msgid "Zpráva"
+msgstr "Zpráva"
+
+#: resources/text-catalog/admin/formSubmissions.neon
+msgctxt "admin.formSubmissions.field.name"
+msgid "Jméno"
+msgstr "Jméno"
+
+#: resources/text-catalog/admin/formSubmissions.neon
+msgctxt "admin.formSubmissions.field.recaptchaNotVerified"
+msgid "neověřeno"
+msgstr "neověřeno"
+
+#: resources/text-catalog/admin/formSubmissions.neon
+msgctxt "admin.formSubmissions.field.recaptchaScore"
+msgid "Skóre reCAPTCHA"
+msgstr "Skóre reCAPTCHA"
+
+#: resources/text-catalog/admin/formSubmissions.neon
+msgctxt "admin.formSubmissions.field.site"
+msgid "Web"
+msgstr "Web"
+
+#: resources/text-catalog/admin/formSubmissions.neon
+msgctxt "admin.formSubmissions.heading"
+msgid "Odeslané formuláře"
+msgstr "Odeslané formuláře"
+
+#: resources/text-catalog/admin/formSubmissions.neon
+msgctxt "admin.formSubmissions.labelInAction"
+msgid "odeslaný formulář"
+msgstr "odeslaný formulář"
+
+#: resources/text-catalog/admin/formSubmissions.neon
+msgctxt "admin.formSubmissions.modelLabel"
+msgid "odeslaný formulář"
+msgstr "odeslaný formulář"
+
+#: resources/text-catalog/admin/formSubmissions.neon
+msgctxt "admin.formSubmissions.navigationLabel"
+msgid "Odeslané formuláře"
+msgstr "Odeslané formuláře"
+
+#: resources/text-catalog/admin/formSubmissions.neon
+msgctxt "admin.formSubmissions.pluralModelLabel"
+msgid "Odeslané formuláře"
+msgstr "Odeslané formuláře"
+
+#: resources/text-catalog/admin/formSubmissions.neon
+msgctxt "admin.formSubmissions.section.submission"
+msgid "Odeslání"
+msgstr "Odeslání"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.author.anAssistant"
+msgid "asistenta"
+msgstr "asistenta"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.author.deletedUser"
+msgid "smazaný uživatel"
+msgstr "smazaný uživatel"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.author.person"
+msgid "%{name}"
+msgstr "%{name}"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.author.viaAssistant"
+msgid "%{user} přes %{assistant}"
+msgstr "%{user} přes %{assistant}"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.buildDuration.jenkins"
+msgid "několik minut"
+msgstr "několik minut"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.buildDuration.publisher"
+msgid "několik sekund"
+msgstr "několik sekund"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.diff.blocks"
+msgid "Obsah"
+msgstr "Obsah"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.diff.description"
+msgid "Popis"
+msgstr "Popis"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.diff.slug"
+msgid "Adresa (slug)"
+msgstr "Adresa (slug)"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.diff.title"
+msgid "Název"
+msgstr "Název"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.diff.unchanged"
+msgid "Návrh se neliší od aktuální stránky."
+msgstr "Návrh se neliší od aktuální stránky."
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.formMailStatus.failed"
+msgid "Selhalo"
+msgstr "Selhalo"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.formMailStatus.pending"
+msgid "Čeká"
+msgstr "Čeká"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.formMailStatus.sent"
+msgid "Odesláno"
+msgstr "Odesláno"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.publish.late"
+msgid "Výsledek dorazil poté, co bylo publikování ukončeno."
+msgstr "Výsledek dorazil poté, co bylo publikování ukončeno."
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.publish.lateWith"
+msgid "Výsledek dorazil poté, co bylo publikování ukončeno. %{message}"
+msgstr "Výsledek dorazil poté, co bylo publikování ukončeno. %{message}"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.publish.markedFailed"
+msgid "Označeno jako neúspěšné uživatelem %{user}."
+msgstr "Označeno jako neúspěšné uživatelem %{user}."
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.publish.rollbackServes"
+msgid "%{message} Web nyní obsluhuje vydání %{release}."
+msgstr "%{message} Web nyní obsluhuje vydání %{release}."
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.publish.rollbackUnknown"
+msgid "%{message} Není známo, zda se web přepnul: publisher nedokázal říct, které vydání web obsluhuje."
+msgstr "%{message} Není známo, zda se web přepnul: publisher nedokázal říct, které vydání web obsluhuje."
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.publish.rolledBack"
+msgid "Vráceno z %{from} na %{to}."
+msgstr "Vráceno z %{from} na %{to}."
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.publish.timedOut"
+msgid "Vypršel časový limit: build v časovém limitu nehlásil žádný výsledek."
+msgstr "Vypršel časový limit: build v časovém limitu nehlásil žádný výsledek."
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.publish.unknownRelease"
+msgid "neznámého vydání"
+msgstr "neznámého vydání"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.publish.unstable"
+msgid "Build byl nestabilní, ale web byl nasazen."
+msgstr "Build byl nestabilní, ale web byl nasazen."
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.publish.unstableWith"
+msgid "Build byl nestabilní, ale web byl nasazen. %{message}"
+msgstr "Build byl nestabilní, ale web byl nasazen. %{message}"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.publishStatus.failed"
+msgid "Selhalo"
+msgstr "Selhalo"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.publishStatus.queued"
+msgid "Ve frontě"
+msgstr "Ve frontě"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.publishStatus.running"
+msgid "Běží"
+msgstr "Běží"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.publishStatus.success"
+msgid "Úspěch"
+msgstr "Úspěch"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.publishStatus.unknown"
+msgid "Neznámý"
+msgstr "Neznámý"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.revisionSource.admin"
+msgid "Administrace"
+msgstr "Administrace"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.revisionSource.assistant"
+msgid "Asistent"
+msgstr "Asistent"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.revisionSource.system"
+msgid "Systém"
+msgstr "Systém"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.revisionStatus.applied"
+msgid "Použito"
+msgstr "Použito"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.revisionStatus.pending"
+msgid "Čeká na schválení"
+msgstr "Čeká na schválení"
+
+#: resources/text-catalog/admin/labels.neon
+msgctxt "admin.labels.revisionStatus.rejected"
+msgid "Zamítnuto"
+msgstr "Zamítnuto"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.builder.addBlock"
+msgid "Přidat blok"
+msgstr "Přidat blok"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.builder.label"
+msgid "Bloky"
+msgstr "Bloky"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.fields.description"
+msgid "Popis"
+msgstr "Popis"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.fields.descriptionHelp"
+msgid "Meta popis pro vyhledávače."
+msgstr "Meta popis pro vyhledávače."
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.fields.inMenu"
+msgid "V menu"
+msgstr "V menu"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.fields.isHome"
+msgid "Úvodní stránka"
+msgstr "Úvodní stránka"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.fields.isHomeHelp"
+msgid "Ve svém jazyce na tomto webu."
+msgstr "Ve svém jazyce na tomto webu."
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.fields.language"
+msgid "Jazyk"
+msgstr "Jazyk"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.fields.noindex"
+msgid "Skrýt před vyhledávači"
+msgstr "Skrýt před vyhledávači"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.fields.noindexHelp"
+msgid "Stránka dostane noindex a vynechá se ze sitemapy, z llms.txt i z verzí v Markdownu (například poděkování)."
+msgstr "Stránka dostane noindex a vynechá se ze sitemapy, z llms.txt i z verzí v Markdownu (například poděkování)."
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.fields.offerInOtherLocales"
+msgid "Nabízet v dalších jazycích"
+msgstr "Nabízet v dalších jazycích"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.fields.offerInOtherLocalesHelp"
+msgid "Jazyky bez překladu této stránky ji zobrazí v tomto jazyce. Vypněte u stránek, které cizímu návštěvníkovi nedávají smysl."
+msgstr "Jazyky bez překladu této stránky ji zobrazí v tomto jazyce. Vypněte u stránek, které cizímu návštěvníkovi nedávají smysl."
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.fields.published"
+msgid "Publikováno"
+msgstr "Publikováno"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.fields.site"
+msgid "Web"
+msgstr "Web"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.fields.sites"
+msgid "Weby"
+msgstr "Weby"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.fields.slug"
+msgid "Adresa (slug)"
+msgstr "Adresa (slug)"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.fields.slugHelp"
+msgid "Část URL cesty: a–z, 0–9 a jednotlivé spojovníky, jedinečná v rámci webu a jazyka. U úvodní stránky se ignoruje, ta je na / (nebo /<jazyk>/)."
+msgstr "Část URL cesty: a–z, 0–9 a jednotlivé spojovníky, jedinečná v rámci webu a jazyka. U úvodní stránky se ignoruje, ta je na / (nebo /<jazyk>/)."
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.fields.socialImage"
+msgid "Obrázek pro sdílení"
+msgstr "Obrázek pro sdílení"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.fields.socialImageHelp"
+msgid "Obrázek Open Graph této stránky (doporučeno 1200 × 630 px). Je-li prázdný, použije se obrázek webu."
+msgstr "Obrázek Open Graph této stránky (doporučeno 1200 × 630 px). Je-li prázdný, použije se obrázek webu."
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.fields.sort"
+msgid "Pořadí"
+msgstr "Pořadí"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.fields.title"
+msgid "Název"
+msgstr "Název"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.filters.needsTranslation"
+msgid "Potřebuje překlad do"
+msgstr "Potřebuje překlad do"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.heading"
+msgid "Stránky"
+msgstr "Stránky"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.labelInAction"
+msgid "stránku"
+msgstr "stránku"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.modelLabel"
+msgid "stránka"
+msgstr "stránka"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.navigationLabel"
+msgid "Stránky"
+msgstr "Stránky"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.notifications.deletedBody"
+msgid "Obnovte revizi na záložce Historie a stránka se vrátí."
+msgstr "Obnovte revizi na záložce Historie a stránka se vrátí."
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.notifications.deletedTitle"
+msgid "Tato stránka je smazaná"
+msgstr "Tato stránka je smazaná"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.notifications.invalid"
+msgid "Stránka není platná"
+msgstr "Stránka není platná"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.pluralModelLabel"
+msgid "stránky"
+msgstr "stránky"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.sections.content"
+msgid "Obsah"
+msgstr "Obsah"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.sections.onSite"
+msgid "Na webu"
+msgstr "Na webu"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.sections.page"
+msgid "Stránka"
+msgstr "Stránka"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.sections.sitesDescription"
+msgid "Weby, na kterých se stránka zobrazuje; pořadí, příznak menu a příznak úvodní stránky platí pro každý web zvlášť."
+msgstr "Weby, na kterých se stránka zobrazuje; pořadí, příznak menu a příznak úvodní stránky platí pro každý web zvlášť."
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.table.home"
+msgid "Úvodní"
+msgstr "Úvodní"
+
+#: resources/text-catalog/admin/pages.neon
+msgctxt "admin.pages.table.updatedAt"
+msgid "Aktualizováno"
+msgstr "Aktualizováno"
+
+#: resources/text-catalog/admin/pendingChanges.neon
+msgctxt "admin.pendingChanges.columns.changes"
+msgid "Změny"
+msgstr "Změny"
+
+#: resources/text-catalog/admin/pendingChanges.neon
+msgctxt "admin.pendingChanges.columns.page"
+msgid "Stránka"
+msgstr "Stránka"
+
+#: resources/text-catalog/admin/pendingChanges.neon
+msgctxt "admin.pendingChanges.columns.proposed"
+msgid "Navrženo"
+msgstr "Navrženo"
+
+#: resources/text-catalog/admin/pendingChanges.neon
+msgctxt "admin.pendingChanges.columns.proposedBy"
+msgid "Navrhl"
+msgstr "Navrhl"
+
+#: resources/text-catalog/admin/pendingChanges.neon
+msgctxt "admin.pendingChanges.description"
+msgid "Nejsou na webu a nepočítají se mezi nepublikované změny, dokud je nepřijmete."
+msgstr "Nejsou na webu a nepočítají se mezi nepublikované změny, dokud je nepřijmete."
+
+#: resources/text-catalog/admin/pendingChanges.neon
+msgctxt "admin.pendingChanges.emptyHeading"
+msgid "Žádné čekající změny"
+msgstr "Žádné čekající změny"
+
+#: resources/text-catalog/admin/pendingChanges.neon
+msgctxt "admin.pendingChanges.heading"
+msgid "Změny navržené asistentem"
+msgstr "Změny navržené asistentem"
+
+#: resources/text-catalog/admin/pendingChanges.neon
+msgctxt "admin.pendingChanges.navigationLabel"
+msgid "Čekající změny"
+msgstr "Čekající změny"
+
+#: resources/text-catalog/admin/pendingChanges.neon
+msgctxt "admin.pendingChanges.title"
+msgid "Čekající změny"
+msgstr "Čekající změny"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.change.byNone"
+msgid "bez zaznamenané revize"
+msgstr "bez zaznamenané revize"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.change.bySources"
+msgid "%{sources}, %{revisions}"
+msgstr "%{sources}, %{revisions}"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.change.bySourcesAuthor"
+msgid "%{sources} (%{author}), %{revisions}"
+msgstr "%{sources} (%{author}), %{revisions}"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.change.created"
+msgid "vytvořeno"
+msgstr "vytvořeno"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.change.deleted"
+msgid "smazáno"
+msgstr "smazáno"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.change.edited"
+msgid "upraveno"
+msgstr "upraveno"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.change.line"
+msgid "%{title} (/%{slug}): %{what} - %{by}"
+msgstr "%{title} (/%{slug}): %{what} - %{by}"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.change.lineAt"
+msgid "%{title} (/%{slug}): %{what} - %{by}, %{date}"
+msgstr "%{title} (/%{slug}): %{what} - %{by}, %{date}"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.history.columns.build"
+msgid "Build"
+msgstr "Build"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.history.columns.finishedAt"
+msgid "Dokončeno"
+msgstr "Dokončeno"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.history.columns.message"
+msgid "Zpráva"
+msgstr "Zpráva"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.history.columns.release"
+msgid "Vydání"
+msgstr "Vydání"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.history.columns.startedAt"
+msgid "Zahájeno"
+msgstr "Zahájeno"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.history.columns.status"
+msgid "Stav"
+msgstr "Stav"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.history.columns.trigger"
+msgid "Spouštěč"
+msgstr "Spouštěč"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.history.columns.user"
+msgid "Uživatel"
+msgstr "Uživatel"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.history.heading"
+msgid "Historie"
+msgstr "Historie"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.markFailed.description"
+msgid "Použijte, pokud build uvízl. Pozdní výsledek buildu se stále zaznamená."
+msgstr "Použijte, pokud build uvízl. Pozdní výsledek buildu se stále zaznamená."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.markFailed.doneTitle"
+msgid "Publikování bylo označeno jako neúspěšné"
+msgstr "Publikování bylo označeno jako neúspěšné"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.markFailed.label"
+msgid "Označit jako neúspěšné"
+msgstr "Označit jako neúspěšné"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.navigationLabel"
+msgid "Publikovat"
+msgstr "Publikovat"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.noSite"
+msgid "Zatím neexistuje žádný web: vytvořte ho příkazem `php artisan cms:site:create <key>`."
+msgstr "Zatím neexistuje žádný web: vytvořte ho příkazem `php artisan cms:site:create <key>`."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.notification.failedBody"
+msgid "Předchozí verze zůstává živá. %{reason}"
+msgstr "Předchozí verze zůstává živá. %{reason}"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.notification.failedTitle"
+msgid "Publikování webu %{site} selhalo"
+msgstr "Publikování webu %{site} selhalo"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.notification.liveBody"
+msgid "Vydání %{release}."
+msgstr "Vydání %{release}."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.notification.liveTitle"
+msgid "Web %{site} je zveřejněn"
+msgstr "Web %{site} je zveřejněn"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.notification.notPublishedBody"
+msgid ""
+"Změna je uložena, web zůstává na posledním vydání, dokud nepůjde obsah publikovat:\n"
+"%{problems}"
+msgstr ""
+"Změna je uložena, web zůstává na posledním vydání, dokud nepůjde obsah publikovat:\n"
+"%{problems}"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.notification.notPublishedTitle"
+msgid "Web %{site} nebyl publikován"
+msgstr "Web %{site} nebyl publikován"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.notification.startFailedBody"
+msgid "Publikační služba po několika pokusech publikování nepřijala; předchozí verze zůstává živá. %{message}"
+msgstr "Publikační služba po několika pokusech publikování nepřijala; předchozí verze zůstává živá. %{message}"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.pending.description"
+msgid "Změny, které asistent navrhl u existujících stránek. Nejsou na webu a nejsou nepublikovanými změnami: přijměte nebo zamítněte je v menu v části „Čekající změny“."
+msgstr "Změny, které asistent navrhl u existujících stránek. Nejsou na webu a nejsou nepublikovanými změnami: přijměte nebo zamítněte je v menu v části „Čekající změny“."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.pending.heading"
+msgid "Čekající změny"
+msgstr "Čekající změny"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.pending.line"
+msgid "%{title} (/%{slug}): %{changes}"
+msgstr "%{title} (/%{slug}): %{changes}"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.pending.lineAt"
+msgid "%{title} (/%{slug}): %{changes}, %{date}"
+msgstr "%{title} (/%{slug}): %{changes}, %{date}"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.pending.lineBy"
+msgid "%{title} (/%{slug}): %{changes} - %{author}"
+msgstr "%{title} (/%{slug}): %{changes} - %{author}"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.pending.lineByAt"
+msgid "%{title} (/%{slug}): %{changes} - %{author}, %{date}"
+msgstr "%{title} (/%{slug}): %{changes} - %{author}, %{date}"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.publish.description"
+msgid "Statický web se sestaví z uloženého obsahu a nasadí. Trvá to %{duration}."
+msgstr "Statický web se sestaví z uloženého obsahu a nasadí. Trvá to %{duration}."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.publish.heading"
+msgid "Publikovat web?"
+msgstr "Publikovat web?"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.publish.label"
+msgid "Publikovat"
+msgstr "Publikovat"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.publishAll.description"
+msgid "Každý web se sestaví z uloženého obsahu a nasadí."
+msgstr "Každý web se sestaví z uloženého obsahu a nasadí."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.publishAll.label"
+msgid "Publikovat všechny weby"
+msgstr "Publikovat všechny weby"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.publishing.blockedTitle"
+msgid "Web %{site} nelze publikovat"
+msgstr "Web %{site} nelze publikovat"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.publishing.notStartedTitle"
+msgid "Build webu %{site} se nepodařilo spustit"
+msgstr "Build webu %{site} se nepodařilo spustit"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.publishing.startedTitle"
+msgid "Publikování webu %{site} bylo zahájeno"
+msgstr "Publikování webu %{site} bylo zahájeno"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rebuild.description"
+msgid "Změny se publikují samy. Tím se web znovu sestaví z jeho aktuálního obsahu, například po neúspěšném buildu."
+msgstr "Změny se publikují samy. Tím se web znovu sestaví z jeho aktuálního obsahu, například po neúspěšném buildu."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rebuild.heading"
+msgid "Sestavit web nyní?"
+msgstr "Sestavit web nyní?"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rebuild.label"
+msgid "Sestavit nyní"
+msgstr "Sestavit nyní"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.refreshStatus.failedBody"
+msgid "Podrobnosti najdete v aplikačním logu."
+msgstr "Podrobnosti najdete v aplikačním logu."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.refreshStatus.failedTitle"
+msgid "Stav buildu se nepodařilo načíst"
+msgstr "Stav buildu se nepodařilo načíst"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.refreshStatus.label"
+msgid "Obnovit stav"
+msgstr "Obnovit stav"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.resume.description"
+msgid "Web se publikuje z aktuálního obsahu, který nahradí vrácené vydání, a uložené změny se opět publikují samy."
+msgstr "Web se publikuje z aktuálního obsahu, který nahradí vrácené vydání, a uložené změny se opět publikují samy."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.resume.heading"
+msgid "Obnovit automatické publikování?"
+msgstr "Obnovit automatické publikování?"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.resume.label"
+msgid "Obnovit publikování"
+msgstr "Obnovit publikování"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollBack.descriptionAuto"
+msgid "Web okamžitě znovu poběží na tomto vydání. Automatické publikování se poté pozastaví: uložené změny počkají, dokud správce publikování neobnoví."
+msgstr "Web okamžitě znovu poběží na tomto vydání. Automatické publikování se poté pozastaví: uložené změny počkají, dokud správce publikování neobnoví."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollBack.descriptionManual"
+msgid "Web okamžitě znovu poběží na tomto vydání, dokud ho příští publikování nenahradí aktuálním obsahem."
+msgstr "Web okamžitě znovu poběží na tomto vydání, dokud ho příští publikování nenahradí aktuálním obsahem."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollBack.doneBodyAuto"
+msgid "Automatické publikování je pozastaveno, dokud ho správce neobnoví."
+msgstr "Automatické publikování je pozastaveno, dokud ho správce neobnoví."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollBack.doneBodyManual"
+msgid "Příští publikování ho nahradí aktuálním obsahem."
+msgstr "Příští publikování ho nahradí aktuálním obsahem."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollBack.doneTitle"
+msgid "Web %{site} znovu běží na vydání %{release}"
+msgstr "Web %{site} znovu běží na vydání %{release}"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollBack.heading"
+msgid "Vrátit web %{site} na vydání %{release}?"
+msgstr "Vrátit web %{site} na vydání %{release}?"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollBack.label"
+msgid "Vrátit zpět"
+msgstr "Vrátit zpět"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollBack.refusedBusy"
+msgid "Právě běží build nebo čeká publikování na sestavení a okamžitě by vrácení přepsalo. Zkuste to znovu, až skončí."
+msgstr "Právě běží build nebo čeká publikování na sestavení a okamžitě by vrácení přepsalo. Zkuste to znovu, až skončí."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollBack.refusedFailed"
+msgid "Publikační službě se nepodařilo vydání přepnout. Podrobnosti najdete v aplikačním logu."
+msgstr "Publikační službě se nepodařilo vydání přepnout. Podrobnosti najdete v aplikačním logu."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollBack.refusedTitle"
+msgid "Web %{site} nebyl vrácen zpět"
+msgstr "Web %{site} nebyl vrácen zpět"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollBack.refusedUnknown"
+msgid "Publikační služba neodpověděla a není známo, zda se web přepnul. Automatické publikování je pozastaveno: zkontrolujte web a potom obnovte publikování nebo vraťte web zpět znovu."
+msgstr "Publikační služba neodpověděla a není známo, zda se web přepnul. Automatické publikování je pozastaveno: zkontrolujte web a potom obnovte publikování nebo vraťte web zpět znovu."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollBack.refusedUnknownRelease"
+msgid "Web už nemá vydání %{release}: publikační služba uchovává poslední tři vydání."
+msgstr "Web už nemá vydání %{release}: publikační služba uchovává poslední tři vydání."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollBack.submit"
+msgid "Vrátit zpět"
+msgstr "Vrátit zpět"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollBack.tooltip"
+msgid "Vrátit web na toto vydání"
+msgstr "Vrátit web na toto vydání"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollbackNotice.followManual"
+msgid "Příští publikování ho nahradí aktuálním obsahem."
+msgstr "Příští publikování ho nahradí aktuálním obsahem."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollbackNotice.followPaused"
+msgid "Uložené změny počkají, dokud správce neobnoví publikování na stránce Publikovat, čímž se publikuje aktuální obsah."
+msgstr "Uložené změny počkají, dokud správce neobnoví publikování na stránce Publikovat, čímž se publikuje aktuální obsah."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollbackNotice.heading"
+msgid "Web %{site} běží na starším vydání %{release}"
+msgstr "Web %{site} běží na starším vydání %{release}"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollbackNotice.headingPaused"
+msgid "Web %{site} běží na starším vydání %{release}; automatické publikování je pozastaveno"
+msgstr "Web %{site} běží na starším vydání %{release}; automatické publikování je pozastaveno"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollbackNotice.headingUnknown"
+msgid "Web %{site} možná běží na starším vydání %{release}"
+msgstr "Web %{site} možná běží na starším vydání %{release}"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollbackNotice.headingUnknownPaused"
+msgid "Web %{site} možná běží na starším vydání %{release}; automatické publikování je pozastaveno"
+msgstr "Web %{site} možná běží na starším vydání %{release}; automatické publikování je pozastaveno"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollbackNotice.openPublish"
+msgid "Otevřít Publikovat"
+msgstr "Otevřít Publikovat"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollbackNotice.when"
+msgid "Vráceno zpět %{time}."
+msgstr "Vráceno zpět %{time}."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollbackNotice.whenBy"
+msgid "Vráceno zpět %{time}, uživatel: %{user}."
+msgstr "Vráceno zpět %{time}, uživatel: %{user}."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollbackNotice.whenUnknown"
+msgid "Vrácení zpět %{time} nedostalo odpověď a publikační služba nedokázala říct, které vydání web obsluhuje. Zkontrolujte web."
+msgstr "Vrácení zpět %{time} nedostalo odpověď a publikační služba nedokázala říct, které vydání web obsluhuje. Zkontrolujte web."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.rollbackNotice.whenUnknownBy"
+msgid "Vrácení zpět %{time} (uživatel: %{user}) nedostalo odpověď a publikační služba nedokázala říct, které vydání web obsluhuje. Zkontrolujte web."
+msgstr "Vrácení zpět %{time} (uživatel: %{user}) nedostalo odpověď a publikační služba nedokázala říct, které vydání web obsluhuje. Zkontrolujte web."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.section.changesHeading"
+msgid "Změny od posledního publikování (stránky, jejichž přijaté změny přišly po jeho zahájení; před publikováním zkontrolujte, co asistent změnil):"
+msgstr "Změny od posledního publikování (stránky, jejichž přijaté změny přišly po jeho zahájení; před publikováním zkontrolujte, co asistent změnil):"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.section.description"
+msgid "Sestaví statický web z obsahu uloženého zde a nasadí ho. Do té doby návštěvníci vidí předchozí verzi."
+msgstr "Sestaví statický web z obsahu uloženého zde a nasadí ho. Do té doby návštěvníci vidí předchozí verzi."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.section.moreChanges"
+msgid "… a dalších stránek: %{count}."
+msgstr "… a dalších stránek: %{count}."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.section.notConfigured"
+msgid "Web není nakonfigurován, nastavte %{missing}."
+msgstr "Web není nakonfigurován, nastavte %{missing}."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.section.problemsHeading"
+msgid "Obsah zatím nelze publikovat:"
+msgstr "Obsah zatím nelze publikovat:"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.section.status"
+msgid "Stav"
+msgstr "Stav"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.section.unpublishedChanges"
+msgid "Jsou tu nepublikované změny."
+msgstr "Jsou tu nepublikované změny."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.section.upToDate"
+msgid "Web je aktuální."
+msgstr "Web je aktuální."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.status.failed"
+msgid "Selhalo: %{message} Předchozí verze zůstává živá."
+msgstr "Selhalo: %{message} Předchozí verze zůstává živá."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.status.lastPublished"
+msgid "Naposledy publikováno %{time}, uživatel: %{user}."
+msgstr "Naposledy publikováno %{time}, uživatel: %{user}."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.status.live"
+msgid "Běží od %{time}."
+msgstr "Běží od %{time}."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.status.liveRelease"
+msgid "Běží od %{time}, vydání %{release}."
+msgstr "Běží od %{time}, vydání %{release}."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.status.liveRolledBack"
+msgid "Běží od %{time}, vydání %{release} (vráceno zpět)."
+msgstr "Běží od %{time}, vydání %{release} (vráceno zpět)."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.status.neverPublished"
+msgid "Web zatím nebyl publikován."
+msgstr "Web zatím nebyl publikován."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.status.notPublished"
+msgid "Zatím nepublikováno."
+msgstr "Zatím nepublikováno."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.status.publishing"
+msgid "Publikuje se od %{time}."
+msgstr "Publikuje se od %{time}."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.status.publishingBy"
+msgid "Publikuje se změna uživatele %{name} od %{time}."
+msgstr "Publikuje se změna uživatele %{name} od %{time}."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.status.rollbackUnknown"
+msgid "Neznámo: vrácení na vydání %{release} nedostalo odpověď."
+msgstr "Neznámo: vrácení na vydání %{release} nedostalo odpověď."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.status.running"
+msgid "Publikování probíhá od %{time}."
+msgstr "Publikování probíhá od %{time}."
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.title"
+msgid "Publikovat"
+msgstr "Publikovat"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.trigger.auto"
+msgid "automaticky"
+msgstr "automaticky"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.trigger.manual"
+msgid "ručně"
+msgstr "ručně"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.trigger.rollback"
+msgid "vrácení"
+msgstr "vrácení"
+
+#: resources/text-catalog/admin/publish.neon
+msgctxt "admin.publish.trigger.start"
+msgid "start"
+msgstr "start"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.accept.blocked"
+msgid "Tento návrh nelze přijmout"
+msgstr "Tento návrh nelze přijmout"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.accept.description"
+msgid "Stránka získá navržený název, adresu, popis a obsah, které nahradí stávající (ty zůstanou v historii). Živý web se změní po další publikaci."
+msgstr "Stránka získá navržený název, adresu, popis a obsah, které nahradí stávající (ty zůstanou v historii). Živý web se změní po další publikaci."
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.accept.done"
+msgid "Návrh byl přijat"
+msgstr "Návrh byl přijat"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.accept.heading"
+msgid "Přijmout tento návrh?"
+msgstr "Přijmout tento návrh?"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.accept.invalid"
+msgid "Tento návrh už není platný"
+msgstr "Tento návrh už není platný"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.accept.label"
+msgid "Přijmout"
+msgstr "Přijmout"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.columns.author"
+msgid "Autor"
+msgstr "Autor"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.columns.blocks"
+msgid "Bloky"
+msgstr "Bloky"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.columns.decidedBy"
+msgid "Rozhodl(a)"
+msgstr "Rozhodl(a)"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.columns.name"
+msgid "Název"
+msgstr "Název"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.columns.saved"
+msgid "Uloženo"
+msgstr "Uloženo"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.columns.slug"
+msgid "Adresa (slug)"
+msgstr "Adresa (slug)"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.columns.source"
+msgid "Zdroj"
+msgstr "Zdroj"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.columns.status"
+msgid "Stav"
+msgstr "Stav"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.columns.title"
+msgid "Název"
+msgstr "Název"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.history.title"
+msgid "Historie"
+msgstr "Historie"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.reject.blocked"
+msgid "Tento návrh nelze zamítnout"
+msgstr "Tento návrh nelze zamítnout"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.reject.description"
+msgid "Stránka zůstane, jak je. Návrh zůstane v historii jako zamítnutý."
+msgstr "Stránka zůstane, jak je. Návrh zůstane v historii jako zamítnutý."
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.reject.done"
+msgid "Návrh byl zamítnut"
+msgstr "Návrh byl zamítnut"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.reject.heading"
+msgid "Zamítnout tento návrh?"
+msgstr "Zamítnout tento návrh?"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.reject.label"
+msgid "Zamítnout"
+msgstr "Zamítnout"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.restore.blocked"
+msgid "Tuto revizi nelze obnovit"
+msgstr "Tuto revizi nelze obnovit"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.restore.description"
+msgid "Stránka získá obsah této revize. Stávající obsah zůstane v historii."
+msgstr "Stránka získá obsah této revize. Stávající obsah zůstane v historii."
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.restore.done"
+msgid "Revize byla obnovena"
+msgstr "Revize byla obnovena"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.restore.heading"
+msgid "Obnovit tuto revizi?"
+msgstr "Obnovit tuto revizi?"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.restore.invalid"
+msgid "Tato revize už neodpovídá katalogu bloků"
+msgstr "Tato revize už neodpovídá katalogu bloků"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.restore.label"
+msgid "Obnovit"
+msgstr "Obnovit"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.review.close"
+msgid "Zavřít"
+msgstr "Zavřít"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.review.description"
+msgid "Autor návrhu: %{author}. Řádky s - jsou na stránce teď, řádky s + by je nahradily."
+msgstr "Autor návrhu: %{author}. Řádky s - jsou na stránce teď, řádky s + by je nahradily."
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.review.heading"
+msgid "Navržené změny stránky „%{title}“"
+msgstr "Navržené změny stránky „%{title}“"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.review.label"
+msgid "Zobrazit změny"
+msgstr "Zobrazit změny"
+
+#: resources/text-catalog/admin/revisions.neon
+msgctxt "admin.revisions.review.unknownAuthor"
+msgid "neznámý autor"
+msgstr "neznámý autor"
+
+#: resources/text-catalog/admin/sharedBlocks.neon
+msgctxt "admin.sharedBlocks.fields.language"
+msgid "Jazyk"
+msgstr "Jazyk"
+
+#: resources/text-catalog/admin/sharedBlocks.neon
+msgctxt "admin.sharedBlocks.fields.name"
+msgid "Název"
+msgstr "Název"
+
+#: resources/text-catalog/admin/sharedBlocks.neon
+msgctxt "admin.sharedBlocks.fields.nameHelp"
+msgid "Jen pro administraci: web zobrazuje bloky, ne název."
+msgstr "Jen pro administraci: web zobrazuje bloky, ne název."
+
+#: resources/text-catalog/admin/sharedBlocks.neon
+msgctxt "admin.sharedBlocks.fields.usedBy"
+msgid "Použito na"
+msgstr "Použito na"
+
+#: resources/text-catalog/admin/sharedBlocks.neon
+msgctxt "admin.sharedBlocks.heading"
+msgid "Sdílené bloky"
+msgstr "Sdílené bloky"
+
+#: resources/text-catalog/admin/sharedBlocks.neon
+msgctxt "admin.sharedBlocks.history.restoreDescription"
+msgid "Sdílený blok získá název a bloky této revize jako novou revizi. Změní se každá stránka, která ho používá."
+msgstr "Sdílený blok získá název a bloky této revize jako novou revizi. Změní se každá stránka, která ho používá."
+
+#: resources/text-catalog/admin/sharedBlocks.neon
+msgctxt "admin.sharedBlocks.history.restoreFailed"
+msgid "Revizi nelze obnovit"
+msgstr "Revizi nelze obnovit"
+
+#: resources/text-catalog/admin/sharedBlocks.neon
+msgctxt "admin.sharedBlocks.labelInAction"
+msgid "sdílený blok"
+msgstr "sdílený blok"
+
+#: resources/text-catalog/admin/sharedBlocks.neon
+msgctxt "admin.sharedBlocks.modelLabel"
+msgid "sdílený blok"
+msgstr "sdílený blok"
+
+#: resources/text-catalog/admin/sharedBlocks.neon
+msgctxt "admin.sharedBlocks.navigationLabel"
+msgid "Sdílené bloky"
+msgstr "Sdílené bloky"
+
+#: resources/text-catalog/admin/sharedBlocks.neon
+msgctxt "admin.sharedBlocks.notifications.cannotDelete"
+msgid "Sdílený blok nelze smazat"
+msgstr "Sdílený blok nelze smazat"
+
+#: resources/text-catalog/admin/sharedBlocks.neon
+msgctxt "admin.sharedBlocks.notifications.deleted"
+msgid "Sdílený blok byl smazán"
+msgstr "Sdílený blok byl smazán"
+
+#: resources/text-catalog/admin/sharedBlocks.neon
+msgctxt "admin.sharedBlocks.notifications.invalid"
+msgid "Sdílený blok není platný"
+msgstr "Sdílený blok není platný"
+
+#: resources/text-catalog/admin/sharedBlocks.neon
+msgctxt "admin.sharedBlocks.notifications.translationSourceGoneBody"
+msgid "Znovu otevřete „Přeložit do …“ ze sdíleného bloku."
+msgstr "Znovu otevřete „Přeložit do …“ ze sdíleného bloku."
+
+#: resources/text-catalog/admin/sharedBlocks.neon
+msgctxt "admin.sharedBlocks.notifications.translationSourceGoneTitle"
+msgid "Sdílený blok k překladu už neexistuje"
+msgstr "Sdílený blok k překladu už neexistuje"
+
+#: resources/text-catalog/admin/sharedBlocks.neon
+msgctxt "admin.sharedBlocks.pluralModelLabel"
+msgid "sdílené bloky"
+msgstr "sdílené bloky"
+
+#: resources/text-catalog/admin/sharedBlocks.neon
+msgctxt "admin.sharedBlocks.sections.content"
+msgid "Obsah"
+msgstr "Obsah"
+
+#: resources/text-catalog/admin/sharedBlocks.neon
+msgctxt "admin.sharedBlocks.sections.sharedBlock"
+msgid "Sdílený blok"
+msgstr "Sdílený blok"
+
+#: resources/text-catalog/admin/sharedBlocks.neon
+msgctxt "admin.sharedBlocks.table.updatedAt"
+msgid "Aktualizováno"
+msgstr "Aktualizováno"
+
+#: resources/text-catalog/admin/sharedBlocks.neon
+msgctxt "admin.sharedBlocks.usage.none"
+msgid "Žádná stránka"
+msgstr "Žádná stránka"
+
+#: resources/text-catalog/admin/siteSettings.neon
+msgctxt "admin.siteSettings.column.languages"
+msgid "Jazyky"
+msgstr "Jazyky"
+
+#: resources/text-catalog/admin/siteSettings.neon
+msgctxt "admin.siteSettings.column.site"
+msgid "Web"
+msgstr "Web"
+
+#: resources/text-catalog/admin/siteSettings.neon
+msgctxt "admin.siteSettings.column.siteName"
+msgid "Název webu"
+msgstr "Název webu"
+
+#: resources/text-catalog/admin/siteSettings.neon
+msgctxt "admin.siteSettings.field.contactEmail"
+msgid "Kontaktní e-mail"
+msgstr "Kontaktní e-mail"
+
+#: resources/text-catalog/admin/siteSettings.neon
+msgctxt "admin.siteSettings.field.description"
+msgid "Popis"
+msgstr "Popis"
+
+#: resources/text-catalog/admin/siteSettings.neon
+msgctxt "admin.siteSettings.field.footerText"
+msgid "Text v patičce"
+msgstr "Text v patičce"
+
+#: resources/text-catalog/admin/siteSettings.neon
+msgctxt "admin.siteSettings.field.formRecipients"
+msgid "Příjemci formulářů"
+msgstr "Příjemci formulářů"
+
+#: resources/text-catalog/admin/siteSettings.neon
+msgctxt "admin.siteSettings.field.ogImage"
+msgid "Obrázek pro sdílení"
+msgstr "Obrázek pro sdílení"
+
+#: resources/text-catalog/admin/siteSettings.neon
+msgctxt "admin.siteSettings.field.siteName"
+msgid "Název webu"
+msgstr "Název webu"
+
+#: resources/text-catalog/admin/siteSettings.neon
+msgctxt "admin.siteSettings.heading"
+msgid "Nastavení webu"
+msgstr "Nastavení webu"
+
+#: resources/text-catalog/admin/siteSettings.neon
+msgctxt "admin.siteSettings.hint.description"
+msgid "Výchozí meta popis."
+msgstr "Výchozí meta popis."
+
+#: resources/text-catalog/admin/siteSettings.neon
+msgctxt "admin.siteSettings.hint.formRecipients"
+msgid "E-mailové adresy (oddělené čárkou), které dostávají odeslané formuláře tohoto webu. Prázdné: kontaktní e-mail, jinak CMS_FORMS_RECIPIENTS."
+msgstr "E-mailové adresy (oddělené čárkou), které dostávají odeslané formuláře tohoto webu. Prázdné: kontaktní e-mail, jinak CMS_FORMS_RECIPIENTS."
+
+#: resources/text-catalog/admin/siteSettings.neon
+msgctxt "admin.siteSettings.hint.ogImage"
+msgid "Obrázek Open Graph použitý při sdílení webu (doporučeno 1200 × 630 px)."
+msgstr "Obrázek Open Graph použitý při sdílení webu (doporučeno 1200 × 630 px)."
+
+#: resources/text-catalog/admin/siteSettings.neon
+msgctxt "admin.siteSettings.hint.ogImageFallback"
+msgid "Obrázek Open Graph použitý při sdílení webu (doporučeno 1200 × 630 px). Prázdné: obrázek výchozího jazyka."
+msgstr "Obrázek Open Graph použitý při sdílení webu (doporučeno 1200 × 630 px). Prázdné: obrázek výchozího jazyka."
+
+#: resources/text-catalog/admin/siteSettings.neon
+msgctxt "admin.siteSettings.labelInAction"
+msgid "nastavení webu"
+msgstr "nastavení webu"
+
+#: resources/text-catalog/admin/siteSettings.neon
+msgctxt "admin.siteSettings.modelLabel"
+msgid "nastavení webu"
+msgstr "nastavení webu"
+
+#: resources/text-catalog/admin/siteSettings.neon
+msgctxt "admin.siteSettings.navigationLabel"
+msgid "Nastavení webu"
+msgstr "Nastavení webu"
+
+#: resources/text-catalog/admin/siteSettings.neon
+msgctxt "admin.siteSettings.pluralModelLabel"
+msgid "Nastavení webu"
+msgstr "Nastavení webu"
+
+#: resources/text-catalog/admin/siteSettings.neon
+msgctxt "admin.siteSettings.tab.defaultLanguage"
+msgid "%{language} (výchozí)"
+msgstr "%{language} (výchozí)"
+
+#: resources/text-catalog/admin/siteSettings.neon
+msgctxt "admin.siteSettings.tab.languages"
+msgid "Jazyky"
+msgstr "Jazyky"
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.column.languages"
+msgid "Jazyky"
+msgstr "Jazyky"
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.field.extraOrigins"
+msgid "Další originy"
+msgstr "Další originy"
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.field.homePage"
+msgid "Domovská stránka"
+msgstr "Domovská stránka"
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.field.key"
+msgid "Klíč"
+msgstr "Klíč"
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.field.locale"
+msgid "Jazyk"
+msgstr "Jazyk"
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.field.locales"
+msgid "Jazyky"
+msgstr "Jazyky"
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.field.name"
+msgid "Název"
+msgstr "Název"
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.field.url"
+msgid "URL"
+msgstr "URL"
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.field.users"
+msgid "Členové"
+msgstr "Členové"
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.heading"
+msgid "Weby"
+msgstr "Weby"
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.hint.extraOrigins"
+msgid "Další originy, z nichž formuláře odesílají na toto CMS (www, stará doména)."
+msgstr "Další originy, z nichž formuláře odesílají na toto CMS (www, stará doména)."
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.hint.keyCreate"
+msgid "a-z, 0-9 a jednotlivé spojovníky. Používá se v proměnných prostředí CMS_SITE_<KEY>_* a v aliasu publikátoru; později ji nelze změnit."
+msgstr "a-z, 0-9 a jednotlivé spojovníky. Používá se v proměnných prostředí CMS_SITE_<KEY>_* a v aliasu publikátoru; později ji nelze změnit."
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.hint.keyEdit"
+msgid "Proměnné prostředí: %{variables}."
+msgstr "Proměnné prostředí: %{variables}."
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.hint.locale"
+msgid "cs, en, de-at"
+msgstr "cs, en, de-at"
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.hint.url"
+msgid "Hlavní origin, např. https://example.com: odkazy a formulářový endpoint přijímá odeslané formuláře z něj."
+msgstr "Hlavní origin, např. https://example.com: odkazy a formulářový endpoint přijímá odeslané formuláře z něj."
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.labelInAction"
+msgid "web"
+msgstr "web"
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.modelLabel"
+msgid "web"
+msgstr "web"
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.navigationLabel"
+msgid "Weby"
+msgstr "Weby"
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.notification.languagesInvalid"
+msgid "Jazyky nejsou platné"
+msgstr "Jazyky nejsou platné"
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.pluralModelLabel"
+msgid "weby"
+msgstr "weby"
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.problem.originTaken"
+msgid "Origin %{origin} patří webu %{site}."
+msgstr "Origin %{origin} patří webu %{site}."
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.section.languages"
+msgid "Jazyky"
+msgstr "Jazyky"
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.section.languagesDescription"
+msgid "První jazyk je výchozí a leží v kořeni webu, ostatní jsou pod /<kód>/. Změna výchozího jazyka změní adresy: přidejte přesměrování. Každý jazyk potřebuje slovník ve frontendu."
+msgstr "První jazyk je výchozí a leží v kořeni webu, ostatní jsou pod /<kód>/. Změna výchozího jazyka změní adresy: přidejte přesměrování. Každý jazyk potřebuje slovník ve frontendu."
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.section.members"
+msgid "Členové"
+msgstr "Členové"
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.section.membersDescription"
+msgid "V režimu scoped upravují tento web jeho členové, administrátoři upravují všechny weby."
+msgstr "V režimu scoped upravují tento web jeho členové, administrátoři upravují všechny weby."
+
+#: resources/text-catalog/admin/sites.neon
+msgctxt "admin.sites.section.site"
+msgid "Web"
+msgstr "Web"
+
+#: resources/text-catalog/admin/translations.neon
+msgctxt "admin.translations.column.languages"
+msgid "Jazyky"
+msgstr "Jazyky"
+
+#: resources/text-catalog/admin/translations.neon
+msgctxt "admin.translations.sourcePanel.block"
+msgid "Blok %{number} (%{type})"
+msgstr "Blok %{number} (%{type})"
+
+#: resources/text-catalog/admin/translations.neon
+msgctxt "admin.translations.sourcePanel.description"
+msgid "%{language}, uloženo %{date}"
+msgstr "%{language}, uloženo %{date}"
+
+#: resources/text-catalog/admin/translations.neon
+msgctxt "admin.translations.sourcePanel.field.description"
+msgid "Popis"
+msgstr "Popis"
+
+#: resources/text-catalog/admin/translations.neon
+msgctxt "admin.translations.sourcePanel.field.name"
+msgid "Název"
+msgstr "Název"
+
+#: resources/text-catalog/admin/translations.neon
+msgctxt "admin.translations.sourcePanel.field.title"
+msgid "Název"
+msgstr "Název"
+
+#: resources/text-catalog/admin/translations.neon
+msgctxt "admin.translations.sourcePanel.heading"
+msgid "Zdroj"
+msgstr "Zdroj"
+
+#: resources/text-catalog/admin/translations.neon
+msgctxt "admin.translations.sourcePanel.sharedBlock"
+msgid "Sdílený blok: %{name}"
+msgstr "Sdílený blok: %{name}"
+
+#: resources/text-catalog/admin/translations.neon
+msgctxt "admin.translations.sourcePanel.sharedBlockMissing"
+msgid "chybí"
+msgstr "chybí"
+
+#: resources/text-catalog/admin/translations.neon
+msgctxt "admin.translations.sourcePanel.unknownBlockType"
+msgid "blok"
+msgstr "blok"
+
+#: resources/text-catalog/admin/translations.neon
+msgctxt "admin.translations.state.deleted"
+msgid "smazáno"
+msgstr "smazáno"
+
+#: resources/text-catalog/admin/translations.neon
+msgctxt "admin.translations.state.draft"
+msgid "koncept"
+msgstr "koncept"
+
+#: resources/text-catalog/admin/translations.neon
+msgctxt "admin.translations.state.fallsBack"
+msgid "použije se výchozí jazyk"
+msgstr "použije se výchozí jazyk"
+
+#: resources/text-catalog/admin/translations.neon
+msgctxt "admin.translations.state.missing"
+msgid "chybí"
+msgstr "chybí"
+
+#: resources/text-catalog/admin/translations.neon
+msgctxt "admin.translations.state.notOffered"
+msgid "nenabízeno"
+msgstr "nenabízeno"
+
+#: resources/text-catalog/admin/translations.neon
+msgctxt "admin.translations.state.outdated"
+msgid "zastaralé"
+msgstr "zastaralé"
+
+#: resources/text-catalog/admin/translations.neon
+msgctxt "admin.translations.state.translated"
+msgid "přeloženo"
+msgstr "přeloženo"
+
+#: resources/text-catalog/admin/translations.neon
+msgctxt "admin.translations.switcher.createFailed"
+msgid "Překlad se nepodařilo vytvořit"
+msgstr "Překlad se nepodařilo vytvořit"
+
+#: resources/text-catalog/admin/translations.neon
+msgctxt "admin.translations.switcher.defaultLanguage"
+msgid "%{language} (výchozí)"
+msgstr "%{language} (výchozí)"
+
+#: resources/text-catalog/admin/translations.neon
+msgctxt "admin.translations.switcher.translateTo"
+msgid "Přeložit do: %{language} (%{state})"
+msgstr "Přeložit do: %{language} (%{state})"
+
+#: resources/text-catalog/admin/translations.neon
+msgctxt "admin.translations.switcher.withState"
+msgid "%{language} (%{state})"
+msgstr "%{language} (%{state})"
+
+#: resources/text-catalog/forms.neon
+msgctxt "forms.alternative"
+msgid " nebo nám napište na %{contact}"
+msgstr " nebo nám napište na %{contact}"
+
+#: resources/text-catalog/forms.neon
+msgctxt "forms.attributes.email"
+msgid "e-mail"
+msgstr "e-mail"
+
+#: resources/text-catalog/forms.neon
+msgctxt "forms.attributes.message"
+msgid "zpráva"
+msgstr "zpráva"
+
+#: resources/text-catalog/forms.neon
+msgctxt "forms.attributes.name"
+msgid "jméno"
+msgstr "jméno"
+
+#: resources/text-catalog/forms.neon
+msgctxt "forms.attributes.recaptchaToken"
+msgid "ochrana proti spamu"
+msgstr "ochrana proti spamu"
+
+#: resources/text-catalog/forms.neon
+msgctxt "forms.attributes.returnTo"
+msgid "návratová adresa"
+msgstr "návratová adresa"
+
+#: resources/text-catalog/forms.neon
+msgctxt "forms.mail.email"
+msgid "E-mail: %{email}"
+msgstr "E-mail: %{email}"
+
+#: resources/text-catalog/forms.neon
+msgctxt "forms.mail.intro"
+msgid "Nová zpráva z formuláře „%{form}“ na webu"
+msgstr "Nová zpráva z formuláře „%{form}“ na webu"
+
+#: resources/text-catalog/forms.neon
+msgctxt "forms.mail.name"
+msgid "Jméno: %{name}"
+msgstr "Jméno: %{name}"
+
+#: resources/text-catalog/forms.neon
+msgctxt "forms.mail.replyHint"
+msgid "Odpovědí na tento e-mail odpovíte odesílateli."
+msgstr "Odpovědí na tento e-mail odpovíte odesílateli."
+
+#: resources/text-catalog/forms.neon
+msgctxt "forms.mail.subject"
+msgid "Formulář z webu (%{form}): %{name}"
+msgstr "Formulář z webu (%{form}): %{name}"
+
+#: resources/text-catalog/forms.neon
+msgctxt "forms.outcomes.captchaFailed"
+msgid "Nepodařilo se ověřit, že nejste robot. Zkuste to prosím znovu%{alternative}."
+msgstr "Nepodařilo se ověřit, že nejste robot. Zkuste to prosím znovu%{alternative}."
+
+#: resources/text-catalog/forms.neon
+msgctxt "forms.outcomes.captchaMissing"
+msgid "Pro odeslání formuláře zapněte JavaScript%{alternative}."
+msgstr "Pro odeslání formuláře zapněte JavaScript%{alternative}."
+
+#: resources/text-catalog/forms.neon
+msgctxt "forms.outcomes.captchaUnavailable"
+msgid "Ochrana proti spamu teď není dostupná. Zkuste to prosím později%{alternative}."
+msgstr "Ochrana proti spamu teď není dostupná. Zkuste to prosím později%{alternative}."
+
+#: resources/text-catalog/forms.neon
+msgctxt "forms.outcomes.failed"
+msgid "Vaši zprávu se nepodařilo uložit. Zkuste to prosím později%{alternative}."
+msgstr "Vaši zprávu se nepodařilo uložit. Zkuste to prosím později%{alternative}."
+
+#: resources/text-catalog/forms.neon
+msgctxt "forms.outcomes.invalid"
+msgid "Zkontrolujte prosím formulář a zkuste to znovu."
+msgstr "Zkontrolujte prosím formulář a zkuste to znovu."
+
+#: resources/text-catalog/forms.neon
+msgctxt "forms.outcomes.originForbidden"
+msgid "Tento web nemůže odesílat zprávy."
+msgstr "Tento web nemůže odesílat zprávy."
+
+#: resources/text-catalog/forms.neon
+msgctxt "forms.outcomes.rateLimited"
+msgid "Z vaší adresy přišlo příliš mnoho zpráv. Zkuste to prosím později%{alternative}."
+msgstr "Z vaší adresy přišlo příliš mnoho zpráv. Zkuste to prosím později%{alternative}."
+
+#: resources/text-catalog/forms.neon
+msgctxt "forms.outcomes.sent"
+msgid "Děkujeme, vaše zpráva byla odeslána."
+msgstr "Děkujeme, vaše zpráva byla odeslána."
+
+#: resources/text-catalog/forms.neon
+msgctxt "forms.outcomes.unavailable"
+msgid "Formulář je dočasně nedostupný. Zkuste to prosím později%{alternative}."
+msgstr "Formulář je dočasně nedostupný. Zkuste to prosím později%{alternative}."
+
+#: resources/text-catalog/forms.neon
+msgctxt "forms.returnTo"
+msgid "Pole %{attribute} musí být adresa na povoleném webu."
+msgstr "Pole %{attribute} musí být adresa na povoleném webu."
+
+#: resources/text-catalog/layout.neon
+msgctxt "layout.language"
+msgid "Jazyk"
+msgstr "Jazyk"
+
+#: resources/text-catalog/layout.neon
+msgctxt "layout.skipToContent"
+msgid "Přeskočit na obsah"
+msgstr "Přeskočit na obsah"
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.blocks.fieldChoice"
+msgid "pole „%{field}“ musí být jedna z hodnot: %{options}."
+msgstr "pole „%{field}“ musí být jedna z hodnot: %{options}."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.blocks.fieldImagePath"
+msgid "pole „%{field}“ musí být cesta k nahranému obrázku (images/<název souboru>)."
+msgstr "pole „%{field}“ musí být cesta k nahranému obrázku (images/<název souboru>)."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.blocks.fieldMustBeString"
+msgid "pole „%{field}“ musí být řetězec."
+msgstr "pole „%{field}“ musí být řetězec."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.blocks.fieldRequired"
+msgid "pole „%{field}“ je povinné."
+msgstr "pole „%{field}“ je povinné."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.blocks.fieldSharedKey"
+msgid "pole „%{field}“ musí být klíč překladu sdíleného bloku."
+msgstr "pole „%{field}“ musí být klíč překladu sdíleného bloku."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.blocks.fieldTooLong"
+msgid "pole „%{field}“ může mít nejvýše %{max} znaků."
+msgstr "pole „%{field}“ může mít nejvýše %{max} znaků."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.blocks.needsTypeAndData"
+msgid "blok potřebuje typ a data."
+msgstr "blok potřebuje typ a data."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.blocks.notList"
+msgid "Bloky musí být seznam."
+msgstr "Bloky musí být seznam."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.blocks.unknownField"
+msgid "neznámé pole „%{field}“."
+msgstr "neznámé pole „%{field}“."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.blocks.unknownKey"
+msgid "neznámý klíč %{keys}."
+msgstr "neznámý klíč %{keys}."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.blocks.unknownType"
+msgid "neznámý typ bloku „%{type}“."
+msgstr "neznámý typ bloku „%{type}“."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.export.blockTypeUnknown"
+msgid "neznámý typ bloku."
+msgstr "neznámý typ bloku."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.export.contactEmailInvalid"
+msgid "kontaktní e-mail není platná adresa."
+msgstr "kontaktní e-mail není platná adresa."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.export.defaultHomeMissing"
+msgid "Úvodní stránka výchozího jazyka musí být jednou z jeho publikovaných stránek."
+msgstr "Úvodní stránka výchozího jazyka musí být jednou z jeho publikovaných stránek."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.export.fileMissing"
+msgid "soubor %{path} neexistuje."
+msgstr "soubor %{path} neexistuje."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.export.fileTypeNotAllowed"
+msgid "typ souboru %{mime} není povolen (webp, png, jpeg, avif)."
+msgstr "typ souboru %{mime} není povolen (webp, png, jpeg, avif)."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.export.fileUnreadable"
+msgid "soubor %{path} je prázdný nebo nečitelný, nahrajte ho znovu."
+msgstr "soubor %{path} je prázdný nebo nečitelný, nahrajte ho znovu."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.export.headingEmpty"
+msgid "nadpis je prázdný."
+msgstr "nadpis je prázdný."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.export.homeMissing"
+msgid "Jazyk %{locale} nemá úvodní stránku: publikujte jeho úvodní stránku, nebo nabídněte výchozí úvodní stránku i v dalších jazycích."
+msgstr "Jazyk %{locale} nemá úvodní stránku: publikujte jeho úvodní stránku, nebo nabídněte výchozí úvodní stránku i v dalších jazycích."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.export.imageMissing"
+msgid "obrázek chybí."
+msgstr "obrázek chybí."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.export.imageNoAlt"
+msgid "obrázek nemá alternativní text."
+msgstr "obrázek nemá alternativní text."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.export.noDefaultPage"
+msgid "Ve výchozím jazyce není žádná publikovaná stránka."
+msgstr "Ve výchozím jazyce není žádná publikovaná stránka."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.export.noLanguage"
+msgid "Web nemá žádný jazyk."
+msgstr "Web nemá žádný jazyk."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.export.pageLanguageNotOnSite"
+msgid "jazyk %{locale} není jazykem webu."
+msgstr "jazyk %{locale} není jazykem webu."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.export.sharedBlockMissing"
+msgid "sdílený blok neexistuje v jazyce %{locale}."
+msgstr "sdílený blok neexistuje v jazyce %{locale}."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.export.sharedBlockMissingFallback"
+msgid "sdílený blok neexistuje v jazyce %{locale} ani %{fallback}."
+msgstr "sdílený blok neexistuje v jazyce %{locale} ani %{fallback}."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.export.siteNameEmpty"
+msgid "název webu je prázdný."
+msgstr "název webu je prázdný."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.export.slugDuplicate"
+msgid "dvě stránky mají adresu „%{slug}“ (stránka ve výchozím jazyce se zobrazí náhradou se svou adresou)."
+msgstr "dvě stránky mají adresu „%{slug}“ (stránka ve výchozím jazyce se zobrazí náhradou se svou adresou)."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.export.slugShape"
+msgid "adresa (slug) smí obsahovat jen a-z, 0-9 a jednotlivé pomlčky."
+msgstr "adresa (slug) smí obsahovat jen a-z, 0-9 a jednotlivé pomlčky."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.export.textEmpty"
+msgid "text je prázdný."
+msgstr "text je prázdný."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.export.titleEmpty"
+msgid "název je prázdný."
+msgstr "název je prázdný."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.language.invalid"
+msgid "Jazyk musí být kód jazyka (cs, en, de-at)."
+msgstr "Jazyk musí být kód jazyka (cs, en, de-at)."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.language.notOnSites"
+msgid "Jazyk %{locale} není jazykem webu %{sites}."
+msgstr "Jazyk %{locale} není jazykem webu %{sites}."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.located"
+msgid "%{at}: %{problem}"
+msgstr "%{at}: %{problem}"
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.page.descriptionMustBeText"
+msgid "Popis musí být text."
+msgstr "Popis musí být text."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.page.descriptionTooLong"
+msgid "Popis může mít nejvýše %{max} znaků."
+msgstr "Popis může mít nejvýše %{max} znaků."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.page.ogImageMustBeText"
+msgid "Sociální obrázek musí být text."
+msgstr "Sociální obrázek musí být text."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.page.ogImageTooLong"
+msgid "Cesta sociálního obrázku může mít nejvýše %{max} znaků."
+msgstr "Cesta sociálního obrázku může mít nejvýše %{max} znaků."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.page.sharedBlockMissing"
+msgid "Sdílený blok %{key} neexistuje."
+msgstr "Sdílený blok %{key} neexistuje."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.page.sharedBlockNoVariant"
+msgid "Sdílený blok %{key} nemá variantu v jazyce %{locale} ani ve výchozím jazyce webů stránky."
+msgstr "Sdílený blok %{key} nemá variantu v jazyce %{locale} ani ve výchozím jazyce webů stránky."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.page.singleSite"
+msgid "Stránka patří právě k jednomu webu."
+msgstr "Stránka patří právě k jednomu webu."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.page.siteMissing"
+msgid "Každé umístění stránky musí uvádět web."
+msgstr "Každé umístění stránky musí uvádět web."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.page.siteTwice"
+msgid "Stránka může být na každém webu nejvýše jednou."
+msgstr "Stránka může být na každém webu nejvýše jednou."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.page.siteUnknown"
+msgid "Některý z webů stránky neexistuje."
+msgstr "Některý z webů stránky neexistuje."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.page.sitesNotList"
+msgid "Weby stránky musí být seznam."
+msgstr "Weby stránky musí být seznam."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.page.slugRequired"
+msgid "Adresa (slug) je povinná."
+msgstr "Adresa (slug) je povinná."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.page.slugShape"
+msgid "Adresa (slug) smí obsahovat jen a-z, 0-9 a jednotlivé pomlčky."
+msgstr "Adresa (slug) smí obsahovat jen a-z, 0-9 a jednotlivé pomlčky."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.page.slugTaken"
+msgid "Adresa „%{slug}“ už je použitá jinou stránkou ve stejném jazyce na stejném webu."
+msgstr "Adresa „%{slug}“ už je použitá jinou stránkou ve stejném jazyce na stejném webu."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.page.slugTooLong"
+msgid "Adresa (slug) může mít nejvýše %{max} znaků."
+msgstr "Adresa (slug) může mít nejvýše %{max} znaků."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.page.sortInvalid"
+msgid "Pořadí stránky na webu musí být celé číslo od 0."
+msgstr "Pořadí stránky na webu musí být celé číslo od 0."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.page.titleRequired"
+msgid "Název je povinný."
+msgstr "Název je povinný."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.page.titleTooLong"
+msgid "Název může mít nejvýše %{max} znaků."
+msgstr "Název může mít nejvýše %{max} znaků."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.page.translationTaken"
+msgid "Stránka už má překlad v jazyce %{locale}."
+msgstr "Stránka už má překlad v jazyce %{locale}."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.proposal.fieldsRefused"
+msgid "Asistent smí měnit jen %{allowed}; nepřijato: %{refused}."
+msgstr "Asistent smí měnit jen %{allowed}; nepřijato: %{refused}."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.proposal.slugLocked"
+msgid "Adresu publikované stránky ani úvodní stránky asistent měnit nesmí: adresa živé stránky se nesmí posunout."
+msgstr "Adresu publikované stránky ani úvodní stránky asistent měnit nesmí: adresa živé stránky se nesmí posunout."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.publish.alreadyRunning"
+msgid "Publikování tohoto webu už je ve frontě nebo běží."
+msgstr "Publikování tohoto webu už je ve frontě nebo běží."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.publish.notConfigured"
+msgid "Web není nastavený, nastavte %{variables}."
+msgstr "Web není nastavený, nastavte %{variables}."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.revision.notPending"
+msgid "Tato revize už nečeká na schválení."
+msgstr "Tato revize už nečeká na schválení."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.revision.pageDeleted"
+msgid "Stránka této revize je smazaná."
+msgstr "Stránka této revize je smazaná."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.revision.pageDeletedForAssistant"
+msgid "Stránka této revize je smazaná; asistent smazané stránky neobnovuje."
+msgstr "Stránka této revize je smazaná; asistent smazané stránky neobnovuje."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.revision.pendingDecide"
+msgid "Tato revize čeká na schválení: místo toho ji schvalte nebo zamítněte."
+msgstr "Tato revize čeká na schválení: místo toho ji schvalte nebo zamítněte."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.revision.proposalChanged"
+msgid "Návrh se změnil po otevření. Před schválením se na něj podívejte znovu."
+msgstr "Návrh se změnil po otevření. Před schválením se na něj podívejte znovu."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.revision.slugTaken"
+msgid "Adresa „%{slug}“ teď patří jiné stránce."
+msgstr "Adresa „%{slug}“ teď patří jiné stránce."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.rollback.autoPublishStarting"
+msgid "Právě se spouští automatické publikování webu."
+msgstr "Právě se spouští automatické publikování webu."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.rollback.publisherOnly"
+msgid "Z administrace lze vrátit zpět jen web sestavovaný jeho publisherem."
+msgstr "Z administrace lze vrátit zpět jen web sestavovaný jeho publisherem."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.sharedBlock.inUse"
+msgid "Sdílený blok používají: %{pages}. Nejprve ho z těchto stránek odeberte."
+msgstr "Sdílený blok používají: %{pages}. Nejprve ho z těchto stránek odeberte."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.sharedBlock.nameInvalid"
+msgid "Název je povinný, nejvýše %{max} znaků."
+msgstr "Název je povinný, nejvýše %{max} znaků."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.sharedBlock.translationTaken"
+msgid "Sdílený blok už má překlad v jazyce %{locale}."
+msgstr "Sdílený blok už má překlad v jazyce %{locale}."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.siteLocales.codeInvalid"
+msgid "„%{code}“ není kód jazyka (cs, en, de-at)."
+msgstr "„%{code}“ není kód jazyka (cs, en, de-at)."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.siteLocales.homePageInvalid"
+msgid "Úvodní stránka jazyka %{locale} musí být stránka v jazyce %{locale} na tomto webu."
+msgstr "Úvodní stránka jazyka %{locale} musí být stránka v jazyce %{locale} na tomto webu."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.siteLocales.listedTwice"
+msgid "Jazyk %{locale} je uvedený dvakrát."
+msgstr "Jazyk %{locale} je uvedený dvakrát."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.siteLocales.noneLeft"
+msgid "Web musí mít alespoň jeden jazyk."
+msgstr "Web musí mít alespoň jeden jazyk."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.siteLocales.publishedPagesLeft"
+msgid "Jazyk %{locale} má na tomto webu stále publikované stránky: nejprve je stáhněte z publikace."
+msgstr "Jazyk %{locale} má na tomto webu stále publikované stránky: nejprve je stáhněte z publikace."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.translationKey.invalid"
+msgid "Klíč překladu musí být UUID."
+msgstr "Klíč překladu musí být UUID."
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.where.block"
+msgid "Blok %{index}"
+msgstr "Blok %{index}"
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.where.blockOfType"
+msgid "Blok %{index} (%{type})"
+msgstr "Blok %{index} (%{type})"
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.where.image"
+msgid "%{at}: obrázek"
+msgstr "%{at}: obrázek"
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.where.language"
+msgid "Jazyk %{locale}"
+msgstr "Jazyk %{locale}"
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.where.page"
+msgid "Stránka „%{slug}“ (%{locale})"
+msgstr "Stránka „%{slug}“ (%{locale})"
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.where.pageBlock"
+msgid "%{at}, blok %{index}"
+msgstr "%{at}, blok %{index}"
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.where.pageSlug"
+msgid "Stránka „%{slug}“"
+msgstr "Stránka „%{slug}“"
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.where.sharedBlockBlock"
+msgid "%{at}, sdílený blok „%{name}“, blok %{index}"
+msgstr "%{at}, sdílený blok „%{name}“, blok %{index}"
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.where.siteSettings"
+msgid "Nastavení webu (%{locale})"
+msgstr "Nastavení webu (%{locale})"
+
+#: resources/text-catalog/problems.neon
+msgctxt "problems.where.socialImage"
+msgid "%{at}: sociální obrázek"
+msgstr "%{at}: sociální obrázek"
+

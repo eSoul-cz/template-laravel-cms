@@ -7,6 +7,7 @@ namespace App\Infrastructure\Filament\Resources\Sites\Pages;
 use App\Domain\Cms\InvalidSiteLocales;
 use App\Domain\CQRS\Command\Cms\SaveSiteLocalesCommand;
 use App\Infrastructure\Filament\Resources\Sites\SiteResource;
+use App\Infrastructure\Localization\MessageText;
 use App\Infrastructure\Models\Site;
 use Esoul\LaravelCqrs\Facades\CommandBus;
 use Filament\Notifications\Notification;
@@ -48,7 +49,7 @@ final class EditSite extends EditRecord
                 CommandBus::dispatch(new SaveSiteLocalesCommand($record->id, $locales));
             });
         } catch (InvalidSiteLocales $invalid) {
-            Notification::make()->danger()->title('The languages are not valid')->body(implode("\n", $invalid->problems))->persistent()->send();
+            Notification::make()->danger()->title(langText('admin.sites.notification.languagesInvalid'))->body(MessageText::lines($invalid->problems))->persistent()->send();
 
             throw new Halt();
         }

@@ -37,9 +37,10 @@ final class PendingChanges extends Page implements HasTable
 
     protected static ?int $navigationSort = 40;
 
-    protected static ?string $navigationLabel = 'Pending changes';
-
-    protected static ?string $title = 'Pending changes';
+    public static function getNavigationLabel(): string
+    {
+        return langText('admin.pendingChanges.navigationLabel');
+    }
 
     public static function getNavigationBadge(): ?string
     {
@@ -58,6 +59,11 @@ final class PendingChanges extends Page implements HasTable
         return 'pending-changes';
     }
 
+    public function getTitle(): string
+    {
+        return langText('admin.pendingChanges.title');
+    }
+
     public function content(Schema $schema): Schema
     {
         return $schema->components([EmbeddedTable::make()]);
@@ -72,20 +78,20 @@ final class PendingChanges extends Page implements HasTable
                     ->whereHas('page', static fn (Builder $pages): Builder => ($tenant = CmsAdmin::tenant()) === null ? $pages->withoutTrashed() : $pages->withoutTrashed()->onSite($tenant->id))
                     ->with(['page', 'user']),
             )
-            ->heading('Changes proposed by an assistant')
-            ->description('They are not on the site and do not count as unpublished changes until you accept them.')
-            ->emptyStateHeading('No pending changes')
+            ->heading(langText('admin.pendingChanges.heading'))
+            ->description(langText('admin.pendingChanges.description'))
+            ->emptyStateHeading(langText('admin.pendingChanges.emptyHeading'))
             ->defaultSort('id', 'desc')
             ->columns([
-                TextColumn::make('page.title')->label('Page'),
+                TextColumn::make('page.title')->label(langText('admin.pendingChanges.columns.page')),
                 TextColumn::make('changes')
-                    ->label('Changes')
+                    ->label(langText('admin.pendingChanges.columns.changes'))
                     ->state(static fn (PageRevision $record): string => implode(', ', array_map(
-                        static fn (FieldChange $change): string => $change->label,
+                        static fn (FieldChange $change): string => langText($change->labelKey),
                         PageRevisionDiff::between($record->page->only(PageRevisions::PROPOSABLE), $record->only(PageRevisions::PROPOSABLE)),
                     ))),
-                TextColumn::make('author')->label('Proposed by')->state(static fn (PageRevision $record): ?string => $record->authorLabel())->placeholder('—'),
-                TextColumn::make('created_at')->label('Proposed')->dateTime('Y-m-d H:i'),
+                TextColumn::make('author')->label(langText('admin.pendingChanges.columns.proposedBy'))->state(static fn (PageRevision $record): ?string => $record->authorLabel())->placeholder('—'),
+                TextColumn::make('created_at')->label(langText('admin.pendingChanges.columns.proposed'))->dateTime('Y-m-d H:i'),
             ])
             ->recordActions([
                 RevisionActions::review(),

@@ -46,9 +46,32 @@ final class SiteSettingResource extends Resource
 
     protected static ?int $navigationSort = 20;
 
-    protected static ?string $modelLabel = 'site settings';
+    public static function getModelLabel(): string
+    {
+        return langText('admin.siteSettings.modelLabel');
+    }
 
-    protected static ?string $pluralModelLabel = 'Site settings';
+    public static function getPluralModelLabel(): string
+    {
+        return langText('admin.siteSettings.pluralModelLabel');
+    }
+
+    /** The label in Filament's own phrases ("Create :label", the record title): the form a sentence takes after a verb. */
+    public static function getTitleCaseModelLabel(): string
+    {
+        return langText('admin.siteSettings.labelInAction');
+    }
+
+    /** The heading of the list and the breadcrumb. */
+    public static function getTitleCasePluralModelLabel(): string
+    {
+        return langText('admin.siteSettings.heading');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return langText('admin.siteSettings.navigationLabel');
+    }
 
     public static function canAccess(): bool
     {
@@ -69,7 +92,7 @@ final class SiteSettingResource extends Resource
                 return self::fields(null, $record);
             }
 
-            $tabs = [Tab::make(TranslationSwitcher::languageName($record->locale) . ' (default)')->columns(2)->schema(self::fields(null, $record))];
+            $tabs = [Tab::make(langText('admin.siteSettings.tab.defaultLanguage', format: ['language' => TranslationSwitcher::languageName($record->locale)]))->columns(2)->schema(self::fields(null, $record))];
 
             foreach ($others as $locale) {
                 $tabs[] = Tab::make(TranslationSwitcher::languageName($locale))
@@ -78,7 +101,7 @@ final class SiteSettingResource extends Resource
                     ->schema(self::fields($locale, $record));
             }
 
-            return [Tabs::make('Languages')->columnSpanFull()->tabs($tabs)];
+            return [Tabs::make(langText('admin.siteSettings.tab.languages'))->columnSpanFull()->tabs($tabs)];
         });
     }
 
@@ -86,13 +109,13 @@ final class SiteSettingResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('site.name')->label('Site')->sortable(),
+                TextColumn::make('site.name')->label(langText('admin.siteSettings.column.site'))->sortable(),
                 TextColumn::make('languages')
-                    ->label('Languages')
+                    ->label(langText('admin.siteSettings.column.languages'))
                     ->state(static fn (SiteSetting $record): array => $record->site->locales()->orderBy('position')->pluck('locale')->all())
                     ->badge()
                     ->visible(static fn (): bool => CmsAdmin::isMultilingual()),
-                TextColumn::make('site_name')->label('Site name'),
+                TextColumn::make('site_name')->label(langText('admin.siteSettings.column.siteName')),
             ])
             ->recordActions([EditAction::make()]);
     }
@@ -156,27 +179,28 @@ final class SiteSettingResource extends Resource
 
         return array_values(array_filter([
             TextInput::make('site_name')
+                ->label(langText('admin.siteSettings.field.siteName'))
                 ->required($locale === null)
                 ->maxLength(255)
                 ->placeholder($placeholder('site_name'))
                 // The column is not nullable: an empty name of another language falls back to the default one.
                 ->dehydrateStateUsing(static fn (?string $state): string => $state ?? ''),
-            Textarea::make('description')->rows(2)->maxLength(300)->helperText('Default meta description.')
+            Textarea::make('description')->label(langText('admin.siteSettings.field.description'))->rows(2)->maxLength(300)->helperText(langText('admin.siteSettings.hint.description'))
                 ->placeholder($placeholder('description')),
-            TextInput::make('contact_email')->email()->maxLength(255)
+            TextInput::make('contact_email')->label(langText('admin.siteSettings.field.contactEmail'))->email()->maxLength(255)
                 ->placeholder($placeholder('contact_email')),
             $locale === null
                 ? Textarea::make('form_recipients')
-                    ->label('Form recipients')
+                    ->label(langText('admin.siteSettings.field.formRecipients'))
                     ->rows(2)
                     ->maxLength(1000)
-                    ->helperText('E-mail addresses (comma separated) that receive the submissions of this site\'s forms. Empty: the contact e-mail, else CMS_FORMS_RECIPIENTS.')
+                    ->helperText(langText('admin.siteSettings.hint.formRecipients'))
                 : null,
-            Textarea::make('footer_text')->rows(2)->maxLength(500)
+            Textarea::make('footer_text')->label(langText('admin.siteSettings.field.footerText'))->rows(2)->maxLength(500)
                 ->placeholder($placeholder('footer_text')),
             FileUpload::make('og_image')
-                ->label('Social image')
-                ->helperText('Open Graph image used when sharing the site (1200 x 630 px recommended).' . ($locale === null ? '' : ' Empty: the default language\'s.'))
+                ->label(langText('admin.siteSettings.field.ogImage'))
+                ->helperText($locale === null ? langText('admin.siteSettings.hint.ogImage') : langText('admin.siteSettings.hint.ogImageFallback'))
                 ->disk(PublicMediaStore::MEDIA_DISK)
                 ->directory('images')
                 ->visibility('public')

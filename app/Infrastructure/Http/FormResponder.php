@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Turns the outcome of a form post into the answer of the endpoint. A plain HTML post is answered with a 303
  * back to `return_to` (`?form=<code>#form-result`); a request that accepts JSON gets `{status, code, message}`,
- * the message in the language of the visitor's page (`lang/<language>/forms.php`, see UseFormLocale).
+ * the message in the language of the visitor's page (the `forms` group of the text catalog, see UseFormLocale).
  */
 final readonly class FormResponder
 {
@@ -73,10 +73,20 @@ final readonly class FormResponder
     /** @param  string|null  $contact  contact e-mail of the site, offered as the alternative to the form */
     private function message(FormOutcome $outcome, ?string $contact): string
     {
-        $alternative = $contact === null ? '' : __('forms.alternative', ['contact' => $contact]);
-        $message = __("forms.outcomes.{$outcome->value}", ['alternative' => is_string($alternative) ? $alternative : '']);
+        $alternative = $contact === null ? '' : langText('forms.alternative', format: ['contact' => $contact]);
+        $key = match ($outcome) {
+            FormOutcome::Sent => 'forms.outcomes.sent',
+            FormOutcome::Invalid => 'forms.outcomes.invalid',
+            FormOutcome::OriginForbidden => 'forms.outcomes.originForbidden',
+            FormOutcome::RateLimited => 'forms.outcomes.rateLimited',
+            FormOutcome::CaptchaMissing => 'forms.outcomes.captchaMissing',
+            FormOutcome::CaptchaFailed => 'forms.outcomes.captchaFailed',
+            FormOutcome::CaptchaUnavailable => 'forms.outcomes.captchaUnavailable',
+            FormOutcome::Unavailable => 'forms.outcomes.unavailable',
+            FormOutcome::Failed => 'forms.outcomes.failed',
+        };
 
-        return is_string($message) ? $message : $outcome->value;
+        return langText($key, format: ['alternative' => $alternative]);
     }
 
     private function redirectUrl(Request $request, FormOutcome $outcome): string

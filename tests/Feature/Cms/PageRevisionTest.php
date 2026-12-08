@@ -20,6 +20,7 @@ use Esoul\LaravelCqrs\Facades\QueryBus;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\Support\PageFixtures;
+use Tests\Support\Problems;
 use Tests\Support\SampleContent;
 use Tests\Support\Sites;
 use Tests\TestCase;
@@ -83,7 +84,8 @@ final class PageRevisionTest extends TestCase
             CommandBus::dispatch(new SavePageCommand($saved->pageId, ['title' => 'Changed', 'blocks' => [['type' => 'script', 'data' => ['src' => 'x.js']]]], RevisionSource::Admin, null));
             self::fail('Expected InvalidPageContent.');
         } catch (InvalidPageContent $invalid) {
-            self::assertSame(['Block 1: unknown block type "script".'], $invalid->problems);
+            self::assertSame(['problems.blocks.unknownType'], Problems::keys($invalid->problems));
+            self::assertSame('problems.where.block', Problems::place($invalid->problems[0]));
         }
 
         self::assertSame('About', Page::query()->findOrFail($saved->pageId)->title);
@@ -99,20 +101,20 @@ final class PageRevisionTest extends TestCase
         $saved = CommandBus::dispatch(new SavePageCommand(null, ['title' => 'About', 'slug' => 'about'], RevisionSource::Admin, null));
 
         foreach ([
-            [null, ['title' => 'No slug'], 'The slug is required.'],
-            [null, ['slug' => 'no-title'], 'The title is required.'],
-            [null, ['title' => 'Dup', 'slug' => 'taken'], 'is used by another page'],
-            [$saved->pageId, ['slug' => 'taken'], 'is used by another page'],
-            [$saved->pageId, ['slug' => 'Not A Slug'], 'a-z, 0-9 and single hyphens'],
-            [$saved->pageId, ['title' => str_repeat('a', 256)], 'at most 255 characters'],
-            [$saved->pageId, ['description' => str_repeat('a', 301)], 'at most 300 characters'],
-            [$saved->pageId, ['og_image' => str_repeat('a', 256)], 'at most 255 characters'],
+            [null, ['title' => 'No slug'], 'problems.page.slugRequired'],
+            [null, ['slug' => 'no-title'], 'problems.page.titleRequired'],
+            [null, ['title' => 'Dup', 'slug' => 'taken'], 'problems.page.slugTaken'],
+            [$saved->pageId, ['slug' => 'taken'], 'problems.page.slugTaken'],
+            [$saved->pageId, ['slug' => 'Not A Slug'], 'problems.page.slugShape'],
+            [$saved->pageId, ['title' => str_repeat('a', 256)], 'problems.page.titleTooLong'],
+            [$saved->pageId, ['description' => str_repeat('a', 301)], 'problems.page.descriptionTooLong'],
+            [$saved->pageId, ['og_image' => str_repeat('a', 256)], 'problems.page.ogImageTooLong'],
         ] as [$pageId, $attributes, $problem]) {
             try {
                 CommandBus::dispatch(new SavePageCommand($pageId, $attributes, RevisionSource::Admin, null));
                 self::fail("Expected the problem: {$problem}");
             } catch (InvalidPageContent $invalid) {
-                self::assertStringContainsString($problem, implode("\n", $invalid->problems));
+                self::assertContains($problem, Problems::keys($invalid->problems));
             }
         }
 
@@ -139,7 +141,7 @@ final class PageRevisionTest extends TestCase
                 CommandBus::dispatch(new SavePageCommand(null, ['title' => 'Dup', 'slug' => 'about', 'sites' => [['site_id' => $site->id]]], RevisionSource::Admin, null));
                 self::fail('Expected InvalidPageContent.');
             } catch (InvalidPageContent $invalid) {
-                self::assertStringContainsString('is used by another page', implode("\n", $invalid->problems));
+                self::assertSame(['problems.page.slugTaken'], Problems::keys($invalid->problems));
             }
         }
 

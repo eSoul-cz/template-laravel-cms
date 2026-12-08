@@ -26,7 +26,9 @@ final readonly class CurrentPublish
             ->where('started_at', '<', now()->subMinutes(CmsSettings::publishTimeoutMinutes()))
             ->update([
                 'status' => PublishStatus::Failed,
-                'message' => 'Timed out: the build reported no result in time.',
+                'message' => null,
+                'message_key' => 'admin.labels.publish.timedOut',
+                'message_values' => null,
                 'finished_at' => now(),
             ]);
 

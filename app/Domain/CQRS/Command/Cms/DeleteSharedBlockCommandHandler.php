@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\CQRS\Command\Cms;
 
 use App\Domain\Cms\InvalidSharedBlock;
+use App\Domain\Cms\Message;
 use App\Infrastructure\Models\Page;
 use App\Infrastructure\Models\SharedBlock;
 use App\Infrastructure\Models\SiteLocale;
@@ -45,7 +46,9 @@ final readonly class DeleteSharedBlockCommandHandler implements CommandHandlerIn
                 || $page->siteIds() !== [] && SiteLocale::query()->whereIn('site_id', $page->siteIds())->where('position', 0)->whereNotIn('locale', $remaining)->doesntExist());
 
             if ($losing->isNotEmpty()) {
-                throw new InvalidSharedBlock(['The shared block is used by: ' . $losing->map(static fn (Page $page): string => "{$page->title} (/{$page->slug}, {$page->locale})")->implode(', ') . '. Remove it from these pages first.']);
+                throw new InvalidSharedBlock([new Message('problems.sharedBlock.inUse', [
+                    'pages' => $losing->map(static fn (Page $page): string => "{$page->title} (/{$page->slug}, {$page->locale})")->implode(', '),
+                ])]);
             }
 
             $block->delete();

@@ -4,6 +4,7 @@
         "framework/laravel",
         "package/mariadb",
         "package/mutation-testing",
-        "package/filament"
+        "package/filament",
+        "package/i18n"
     ]
 }

@@ -1,0 +1,598 @@
+msgid ""
+msgstr ""
+"Language: cs_CZ\n"
+"Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : ((n >= 2 && n <= 4) ? 1 : 2);\n"
+"X-Domain: laravel\n"
+
+msgctxt "validation.accepted"
+msgid "The :attribute field must be accepted."
+msgstr ":Attribute musí být přijat."
+
+msgctxt "validation.accepted_if"
+msgid "The :attribute field must be accepted when :other is :value."
+msgstr ":Attribute musí být přijato, když :other je :value."
+
+msgctxt "validation.active_url"
+msgid "The :attribute field must be a valid URL."
+msgstr ":Attribute není platnou URL adresou."
+
+msgctxt "validation.after"
+msgid "The :attribute field must be a date after :date."
+msgstr ":Attribute musí být datum po :date."
+
+msgctxt "validation.after_or_equal"
+msgid "The :attribute field must be a date after or equal to :date."
+msgstr ":Attribute musí být datum :date nebo pozdější."
+
+msgctxt "validation.alpha"
+msgid "The :attribute field must only contain letters."
+msgstr ":Attribute může obsahovat pouze písmena."
+
+msgctxt "validation.alpha_dash"
+msgid "The :attribute field must only contain letters, numbers, dashes, and underscores."
+msgstr ":Attribute může obsahovat pouze písmena, číslice, pomlčky a podtržítka. České znaky (á, é, í, ó, ú, ů, ž, š, č, ř, ď, ť, ň) nejsou podporovány."
+
+msgctxt "validation.alpha_num"
+msgid "The :attribute field must only contain letters and numbers."
+msgstr ":Attribute může obsahovat pouze písmena a číslice."
+
+msgctxt "validation.any_of"
+msgid "The :attribute field is invalid."
+msgstr ":attribute pole je neplatné."
+
+msgctxt "validation.array"
+msgid "The :attribute field must be an array."
+msgstr ":Attribute musí být pole."
+
+msgctxt "validation.array_keys"
+msgid "The :attribute field must only contain the following keys: :values."
+msgstr ":Attribute smí obsahovat pouze tyto klíče: :values."
+
+msgctxt "validation.ascii"
+msgid "The :attribute field must only contain single-byte alphanumeric characters and symbols."
+msgstr "Číslo :attribute musí obsahovat pouze jednobajtové alfanumerické znaky a symboly."
+
+msgctxt "validation.base64"
+msgid "The :attribute field must be a valid Base64 string."
+msgstr ":Attribute musí být platný řetězec Base64."
+
+msgctxt "validation.before"
+msgid "The :attribute field must be a date before :date."
+msgstr ":Attribute musí být datum před :date."
+
+msgctxt "validation.before_or_equal"
+msgid "The :attribute field must be a date before or equal to :date."
+msgstr "Datum :attribute musí být před nebo rovno :date."
+
+msgctxt "validation.between.array"
+msgid "The :attribute field must have between :min and :max items."
+msgstr ":Attribute musí obsahovat nejméně :min a nesmí obsahovat více než :max prvků."
+
+msgctxt "validation.between.file"
+msgid "The :attribute field must be between :min and :max kilobytes."
+msgstr ":Attribute musí být větší než :min a menší než :max Kilobytů."
+
+msgctxt "validation.between.numeric"
+msgid "The :attribute field must be between :min and :max."
+msgstr ":Attribute musí být hodnota mezi :min a :max."
+
+msgctxt "validation.between.string"
+msgid "The :attribute field must be between :min and :max characters."
+msgstr ":Attribute musí být delší než :min a kratší než :max znaků."
+
+msgctxt "validation.boolean"
+msgid "The :attribute field must be true or false."
+msgstr ":Attribute musí být true nebo false"
+
+msgctxt "validation.can"
+msgid "The :attribute field contains an unauthorized value."
+msgstr "Pole :attribute obsahuje neautorizovanou hodnotu."
+
+msgctxt "validation.confirmed"
+msgid "The :attribute field confirmation does not match."
+msgstr ":Attribute nesouhlasí."
+
+msgctxt "validation.contains"
+msgid "The :attribute field is missing a required value."
+msgstr "V poli :attribute chybí povinná hodnota."
+
+msgctxt "validation.current_password"
+msgid "The password is incorrect."
+msgstr "Současné heslo není správné."
+
+msgctxt "validation.date"
+msgid "The :attribute field must be a valid date."
+msgstr ":Attribute musí být platné datum."
+
+msgctxt "validation.date_equals"
+msgid "The :attribute field must be a date equal to :date."
+msgstr ":Attribute musí být datum shodné s :date."
+
+msgctxt "validation.date_format"
+msgid "The :attribute field must match the format :format."
+msgstr ":Attribute není platný formát data podle :format."
+
+msgctxt "validation.decimal"
+msgid "The :attribute field must have :decimal decimal places."
+msgstr ":Attribute musí mít :decimal desetinných míst."
+
+msgctxt "validation.declined"
+msgid "The :attribute field must be declined."
+msgstr ":Attribute musí být odmítnuto."
+
+msgctxt "validation.declined_if"
+msgid "The :attribute field must be declined when :other is :value."
+msgstr ":Attribute musí být odmítnuto, když :other je :value."
+
+msgctxt "validation.different"
+msgid "The :attribute field and :other must be different."
+msgstr ":Attribute a :other se musí lišit."
+
+msgctxt "validation.digits"
+msgid "The :attribute field must be :digits digits."
+msgstr ":Attribute musí být :digits pozic dlouhé."
+
+msgctxt "validation.digits_between"
+msgid "The :attribute field must be between :min and :max digits."
+msgstr ":Attribute musí být dlouhé nejméně :min a nejvíce :max pozic."
+
+msgctxt "validation.dimensions"
+msgid "The :attribute field has invalid image dimensions."
+msgstr ":Attribute má neplatné rozměry."
+
+msgctxt "validation.distinct"
+msgid "The :attribute field has a duplicate value."
+msgstr ":Attribute má duplicitní hodnotu."
+
+msgctxt "validation.doesnt_contain"
+msgid "The :attribute field must not contain any of the following: :values."
+msgstr "Pole :attribute nesmí obsahovat žádný z následujících: :values."
+
+msgctxt "validation.doesnt_end_with"
+msgid "The :attribute field must not end with one of the following: :values."
+msgstr ":Attribute nemusí končit jedním z následujících: :values."
+
+msgctxt "validation.doesnt_start_with"
+msgid "The :attribute field must not start with one of the following: :values."
+msgstr "Číslo :attribute nemusí začínat jedním z následujících: :values."
+
+msgctxt "validation.email"
+msgid "The :attribute field must be a valid email address."
+msgstr ":Attribute není platný formát."
+
+msgctxt "validation.encoding"
+msgid "The :attribute field must be encoded in :encoding."
+msgstr "Pole :attribute musí být zakódováno jako :encoding."
+
+msgctxt "validation.ends_with"
+msgid "The :attribute field must end with one of the following: :values."
+msgstr ":Attribute musí končit jednou z následujících hodnot: :values"
+
+msgctxt "validation.enum"
+msgid "The selected :attribute is invalid."
+msgstr "Vybraná :attribute je neplatná."
+
+msgctxt "validation.exists"
+msgid "The selected :attribute is invalid."
+msgstr "Zvolená hodnota pro :attribute není platná."
+
+msgctxt "validation.extensions"
+msgid "The :attribute field must have one of the following extensions: :values."
+msgstr "Pole :attribute musí mít jednu z následujících přípon: :values."
+
+msgctxt "validation.file"
+msgid "The :attribute field must be a file."
+msgstr ":Attribute musí být soubor."
+
+msgctxt "validation.filled"
+msgid "The :attribute field must have a value."
+msgstr ":Attribute musí být vyplněno."
+
+msgctxt "validation.gt.array"
+msgid "The :attribute field must have more than :value items."
+msgstr "Pole :attribute musí mít více prvků než :value."
+
+msgctxt "validation.gt.file"
+msgid "The :attribute field must be greater than :value kilobytes."
+msgstr "Velikost souboru :attribute musí být větší než :value kB."
+
+msgctxt "validation.gt.numeric"
+msgid "The :attribute field must be greater than :value."
+msgstr ":Attribute musí být větší než :value."
+
+msgctxt "validation.gt.string"
+msgid "The :attribute field must be greater than :value characters."
+msgstr "Počet znaků :attribute musí být větší :value."
+
+msgctxt "validation.gte.array"
+msgid "The :attribute field must have :value items or more."
+msgstr "Pole :attribute musí mít :value prvků nebo více."
+
+msgctxt "validation.gte.file"
+msgid "The :attribute field must be greater than or equal to :value kilobytes."
+msgstr "Velikost souboru :attribute musí být větší nebo rovno :value kB."
+
+msgctxt "validation.gte.numeric"
+msgid "The :attribute field must be greater than or equal to :value."
+msgstr ":Attribute musí být větší nebo rovno :value."
+
+msgctxt "validation.gte.string"
+msgid "The :attribute field must be greater than or equal to :value characters."
+msgstr "Počet znaků :attribute musí být větší nebo rovno :value."
+
+msgctxt "validation.hex_color"
+msgid "The :attribute field must be a valid hexadecimal color."
+msgstr "Pole :attribute musí mít platnou hexadecimální barvu."
+
+msgctxt "validation.image"
+msgid "The :attribute field must be an image."
+msgstr ":Attribute musí být obrázek."
+
+msgctxt "validation.in"
+msgid "The selected :attribute is invalid."
+msgstr "Zvolená hodnota pro :attribute je neplatná."
+
+msgctxt "validation.in_array"
+msgid "The :attribute field must exist in :other."
+msgstr ":Attribute není obsažen v :other."
+
+msgctxt "validation.in_array_keys"
+msgid "The :attribute field must contain at least one of the following keys: :values."
+msgstr ":attribute pole musí obsahovat alespoň jeden z následujících klíčů: :values."
+
+msgctxt "validation.integer"
+msgid "The :attribute field must be an integer."
+msgstr ":Attribute musí být celé číslo."
+
+msgctxt "validation.ip"
+msgid "The :attribute field must be a valid IP address."
+msgstr ":Attribute musí být platnou IP adresou."
+
+msgctxt "validation.ipv4"
+msgid "The :attribute field must be a valid IPv4 address."
+msgstr ":Attribute musí být platná IPv4 adresa."
+
+msgctxt "validation.ipv6"
+msgid "The :attribute field must be a valid IPv6 address."
+msgstr ":Attribute musí být platná IPv6 adresa."
+
+msgctxt "validation.json"
+msgid "The :attribute field must be a valid JSON string."
+msgstr ":Attribute musí být platný JSON řetězec."
+
+msgctxt "validation.list"
+msgid "The :attribute field must be a list."
+msgstr "Pole :attribute musí být seznam."
+
+msgctxt "validation.lowercase"
+msgid "The :attribute field must be lowercase."
+msgstr ":Attribute musí být malá písmena."
+
+msgctxt "validation.lt.array"
+msgid "The :attribute field must have less than :value items."
+msgstr ":Attribute by měl obsahovat méně než :value položek."
+
+msgctxt "validation.lt.file"
+msgid "The :attribute field must be less than :value kilobytes."
+msgstr "Velikost souboru :attribute musí být menší než :value kB."
+
+msgctxt "validation.lt.numeric"
+msgid "The :attribute field must be less than :value."
+msgstr ":Attribute musí být menší než :value."
+
+msgctxt "validation.lt.string"
+msgid "The :attribute field must be less than :value characters."
+msgstr ":Attribute musí obsahovat méně než :value znaků."
+
+msgctxt "validation.lte.array"
+msgid "The :attribute field must not have more than :value items."
+msgstr ":Attribute by měl obsahovat maximálně :value položek."
+
+msgctxt "validation.lte.file"
+msgid "The :attribute field must be less than or equal to :value kilobytes."
+msgstr "Velikost souboru :attribute musí být menší než :value kB."
+
+msgctxt "validation.lte.numeric"
+msgid "The :attribute field must be less than or equal to :value."
+msgstr ":Attribute musí být menší nebo rovno než :value."
+
+msgctxt "validation.lte.string"
+msgid "The :attribute field must be less than or equal to :value characters."
+msgstr ":Attribute nesmí být delší než :value znaků."
+
+msgctxt "validation.mac_address"
+msgid "The :attribute field must be a valid MAC address."
+msgstr ":Attribute musí být platná adresa MAC."
+
+msgctxt "validation.max.array"
+msgid "The :attribute field must not have more than :max items."
+msgstr ":Attribute nemůže obsahovat více než :max prvků."
+
+msgctxt "validation.max.file"
+msgid "The :attribute field must not be greater than :max kilobytes."
+msgstr "Velikost souboru :attribute musí být menší než :max kB."
+
+msgctxt "validation.max.numeric"
+msgid "The :attribute field must not be greater than :max."
+msgstr ":Attribute nemůže být větší než :max."
+
+msgctxt "validation.max.string"
+msgid "The :attribute field must not be greater than :max characters."
+msgstr ":Attribute nemůže být delší než :max znaků."
+
+msgctxt "validation.max_digits"
+msgid "The :attribute field must not have more than :max digits."
+msgstr "Číslo :attribute nesmí mít více než :max číslic."
+
+msgctxt "validation.mimes"
+msgid "The :attribute field must be a file of type: :values."
+msgstr ":Attribute musí být jeden z následujících datových typů :values."
+
+msgctxt "validation.mimetypes"
+msgid "The :attribute field must be a file of type: :values."
+msgstr ":Attribute musí být jeden z následujících datových typů :values."
+
+msgctxt "validation.min.array"
+msgid "The :attribute field must have at least :min items."
+msgstr ":Attribute musí obsahovat více než :min prvků."
+
+msgctxt "validation.min.file"
+msgid "The :attribute field must be at least :min kilobytes."
+msgstr ":Attribute musí být větší než :min kB."
+
+msgctxt "validation.min.numeric"
+msgid "The :attribute field must be at least :min."
+msgstr ":Attribute musí být větší než :min."
+
+msgctxt "validation.min.string"
+msgid "The :attribute field must be at least :min characters."
+msgstr ":Attribute musí být delší než :min znaků."
+
+msgctxt "validation.min_digits"
+msgid "The :attribute field must have at least :min digits."
+msgstr "Číslo :attribute musí mít alespoň :min číslic."
+
+msgctxt "validation.missing"
+msgid "The :attribute field must be missing."
+msgstr "Pole :attribute musí chybět."
+
+msgctxt "validation.missing_if"
+msgid "The :attribute field must be missing when :other is :value."
+msgstr "Pole :attribute musí chybět, když :other je :value."
+
+msgctxt "validation.missing_unless"
+msgid "The :attribute field must be missing unless :other is :value."
+msgstr "Pole :attribute musí chybět, pokud :other není :value."
+
+msgctxt "validation.missing_with"
+msgid "The :attribute field must be missing when :values is present."
+msgstr "Pokud je přítomno :values, pole :attribute musí chybět."
+
+msgctxt "validation.missing_with_all"
+msgid "The :attribute field must be missing when :values are present."
+msgstr "Pokud je přítomno :values, pole :attribute musí chybět."
+
+msgctxt "validation.multiple_of"
+msgid "The :attribute field must be a multiple of :value."
+msgstr ":Attribute musí být násobkem :value"
+
+msgctxt "validation.not_in"
+msgid "The selected :attribute is invalid."
+msgstr "Zvolená hodnota pro :attribute je neplatná."
+
+msgctxt "validation.not_regex"
+msgid "The :attribute field format is invalid."
+msgstr ":Attribute musí být regulární výraz."
+
+msgctxt "validation.numeric"
+msgid "The :attribute field must be a number."
+msgstr ":Attribute musí být číslo."
+
+msgctxt "validation.password.letters"
+msgid "The :attribute field must contain at least one letter."
+msgstr ":Attribute musí obsahovat alespoň jedno písmeno."
+
+msgctxt "validation.password.mixed"
+msgid "The :attribute field must contain at least one uppercase and one lowercase letter."
+msgstr "Číslo :attribute musí obsahovat alespoň jedno velké a jedno malé písmeno."
+
+msgctxt "validation.password.numbers"
+msgid "The :attribute field must contain at least one number."
+msgstr ":Attribute musí obsahovat alespoň jedno číslo."
+
+msgctxt "validation.password.symbols"
+msgid "The :attribute field must contain at least one symbol."
+msgstr ":Attribute musí obsahovat alespoň jeden symbol."
+
+msgctxt "validation.password.uncompromised"
+msgid "The given :attribute has appeared in a data leak. Please choose a different :attribute."
+msgstr "Daných :attribute se objevilo v úniku dat. Vyberte prosím jiných :attribute."
+
+msgctxt "validation.present"
+msgid "The :attribute field must be present."
+msgstr ":Attribute musí být vyplněno."
+
+msgctxt "validation.present_if"
+msgid "The :attribute field must be present when :other is :value."
+msgstr "Pole :attribute musí být přítomno, když :other je :value."
+
+msgctxt "validation.present_unless"
+msgid "The :attribute field must be present unless :other is :value."
+msgstr "Pole :attribute musí být přítomno, pokud :other není :value."
+
+msgctxt "validation.present_with"
+msgid "The :attribute field must be present when :values is present."
+msgstr "Pole :attribute musí být přítomno, pokud je přítomno :values."
+
+msgctxt "validation.present_with_all"
+msgid "The :attribute field must be present when :values are present."
+msgstr "Pole :attribute musí být přítomno, pokud je přítomno :values."
+
+msgctxt "validation.prohibited"
+msgid "The :attribute field is prohibited."
+msgstr "Pole :attribute je zakázáno."
+
+msgctxt "validation.prohibited_if"
+msgid "The :attribute field is prohibited when :other is :value."
+msgstr "Pole :attribute je zakázáno, když je :other :value."
+
+msgctxt "validation.prohibited_if_accepted"
+msgid "The :attribute field is prohibited when :other is accepted."
+msgstr "Pole :attribute je zakázáno, když je přijato :other."
+
+msgctxt "validation.prohibited_if_declined"
+msgid "The :attribute field is prohibited when :other is declined."
+msgstr "Pole :attribute je zakázáno, když je :other odmítnuto."
+
+msgctxt "validation.prohibited_unless"
+msgid "The :attribute field is prohibited unless :other is in :values."
+msgstr "Pole :attribute je zakázáno, pokud :other není v :values."
+
+msgctxt "validation.prohibits"
+msgid "The :attribute field prohibits :other from being present."
+msgstr "Pole :attribute zakazuje přítomnost :other."
+
+msgctxt "validation.regex"
+msgid "The :attribute field format is invalid."
+msgstr ":Attribute nemá správný formát."
+
+msgctxt "validation.required"
+msgid "The :attribute field is required."
+msgstr ":Attribute musí být vyplněno."
+
+msgctxt "validation.required_array_keys"
+msgid "The :attribute field must contain entries for: :values."
+msgstr "Pole :attribute musí obsahovat položky pro: :values."
+
+msgctxt "validation.required_if"
+msgid "The :attribute field is required when :other is :value."
+msgstr ":Attribute musí být vyplněno pokud :other je :value."
+
+msgctxt "validation.required_if_accepted"
+msgid "The :attribute field is required when :other is accepted."
+msgstr "Pole :attribute je povinné, pokud je přijato :other."
+
+msgctxt "validation.required_if_declined"
+msgid "The :attribute field is required when :other is declined."
+msgstr "Pole :attribute je povinné, když je :other odmítnuto."
+
+msgctxt "validation.required_unless"
+msgid "The :attribute field is required unless :other is in :values."
+msgstr ":Attribute musí být vyplněno dokud :other je v :values."
+
+msgctxt "validation.required_with"
+msgid "The :attribute field is required when :values is present."
+msgstr ":Attribute musí být vyplněno pokud :values je vyplněno."
+
+msgctxt "validation.required_with_all"
+msgid "The :attribute field is required when :values are present."
+msgstr ":Attribute musí být vyplněno pokud :values je zvoleno."
+
+msgctxt "validation.required_without"
+msgid "The :attribute field is required when :values is not present."
+msgstr ":Attribute musí být vyplněno pokud :values není vyplněno."
+
+msgctxt "validation.required_without_all"
+msgid "The :attribute field is required when none of :values are present."
+msgstr ":Attribute musí být vyplněno pokud není žádné z :values zvoleno."
+
+msgctxt "validation.same"
+msgid "The :attribute field must match :other."
+msgstr ":Attribute a :other se musí shodovat."
+
+msgctxt "validation.size.array"
+msgid "The :attribute field must contain :size items."
+msgstr ":Attribute musí obsahovat právě :size prvků."
+
+msgctxt "validation.size.file"
+msgid "The :attribute field must be :size kilobytes."
+msgstr ":Attribute musí mít přesně :size Kilobytů."
+
+msgctxt "validation.size.numeric"
+msgid "The :attribute field must be :size."
+msgstr ":Attribute musí být přesně :size."
+
+msgctxt "validation.size.string"
+msgid "The :attribute field must be :size characters."
+msgstr ":Attribute musí být přesně :size znaků dlouhý."
+
+msgctxt "validation.starts_with"
+msgid "The :attribute field must start with one of the following: :values."
+msgstr ":Attribute musí začínat jednou z následujících hodnot: :values"
+
+msgctxt "validation.string"
+msgid "The :attribute field must be a string."
+msgstr ":Attribute musí být řetězec znaků."
+
+msgctxt "validation.timezone"
+msgid "The :attribute field must be a valid timezone."
+msgstr ":Attribute musí být platná časová zóna."
+
+msgctxt "validation.unique"
+msgid "The :attribute has already been taken."
+msgstr ":Attribute musí být unikátní."
+
+msgctxt "validation.uploaded"
+msgid "The :attribute failed to upload."
+msgstr "Nahrávání :attribute se nezdařilo."
+
+msgctxt "validation.uppercase"
+msgid "The :attribute field must be uppercase."
+msgstr ":Attribute musí být velká písmena."
+
+msgctxt "validation.url"
+msgid "The :attribute field must be a valid URL."
+msgstr "Formát :attribute je neplatný."
+
+msgctxt "validation.ulid"
+msgid "The :attribute field must be a valid ULID."
+msgstr ":Attribute musí být platný ULID."
+
+msgctxt "validation.uuid"
+msgid "The :attribute field must be a valid UUID."
+msgstr ":Attribute musí být validní UUID."
+
+msgctxt "validation.custom.attribute-name.rule-name"
+msgid "custom-message"
+msgstr ""
+
+msgctxt "auth.failed"
+msgid "These credentials do not match our records."
+msgstr "Tyto přihlašovací údaje neodpovídají žádnému záznamu."
+
+msgctxt "auth.password"
+msgid "The provided password is incorrect."
+msgstr "Heslo je nesprávné."
+
+msgctxt "auth.throttle"
+msgid "Too many login attempts. Please try again in :seconds seconds."
+msgstr "Příliš mnoho pokusů o přihlášení. Zkuste to prosím znovu za :seconds sekund."
+
+msgctxt "passwords.reset"
+msgid "Your password has been reset."
+msgstr "Heslo bylo obnoveno!"
+
+msgctxt "passwords.sent"
+msgid "We have emailed your password reset link."
+msgstr "E-mail s instrukcemi k obnovení hesla byl odeslán!"
+
+msgctxt "passwords.throttled"
+msgid "Please wait before retrying."
+msgstr "Počkejte prosím a zkuste to znovu."
+
+msgctxt "passwords.token"
+msgid "This password reset token is invalid."
+msgstr "Klíč pro obnovu hesla je nesprávný."
+
+msgctxt "passwords.user"
+msgid "We can't find a user with that email address."
+msgstr "Nepodařilo se najít uživatele s touto e-mailovou adresou."
+
+msgctxt "pagination.previous"
+msgid "&laquo; Previous"
+msgstr "&laquo; předchozí"
+
+msgctxt "pagination.next"
+msgid "Next &raquo;"
+msgstr "další &raquo;"
+

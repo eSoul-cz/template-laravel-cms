@@ -1,8 +1,8 @@
-New message from the website form "{!! $submission->form !!}"
+{!! langText('forms.mail.intro', format: ['form' => $submission->form]) !!}
 
-Name: {!! $submission->name !!}
-E-mail: {!! $submission->email !!}
+{!! langText('forms.mail.name', format: ['name' => $submission->name]) !!}
+{!! langText('forms.mail.email', format: ['email' => $submission->email]) !!}
 
 {!! $submission->message !!}
 
-Reply to this e-mail to answer the sender.
+{!! langText('forms.mail.replyHint') !!}

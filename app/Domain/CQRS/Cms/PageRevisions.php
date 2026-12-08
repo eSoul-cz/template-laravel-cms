@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\CQRS\Cms;
 
+use App\Domain\Cms\Message;
 use App\Domain\Cms\PageRevisionNotRestorable;
 use App\Domain\Cms\RevisionSource;
 use App\Domain\Cms\RevisionStatus;
@@ -71,7 +72,7 @@ final readonly class PageRevisions
             ->exists();
 
         if ($taken) {
-            throw new PageRevisionNotRestorable("The slug \"{$revision->slug}\" belongs to another page now.");
+            throw new PageRevisionNotRestorable(new Message('problems.revision.slugTaken', ['slug' => $revision->slug]));
         }
     }
 

@@ -14,12 +14,13 @@ enum RevisionSource: string
     case Assistant = 'assistant';
     case System = 'system';
 
-    public function label(): string
+    /** The catalog key of the word the admin shows. */
+    public function textKey(): string
     {
         return match ($this) {
-            self::Admin => 'Admin',
-            self::Assistant => 'Assistant',
-            self::System => 'System',
+            self::Admin => 'admin.labels.revisionSource.admin',
+            self::Assistant => 'admin.labels.revisionSource.assistant',
+            self::System => 'admin.labels.revisionSource.system',
         };
     }
 

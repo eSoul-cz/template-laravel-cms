@@ -1,0 +1,11 @@
+pendingChanges:
+    navigationLabel: 'Čekající změny'
+    title: 'Čekající změny'
+    heading: 'Změny navržené asistentem'
+    description: 'Nejsou na webu a nepočítají se mezi nepublikované změny, dokud je nepřijmete.'
+    emptyHeading: 'Žádné čekající změny'
+    columns:
+        page: 'Stránka'
+        changes: 'Změny'
+        proposedBy: 'Navrhl'
+        proposed: 'Navrženo'

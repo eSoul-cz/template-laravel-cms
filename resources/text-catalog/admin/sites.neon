@@ -1,0 +1,33 @@
+sites:
+    modelLabel: 'web'
+    pluralModelLabel: 'weby'
+    navigationLabel: 'Weby'
+    labelInAction: 'web'
+    heading: 'Weby'
+    section:
+        site: 'Web'
+        languages: 'Jazyky'
+        languagesDescription: 'První jazyk je výchozí a leží v kořeni webu, ostatní jsou pod /<kód>/. Změna výchozího jazyka změní adresy: přidejte přesměrování. Každý jazyk potřebuje slovník ve frontendu.'
+        members: 'Členové'
+        membersDescription: 'V režimu scoped upravují tento web jeho členové, administrátoři upravují všechny weby.'
+    field:
+        key: 'Klíč'
+        name: 'Název'
+        url: 'URL'
+        extraOrigins: 'Další originy'
+        locales: 'Jazyky'
+        locale: 'Jazyk'
+        homePage: 'Domovská stránka'
+        users: 'Členové'
+    hint:
+        keyCreate: 'a-z, 0-9 a jednotlivé spojovníky. Používá se v proměnných prostředí CMS_SITE_<KEY>_* a v aliasu publikátoru; později ji nelze změnit.'
+        keyEdit: 'Proměnné prostředí: %{variables}.'
+        url: 'Hlavní origin, např. https://example.com: odkazy a formulářový endpoint přijímá odeslané formuláře z něj.'
+        extraOrigins: 'Další originy, z nichž formuláře odesílají na toto CMS (www, stará doména).'
+        locale: 'cs, en, de-at'
+    column:
+        languages: 'Jazyky'
+    problem:
+        originTaken: 'Origin %{origin} patří webu %{site}.'
+    notification:
+        languagesInvalid: 'Jazyky nejsou platné'

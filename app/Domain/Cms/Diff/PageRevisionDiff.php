@@ -7,12 +7,12 @@ namespace App\Domain\Cms\Diff;
 /** The difference between the live content of a page and a proposal, field by field, as lines a person can read in the admin. */
 final class PageRevisionDiff
 {
-    /** The fields a proposal may change and their labels. */
+    /** The fields a proposal may change and the catalog keys of their labels. */
     public const array FIELDS = [
-        'title' => 'Title',
-        'slug' => 'Slug',
-        'description' => 'Description',
-        'blocks' => 'Content',
+        'title' => 'admin.labels.diff.title',
+        'slug' => 'admin.labels.diff.slug',
+        'description' => 'admin.labels.diff.description',
+        'blocks' => 'admin.labels.diff.blocks',
     ];
 
     /** Most cells of the table the line diff may build (about 10 MB); above it the diff is coarser, see {@see self::compare()}. */
@@ -27,12 +27,12 @@ final class PageRevisionDiff
     {
         $changes = [];
 
-        foreach (self::FIELDS as $field => $label) {
+        foreach (self::FIELDS as $field => $labelKey) {
             $before = self::lines($field, $live[$field] ?? null);
             $after = self::lines($field, $proposed[$field] ?? null);
 
             if ($before !== $after) {
-                $changes[] = new FieldChange($field, $label, self::compare($before, $after));
+                $changes[] = new FieldChange($field, $labelKey, self::compare($before, $after));
             }
         }
 

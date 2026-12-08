@@ -9,9 +9,9 @@ use RuntimeException;
 /** A shared block cannot be written or deleted; `problems` are the reasons shown in the admin. */
 final class InvalidSharedBlock extends RuntimeException
 {
-    /** @param  list<string>  $problems */
+    /** @param  list<Message>  $problems */
     public function __construct(public readonly array $problems)
     {
-        parent::__construct(implode("\n", $problems));
+        parent::__construct(Message::encode(...$problems));
     }
 }

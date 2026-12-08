@@ -47,10 +47,6 @@ final class PublishCallbackRequest extends FormRequest
         $result = $this->string('result')->toString();
         $message = $this->filled('message') ? $this->string('message')->toString() : null;
 
-        if ($result === 'UNSTABLE') {
-            $message = trim('The build was unstable but the site was deployed. ' . $message);
-        }
-
         return new FinishPublishCommand(
             publishId: $publish->id,
             success: in_array($result, JenkinsClient::DEPLOYED_RESULTS, true),
@@ -58,6 +54,7 @@ final class PublishCallbackRequest extends FormRequest
             contentHash: $this->filled('contentHash') ? $this->string('contentHash')->toString() : null,
             message: $message,
             release: $this->filled('release') ? $this->string('release')->toString() : null,
+            unstable: $result === 'UNSTABLE',
         );
     }
 }

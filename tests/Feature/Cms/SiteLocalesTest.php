@@ -18,6 +18,7 @@ use Esoul\LaravelCqrs\Facades\QueryBus;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\PageFixtures;
+use Tests\Support\Problems;
 use Tests\Support\SampleContent;
 use Tests\Support\Sites;
 use Tests\TestCase;
@@ -71,7 +72,7 @@ final class SiteLocalesTest extends TestCase
             CommandBus::dispatch(new SaveSiteLocalesCommand($site->id, [['locale' => 'en']]));
             self::fail('The language was removed.');
         } catch (InvalidSiteLocales $invalid) {
-            self::assertSame(['The language cs still has published pages on this site: unpublish them first.'], $invalid->problems);
+            self::assertSame(['problems.siteLocales.publishedPagesLeft{locale=cs}'], Problems::flatten($invalid->problems));
         }
 
         self::assertSame(['en', 'cs'], $site->locales()->pluck('locale')->all());
@@ -87,7 +88,7 @@ final class SiteLocalesTest extends TestCase
         CommandBus::dispatch(new SaveSiteLocalesCommand($site->id, [['locale' => 'en']]));
 
         $this->expectException(InvalidPageContent::class);
-        $this->expectExceptionMessage('The language cs is not a language of the site main.');
+        $this->expectExceptionMessage('problems.language.notOnSites');
 
         CommandBus::dispatch(new RestorePageRevisionCommand($published->id, RevisionSource::Admin, null));
     }
@@ -129,10 +130,10 @@ final class SiteLocalesTest extends TestCase
             self::fail('Invalid languages were saved.');
         } catch (InvalidSiteLocales $invalid) {
             self::assertSame([
-                'The language en is listed twice.',
-                '"czech" is not a language code (cs, en, de-at).',
-                'The home page of cs must be a page in cs on this site.',
-            ], $invalid->problems);
+                'problems.siteLocales.listedTwice{locale=en}',
+                'problems.siteLocales.codeInvalid{code=czech}',
+                'problems.siteLocales.homePageInvalid{locale=cs}',
+            ], Problems::flatten($invalid->problems));
         }
     }
 
@@ -142,7 +143,7 @@ final class SiteLocalesTest extends TestCase
         $site = Sites::create('main', ['en']);
 
         $this->expectException(InvalidPageContent::class);
-        $this->expectExceptionMessage('The language de is not a language of the site main.');
+        $this->expectExceptionMessage('problems.language.notOnSites');
 
         CommandBus::dispatch(new SavePageCommand(null, ['title' => 'Hallo', 'slug' => 'hallo', 'locale' => 'de', 'sites' => [['site_id' => $site->id]]], RevisionSource::Admin, null));
     }
@@ -156,7 +157,7 @@ final class SiteLocalesTest extends TestCase
         CommandBus::dispatch(new SavePageCommand(null, ['slug' => 'uvod', ...$attributes], RevisionSource::Admin, null));
 
         $this->expectException(InvalidPageContent::class);
-        $this->expectExceptionMessage('The page already has a translation in cs.');
+        $this->expectExceptionMessage('problems.page.translationTaken');
 
         CommandBus::dispatch(new SavePageCommand(null, ['slug' => 'uvod-2', ...$attributes], RevisionSource::Admin, null));
     }
@@ -188,7 +189,7 @@ final class SiteLocalesTest extends TestCase
 
         $problems = QueryBus::execute(new ExportContentQuery($site->id))->problems;
 
-        self::assertContains('The language cs has no home page: publish its home page, or offer the default home page in other languages.', $problems);
+        self::assertContains('problems.export.homeMissing{locale=cs}', Problems::flatten($problems));
     }
 
     #[Test]
@@ -201,6 +202,6 @@ final class SiteLocalesTest extends TestCase
 
         $problems = QueryBus::execute(new ExportContentQuery($site->id))->problems;
 
-        self::assertContains('Language cs: two pages have the slug "thanks" (a page of the default language falls back with its slug).', $problems);
+        self::assertContains('problems.where.language{locale=cs} » problems.export.slugDuplicate{slug=thanks}', Problems::flatten($problems));
     }
 }

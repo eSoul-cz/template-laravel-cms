@@ -11,9 +11,14 @@ enum FormMailStatus: string
     case Sent = 'sent';
     case Failed = 'failed';
 
-    public function label(): string
+    /** The catalog key of the word the admin shows. */
+    public function textKey(): string
     {
-        return ucfirst($this->value);
+        return match ($this) {
+            self::Pending => 'admin.labels.formMailStatus.pending',
+            self::Sent => 'admin.labels.formMailStatus.sent',
+            self::Failed => 'admin.labels.formMailStatus.failed',
+        };
     }
 
     public function color(): string

@@ -29,21 +29,21 @@ final readonly class BlockCatalogue
     {
         return new self([
             new BlockType('heading', [
-                new BlockField('level', BlockFieldType::Choice, required: true, options: ['2' => 'Heading 2', '3' => 'Heading 3'], default: '2'),
-                new BlockField('text', BlockFieldType::Text, required: true, maxLength: 255),
-            ], icon: 'OutlinedH1'),
+                new BlockField('level', BlockFieldType::Choice, required: true, options: ['2' => 'admin.blocks.heading.level.h2', '3' => 'admin.blocks.heading.level.h3'], default: '2', labelKey: 'admin.blocks.heading.level.label'),
+                new BlockField('text', BlockFieldType::Text, required: true, maxLength: 255, labelKey: 'admin.blocks.heading.text.label'),
+            ], icon: 'OutlinedH1', labelKey: 'admin.blocks.heading.label'),
             new BlockType('text', [
-                new BlockField('body', BlockFieldType::Textarea, required: true, maxLength: self::BODY_MAX_LENGTH, hint: 'Plain text. A blank line starts a new paragraph.'),
-            ], icon: 'OutlinedBars3BottomLeft'),
+                new BlockField('body', BlockFieldType::Textarea, required: true, maxLength: self::BODY_MAX_LENGTH, hint: 'Plain text. A blank line starts a new paragraph.', labelKey: 'admin.blocks.text.body.label', hintKey: 'admin.blocks.text.body.hint'),
+            ], icon: 'OutlinedBars3BottomLeft', labelKey: 'admin.blocks.text.label'),
             new BlockType('image', [
-                new BlockField('image', BlockFieldType::Image, required: true, maxLength: PageLimits::PATH),
-                new BlockField('alt', BlockFieldType::Text, required: true, maxLength: 255, hint: 'Describe the image for screen readers.'),
-                new BlockField('caption', BlockFieldType::Text, maxLength: 255),
-            ], icon: 'OutlinedPhoto'),
+                new BlockField('image', BlockFieldType::Image, required: true, maxLength: PageLimits::PATH, labelKey: 'admin.blocks.image.image.label'),
+                new BlockField('alt', BlockFieldType::Text, required: true, maxLength: 255, hint: 'Describe the image for screen readers.', labelKey: 'admin.blocks.image.alt.label', hintKey: 'admin.blocks.image.alt.hint'),
+                new BlockField('caption', BlockFieldType::Text, maxLength: 255, labelKey: 'admin.blocks.image.caption.label'),
+            ], icon: 'OutlinedPhoto', labelKey: 'admin.blocks.image.label'),
             // A shared block of the CMS (ADR-0011): the export inlines its blocks here, so the frontend never sees this type.
             new BlockType(self::SHARED, [
-                new BlockField('shared_block', BlockFieldType::SharedBlock, required: true, hint: 'The shared block whose content appears here, in the page\'s language.'),
-            ], icon: 'OutlinedSquare2Stack'),
+                new BlockField('shared_block', BlockFieldType::SharedBlock, required: true, hint: 'The shared block whose content appears here, in the page\'s language.', labelKey: 'admin.blocks.shared.sharedBlock.label', hintKey: 'admin.blocks.shared.sharedBlock.hint'),
+            ], icon: 'OutlinedSquare2Stack', labelKey: 'admin.blocks.shared.label'),
         ]);
     }
 

@@ -17,5 +17,8 @@ return [
     AppServiceProvider::class,
     AdminPanelProvider::class,
     CmsServiceProvider::class,
+    // @esoul-addon i18n
+    \App\Domain\Providers\LocalizationServiceProvider::class,
+    // @esoul-addon-end i18n
     // @esoul-slot providers
 ];

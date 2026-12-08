@@ -21,7 +21,7 @@ final class ContactFormMail extends Mailable
         $name = trim((string) preg_replace('/\s+/', ' ', $this->submission->name));
 
         return new Envelope(
-            subject: "Website form ({$this->submission->form}): {$name}",
+            subject: langText('forms.mail.subject', format: ['form' => $this->submission->form, 'name' => $name]),
             replyTo: [new Address($this->submission->email, $name)],
         );
     }

@@ -46,6 +46,33 @@ final class SiteResource extends Resource
 
     protected static ?int $navigationSort = 60;
 
+    public static function getModelLabel(): string
+    {
+        return langText('admin.sites.modelLabel');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return langText('admin.sites.pluralModelLabel');
+    }
+
+    /** The label in Filament's own phrases ("Create :label", the record title): the form a sentence takes after a verb. */
+    public static function getTitleCaseModelLabel(): string
+    {
+        return langText('admin.sites.labelInAction');
+    }
+
+    /** The heading of the list and the breadcrumb. */
+    public static function getTitleCasePluralModelLabel(): string
+    {
+        return langText('admin.sites.heading');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return langText('admin.sites.navigationLabel');
+    }
+
     public static function canAccess(): bool
     {
         return CmsAdmin::isAdministrator();
@@ -54,44 +81,48 @@ final class SiteResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Site')->columns(2)->schema([
+            Section::make(langText('admin.sites.section.site'))->columns(2)->schema([
                 TextInput::make('key')
+                    ->label(langText('admin.sites.field.key'))
                     ->required()
                     ->maxLength(SiteKey::MAX_LENGTH)
                     ->regex(SiteKey::PATTERN)
                     ->unique(ignoreRecord: true)
                     ->disabledOn('edit')
                     ->helperText(static fn (?Site $record): string => $record === null
-                        ? 'a-z, 0-9 and single hyphens. Used in the environment variables CMS_SITE_<KEY>_* and the publisher\'s alias; it cannot change later.'
-                        : 'Environment: ' . implode(', ', array_map(static fn (SiteVariable $variable): string => $variable->envName($record->key), SiteVariable::cases())) . '.'),
-                TextInput::make('name')->required()->maxLength(255),
+                        ? langText('admin.sites.hint.keyCreate')
+                        : langText('admin.sites.hint.keyEdit', format: [
+                            'variables' => implode(', ', array_map(static fn (SiteVariable $variable): string => $variable->envName($record->key), SiteVariable::cases())),
+                        ])),
+                TextInput::make('name')->label(langText('admin.sites.field.name'))->required()->maxLength(255),
                 TextInput::make('url')
-                    ->label('URL')
+                    ->label(langText('admin.sites.field.url'))
                     ->required()
                     ->url()
                     ->maxLength(255)
                     ->rule(static fn (?Site $record): Closure => self::originsOfNoOtherSite($record))
-                    ->helperText('The canonical origin, e.g. https://example.com: links, and the form endpoint accepts posts from it.'),
+                    ->helperText(langText('admin.sites.hint.url')),
                 TagsInput::make('extra_origins')
-                    ->label('Other origins')
+                    ->label(langText('admin.sites.field.extraOrigins'))
                     ->placeholder('https://www.example.com')
                     ->rule(static fn (?Site $record): Closure => self::originsOfNoOtherSite($record))
-                    ->helperText('Further origins whose forms post to this CMS (www, an old domain).'),
+                    ->helperText(langText('admin.sites.hint.extraOrigins')),
             ]),
-            Section::make('Languages')
-                ->description('The first language is the default one, at the root of the site; the others live under /<code>/. Changing the default language changes the URLs: add redirects. Each language needs a dictionary in the frontend.')
+            Section::make(langText('admin.sites.section.languages'))
+                ->description(langText('admin.sites.section.languagesDescription'))
                 ->schema([
                     Repeater::make('locales')
+                        ->label(langText('admin.sites.field.locales'))
                         ->hiddenLabel()
                         ->schema([
                             TextInput::make('locale')
-                                ->label('Language')
+                                ->label(langText('admin.sites.field.locale'))
                                 ->required()
                                 ->maxLength(12)
                                 ->regex(ContentLocale::PATTERN)
-                                ->helperText('cs, en, de-at'),
+                                ->helperText(langText('admin.sites.hint.locale')),
                             Select::make('home_page_id')
-                                ->label('Home page')
+                                ->label(langText('admin.sites.field.homePage'))
                                 ->options(static fn (?Site $record, Get $get): array => self::homePageOptions($record, $get('locale')))
                                 ->searchable(),
                         ])
@@ -100,10 +131,10 @@ final class SiteResource extends Resource
                         ->minItems(1)
                         ->defaultItems(1),
                 ]),
-            Section::make('Members')
-                ->description('In the scoped site mode, members edit this site; administrators edit every site.')
+            Section::make(langText('admin.sites.section.members'))
+                ->description(langText('admin.sites.section.membersDescription'))
                 ->schema([
-                    Select::make('users')->hiddenLabel()->relationship('users', 'name')->multiple()->preload()->searchable(),
+                    Select::make('users')->label(langText('admin.sites.field.users'))->hiddenLabel()->relationship('users', 'name')->multiple()->preload()->searchable(),
                 ]),
         ]);
     }
@@ -112,10 +143,11 @@ final class SiteResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name')->searchable()->sortable(),
-                TextColumn::make('key')->searchable(),
-                TextColumn::make('url')->label('URL'),
+                TextColumn::make('name')->label(langText('admin.sites.field.name'))->searchable()->sortable(),
+                TextColumn::make('key')->label(langText('admin.sites.field.key'))->searchable(),
+                TextColumn::make('url')->label(langText('admin.sites.field.url')),
                 TextColumn::make('languages')
+                    ->label(langText('admin.sites.column.languages'))
                     ->state(static fn (Site $record): string => $record->locales->map(static fn (SiteLocale $locale): string => $locale->locale)->implode(', ')),
             ])
             ->modifyQueryUsing(static fn (Builder $query): Builder => $query->with('locales'))
@@ -193,10 +225,14 @@ final class SiteResource extends Resource
             $origins = resolve(FormOrigins::class);
 
             foreach (is_array($value) ? $value : [$value] as $origin) {
-                $other = is_string($origin) ? $origins->claimedBy($origin, $record?->id) : null;
+                if ( ! is_string($origin)) {
+                    continue;
+                }
+
+                $other = $origins->claimedBy($origin, $record?->id);
 
                 if ($other !== null) {
-                    $fail("The origin {$origin} belongs to the site {$other->name}.");
+                    $fail(langText('admin.sites.problem.originTaken', format: ['origin' => $origin, 'site' => $other->name]));
                 }
             }
         };

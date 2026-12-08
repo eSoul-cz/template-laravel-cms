@@ -49,7 +49,7 @@ final class RevisionDtos
             $blocks,
             $revision->authorLabel(),
             $revision->assistant,
-            array_map(static fn (FieldChange $change): string => $change->label, PageRevisionDiff::between($page->only(PageRevisions::PROPOSABLE), $revision->only(PageRevisions::PROPOSABLE))),
+            array_map(static fn (FieldChange $change): string => $change->labelKey, PageRevisionDiff::between($page->only(PageRevisions::PROPOSABLE), $revision->only(PageRevisions::PROPOSABLE))),
             $revision->created_at,
             PageRevisions::contentHash($revision),
         );

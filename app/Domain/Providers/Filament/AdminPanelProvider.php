@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Providers\Filament;
 
+use App\Infrastructure\Filament\PanelLanguage;
+use App\Infrastructure\Http\Middleware\SetPanelLanguage;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -53,9 +55,15 @@ final class AdminPanelProvider extends PanelProvider
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
                 SubstituteBindings::class,
+                // The signed-in user's language, before Filament builds its navigation and pages.
+                SetPanelLanguage::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
+            ->persistentMiddleware([
+                SetPanelLanguage::class,
+            ])
+            ->userMenuItems(PanelLanguage::menuItems())
             ->authMiddleware([
                 Authenticate::class,
             ]);

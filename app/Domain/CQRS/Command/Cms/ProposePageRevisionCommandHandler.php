@@ -6,6 +6,7 @@ namespace App\Domain\CQRS\Command\Cms;
 
 use App\Application\Dto\Cms\SavedPage;
 use App\Domain\Cms\InvalidPageContent;
+use App\Domain\Cms\Message;
 use App\Domain\Cms\RevisionSource;
 use App\Domain\Cms\RevisionStatus;
 use App\Domain\CQRS\Cms\PageContent;
@@ -37,14 +38,17 @@ final readonly class ProposePageRevisionCommandHandler implements CommandHandler
         $refused = array_diff(array_keys($command->changes), PageRevisions::PROPOSABLE);
 
         if ($refused !== []) {
-            throw new InvalidPageContent(['An assistant may change only ' . implode(', ', PageRevisions::PROPOSABLE) . '; not accepted: ' . implode(', ', array_map(strval(...), $refused)) . '.']);
+            throw new InvalidPageContent([new Message('problems.proposal.fieldsRefused', [
+                'allowed' => implode(', ', PageRevisions::PROPOSABLE),
+                'refused' => implode(', ', array_map(strval(...), $refused)),
+            ])]);
         }
 
         return $this->db->transaction(function () use ($command): SavedPage {
             $page = Page::query()->lockForUpdate()->findOrFail($command->pageId);
 
             if (array_key_exists('slug', $command->changes) && $command->changes['slug'] !== $page->slug && ($page->is_published || $page->isHomeOfASite())) {
-                throw new InvalidPageContent(['The slug of a published page or of the home page cannot be changed by an assistant: the address of a live page must not move.']);
+                throw new InvalidPageContent([new Message('problems.proposal.slugLocked')]);
             }
 
             $changes = $this->content->check($command->changes, $page);

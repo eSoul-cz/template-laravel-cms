@@ -53,25 +53,23 @@ final class SubmitContactFormRequest extends FormRequest
                 'max:2000',
                 static function (string $attribute, mixed $value, Closure $fail) use ($origins): void {
                     if (is_string($value) && ! $origins->permits($value)) {
-                        $fail(__('forms.return_to'));
+                        $fail(langText('forms.returnTo', format: ['attribute' => langText('forms.attributes.returnTo')]));
                     }
                 },
             ],
         ];
     }
 
-    /** @return array<string, string> the names of the fields in the visitor's language (lang/<language>/forms.php) */
+    /** @return array<string, string> the names of the fields in the visitor's language (the `forms.attributes` copy of the text catalog) */
     public function attributes(): array
     {
-        $names = [];
-
-        foreach ((array) __('forms.attributes') as $field => $name) {
-            if (is_string($field) && is_string($name)) {
-                $names[$field] = $name;
-            }
-        }
-
-        return $names;
+        return [
+            'name' => langText('forms.attributes.name'),
+            'email' => langText('forms.attributes.email'),
+            'message' => langText('forms.attributes.message'),
+            'return_to' => langText('forms.attributes.returnTo'),
+            'recaptcha_token' => langText('forms.attributes.recaptchaToken'),
+        ];
     }
 
     public function toCommand(string $clientHash, ?int $siteId): SubmitFormCommand

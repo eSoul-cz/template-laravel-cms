@@ -153,7 +153,7 @@ final class CmsApiTest extends TestCase
         $publish->refresh();
         self::assertSame(PublishStatus::Success, $publish->status);
         self::assertSame('sha256:abc', $publish->content_hash);
-        self::assertStringContainsString('unstable', (string) $publish->message);
+        self::assertSame('admin.labels.publish.unstable', $publish->message_key);
     }
 
     public function test_the_callback_of_a_site_cannot_report_the_publish_of_another_site(): void

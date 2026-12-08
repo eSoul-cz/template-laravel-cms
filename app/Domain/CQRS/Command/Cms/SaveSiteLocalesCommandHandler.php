@@ -6,6 +6,7 @@ namespace App\Domain\CQRS\Command\Cms;
 
 use App\Domain\Cms\ContentLocale;
 use App\Domain\Cms\InvalidSiteLocales;
+use App\Domain\Cms\Message;
 use App\Infrastructure\Models\Page;
 use App\Infrastructure\Models\Site;
 use App\Infrastructure\Models\SiteLocale;
@@ -68,13 +69,13 @@ final readonly class SaveSiteLocalesCommandHandler implements CommandHandlerInte
             $code = ContentLocale::normalise($item['locale']);
 
             if ( ! ContentLocale::isValid($code)) {
-                $problems[] = "\"{$item['locale']}\" is not a language code (cs, en, de-at).";
+                $problems[] = new Message('problems.siteLocales.codeInvalid', ['code' => $item['locale']]);
 
                 continue;
             }
 
             if (array_key_exists($code, $wanted)) {
-                $problems[] = "The language {$code} is listed twice.";
+                $problems[] = new Message('problems.siteLocales.listedTwice', ['locale' => $code]);
 
                 continue;
             }
@@ -82,19 +83,19 @@ final readonly class SaveSiteLocalesCommandHandler implements CommandHandlerInte
             $homePageId = $item['home_page_id'] ?? null;
 
             if ($homePageId !== null && ! $site->pages()->whereKey($homePageId)->where('locale', $code)->exists()) {
-                $problems[] = "The home page of {$code} must be a page in {$code} on this site.";
+                $problems[] = new Message('problems.siteLocales.homePageInvalid', ['locale' => $code]);
             }
 
             $wanted[$code] = $homePageId;
         }
 
         if ($wanted === [] && $problems === []) {
-            $problems[] = 'A site has at least one language.';
+            $problems[] = new Message('problems.siteLocales.noneLeft');
         }
 
         foreach (SiteLocale::query()->where('site_id', $site->id)->whereNotIn('locale', array_keys($wanted))->get() as $removed) {
             if (Page::query()->onSite($site->id)->published()->where('locale', $removed->locale)->exists()) {
-                $problems[] = "The language {$removed->locale} still has published pages on this site: unpublish them first.";
+                $problems[] = new Message('problems.siteLocales.publishedPagesLeft', ['locale' => $removed->locale]);
             }
         }
 

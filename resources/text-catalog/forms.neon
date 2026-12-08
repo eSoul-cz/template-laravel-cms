@@ -1,0 +1,25 @@
+forms:
+    outcomes:
+        sent: 'Děkujeme, vaše zpráva byla odeslána.'
+        invalid: 'Zkontrolujte prosím formulář a zkuste to znovu.'
+        originForbidden: 'Tento web nemůže odesílat zprávy.'
+        rateLimited: 'Z vaší adresy přišlo příliš mnoho zpráv. Zkuste to prosím později%{alternative}.'
+        captchaMissing: 'Pro odeslání formuláře zapněte JavaScript%{alternative}.'
+        captchaFailed: 'Nepodařilo se ověřit, že nejste robot. Zkuste to prosím znovu%{alternative}.'
+        captchaUnavailable: 'Ochrana proti spamu teď není dostupná. Zkuste to prosím později%{alternative}.'
+        unavailable: 'Formulář je dočasně nedostupný. Zkuste to prosím později%{alternative}.'
+        failed: 'Vaši zprávu se nepodařilo uložit. Zkuste to prosím později%{alternative}.'
+    alternative: ' nebo nám napište na %{contact}'
+    returnTo: 'Pole %{attribute} musí být adresa na povoleném webu.'
+    attributes:
+        name: 'jméno'
+        email: 'e-mail'
+        message: 'zpráva'
+        returnTo: 'návratová adresa'
+        recaptchaToken: 'ochrana proti spamu'
+    mail:
+        subject: 'Formulář z webu (%{form}): %{name}'
+        intro: 'Nová zpráva z formuláře „%{form}“ na webu'
+        name: 'Jméno: %{name}'
+        email: 'E-mail: %{email}'
+        replyHint: 'Odpovědí na tento e-mail odpovíte odesílateli.'

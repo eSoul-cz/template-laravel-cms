@@ -10,6 +10,7 @@ use App\Domain\Cms\RevisionSource;
 use App\Domain\CQRS\Command\Cms\SavePageCommand;
 use App\Infrastructure\Filament\CmsAdmin;
 use App\Infrastructure\Filament\Resources\SharedBlocks\SharedBlockResource;
+use App\Infrastructure\Localization\MessageText;
 use App\Infrastructure\Models\Page;
 use App\Infrastructure\Models\SharedBlock;
 use App\Infrastructure\Models\SiteLocale;
@@ -47,23 +48,23 @@ final class TranslationSwitcher
 
         foreach ($translations->states() as $locale => $state) {
             $name = 'language_' . str_replace('-', '_', $locale);
-            $language = self::languageName($locale) . ($translations->isDefault($locale) ? ' (default)' : '');
+            $language = $translations->isDefault($locale)
+                ? langText('admin.translations.switcher.defaultLanguage', format: ['language' => self::languageName($locale)])
+                : self::languageName($locale);
             $version = $translations->in($locale);
 
             if ($locale === $record->locale) {
                 $actions[] = Action::make($name)->label($language)->color('primary')->outlined()->disabled();
             } elseif ($version !== null) {
-                $suffix = match ($state) {
-                    TranslationState::Outdated => ' (outdated)',
-                    TranslationState::Draft => ' (draft)',
-                    TranslationState::Deleted => ' (deleted)',
-                    default => '',
+                $withState = match ($state) {
+                    TranslationState::Outdated, TranslationState::Draft, TranslationState::Deleted => langText('admin.translations.switcher.withState', format: ['language' => $language, 'state' => $state->label()]),
+                    default => $language,
                 };
-                $actions[] = Action::make($name)->label($language . $suffix)->color($state->color())->outlined()->url($editUrl($version));
+                $actions[] = Action::make($name)->label($withState)->color($state->color())->outlined()->url($editUrl($version));
             } else {
                 $source = $translations->sourceOf($locale) ?? $record;
                 $translate = Action::make($name)
-                    ->label('Translate to ' . self::languageName($locale) . " ({$state->label()})")
+                    ->label(langText('admin.translations.switcher.translateTo', format: ['language' => self::languageName($locale), 'state' => $state->label()]))
                     ->icon(Heroicon::OutlinedLanguage)
                     ->color('gray')
                     ->outlined();
@@ -84,12 +85,12 @@ final class TranslationSwitcher
         return $actions;
     }
 
-    /** `cs` → Czech, `de-at` → German (Austria); the code itself without the intl extension. */
+    /** `cs` → Czech, `de-at` → German (Austria), in the language of the admin; the code itself without the intl extension. */
     public static function languageName(string $locale): string
     {
-        $name = class_exists(Locale::class) ? Locale::getDisplayName(str_replace('-', '_', $locale), 'en') : '';
+        $name = class_exists(Locale::class) ? Locale::getDisplayName(str_replace('-', '_', $locale), app()->getLocale()) : '';
 
-        return is_string($name) && $name !== '' ? ucfirst($name) : $locale;
+        return is_string($name) && $name !== '' ? mb_strtoupper(mb_substr($name, 0, 1)) . mb_substr($name, 1) : $locale;
     }
 
     /** Creates the page in `$locale` from `$source`, unpublished; null (with a notification) when it is refused. */
@@ -103,7 +104,7 @@ final class TranslationSwitcher
 
             return Page::query()->findOrFail($saved->pageId);
         } catch (InvalidPageContent $invalid) {
-            Notification::make()->danger()->title('The translation could not be created')->body(implode("\n", $invalid->problems))->persistent()->send();
+            Notification::make()->danger()->title(langText('admin.translations.switcher.createFailed'))->body(MessageText::lines($invalid->problems))->persistent()->send();
 
             return null;
         }

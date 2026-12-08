@@ -20,7 +20,7 @@ final class PageRevisionDiffTest extends TestCase
         $changes = PageRevisionDiff::between($live, ['title' => 'About us', 'description' => 'Who we are'] + $live);
 
         self::assertSame(['title', 'description'], array_map(static fn ($change): string => $change->field, $changes));
-        self::assertSame(['Title', 'Description'], array_map(static fn ($change): string => $change->label, $changes));
+        self::assertSame(['admin.labels.diff.title', 'admin.labels.diff.description'], array_map(static fn ($change): string => $change->labelKey, $changes));
         self::assertSame([[DiffOp::Removed, 'About'], [DiffOp::Added, 'About us']], self::pairs($changes[0]->lines));
         self::assertSame([[DiffOp::Added, 'Who we are']], self::pairs($changes[1]->lines), 'null is no text');
     }
@@ -40,7 +40,7 @@ final class PageRevisionDiffTest extends TestCase
         $changes = PageRevisionDiff::between($live, $proposed);
 
         self::assertCount(1, $changes);
-        self::assertSame('Content', $changes[0]->label);
+        self::assertSame('admin.labels.diff.blocks', $changes[0]->labelKey);
         self::assertSame([
             [DiffOp::Same, '1. heading'],
             [DiffOp::Same, '    level: 2'],

@@ -152,7 +152,7 @@ final class ProposePageRevisionCommandTest extends TestCase
                 CommandBus::dispatch(new ProposePageRevisionCommand($page->id, ['slug' => 'moved'], $user));
                 self::fail('Expected InvalidPageContent.');
             } catch (InvalidPageContent $invalid) {
-                self::assertStringContainsString('cannot be changed by an assistant', $invalid->problems[0]);
+                self::assertSame('problems.proposal.slugLocked', $invalid->problems[0]->key);
             }
         }
 
@@ -184,7 +184,8 @@ final class ProposePageRevisionCommandTest extends TestCase
                 CommandBus::dispatch(new ProposePageRevisionCommand($page->id, [$key => true], User::factory()->create()));
                 self::fail("Expected {$key} to be refused.");
             } catch (InvalidPageContent $invalid) {
-                self::assertStringContainsString("not accepted: {$key}", $invalid->problems[0]);
+                self::assertSame('problems.proposal.fieldsRefused', $invalid->problems[0]->key);
+                self::assertSame($key, $invalid->problems[0]->values['refused']);
             }
         }
 

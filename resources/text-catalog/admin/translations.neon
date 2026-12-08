@@ -1,0 +1,27 @@
+translations:
+    switcher:
+        defaultLanguage: '%{language} (výchozí)'
+        withState: '%{language} (%{state})'
+        translateTo: 'Přeložit do: %{language} (%{state})'
+        createFailed: 'Překlad se nepodařilo vytvořit'
+    column:
+        languages: 'Jazyky'
+    state:
+        translated: 'přeloženo'
+        outdated: 'zastaralé'
+        draft: 'koncept'
+        deleted: 'smazáno'
+        fallsBack: 'použije se výchozí jazyk'
+        notOffered: 'nenabízeno'
+        missing: 'chybí'
+    sourcePanel:
+        heading: 'Zdroj'
+        description: '%{language}, uloženo %{date}'
+        field:
+            title: 'Název'
+            description: 'Popis'
+            name: 'Název'
+        block: 'Blok %{number} (%{type})'
+        unknownBlockType: 'blok'
+        sharedBlock: 'Sdílený blok: %{name}'
+        sharedBlockMissing: 'chybí'

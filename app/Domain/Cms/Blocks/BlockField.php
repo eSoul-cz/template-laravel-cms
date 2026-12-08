@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Cms\Blocks;
 
+use App\Domain\Cms\Message;
+
 /** One field of a block type: the admin form is built from it, the validator checks the stored data against it and the JSON schema of the tools describes it. */
 final readonly class BlockField
 {
@@ -17,9 +19,11 @@ final readonly class BlockField
     public const string UUID_PATTERN = '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$';
 
     /**
-     * @param  array<array-key, string>  $options  `Choice` only: allowed stored value => label
+     * @param  array<array-key, string>  $options  `Choice` only: allowed stored value => catalog key of its label
      * @param  string|null  $default  value a new block starts with
-     * @param  string|null  $hint  help text of the admin form
+     * @param  string|null  $hint  what the field holds, in English: the description of the field for the tools of a connector
+     * @param  string|null  $labelKey  catalog key of the label of the admin form; null falls back to the headline of the name
+     * @param  string|null  $hintKey  catalog key of the help text of the admin form
      */
     public function __construct(
         public string $name,
@@ -29,37 +33,39 @@ final readonly class BlockField
         public array $options = [],
         public ?string $default = null,
         public ?string $hint = null,
+        public ?string $labelKey = null,
+        public ?string $hintKey = null,
     ) {}
 
     /** The problem with `$value` (the field is present in the data), or null when it is valid. */
-    public function problem(mixed $value): ?string
+    public function problem(mixed $value): ?Message
     {
         if ($this->type === BlockFieldType::Choice) {
             return $this->choiceProblem($value);
         }
 
         if ($value === null) {
-            return $this->required ? 'is required' : null;
+            return $this->required ? new Message('problems.blocks.fieldRequired', ['field' => $this->name]) : null;
         }
 
         if ( ! is_string($value)) {
-            return 'must be a string';
+            return new Message('problems.blocks.fieldMustBeString', ['field' => $this->name]);
         }
 
         if ($this->required && trim($value) === '') {
-            return 'is required';
+            return new Message('problems.blocks.fieldRequired', ['field' => $this->name]);
         }
 
         if ($this->maxLength !== null && mb_strlen($value) > $this->maxLength) {
-            return "must be at most {$this->maxLength} characters";
+            return new Message('problems.blocks.fieldTooLong', ['field' => $this->name, 'max' => $this->maxLength]);
         }
 
         if ($this->type === BlockFieldType::Image && $value !== '' && preg_match('#' . self::IMAGE_PATH_PATTERN . '#', $value) !== 1) {
-            return 'must be the path of an uploaded image (images/<file name>)';
+            return new Message('problems.blocks.fieldImagePath', ['field' => $this->name]);
         }
 
         if ($this->type === BlockFieldType::SharedBlock && $value !== '' && preg_match('#' . self::UUID_PATTERN . '#', $value) !== 1) {
-            return 'must be the translation key of a shared block';
+            return new Message('problems.blocks.fieldSharedKey', ['field' => $this->name]);
         }
 
         return null;
@@ -141,14 +147,14 @@ final readonly class BlockField
         return $values;
     }
 
-    private function choiceProblem(mixed $value): ?string
+    private function choiceProblem(mixed $value): ?Message
     {
         if ($value === null || $value === '') {
-            return $this->required ? 'is required' : null;
+            return $this->required ? new Message('problems.blocks.fieldRequired', ['field' => $this->name]) : null;
         }
 
         if ( ! is_string($value) && ! is_int($value)) {
-            return 'must be one of: ' . implode(', ', array_map(strval(...), array_keys($this->options)));
+            return $this->choiceRefused();
         }
 
         foreach (array_keys($this->options) as $option) {
@@ -157,6 +163,11 @@ final readonly class BlockField
             }
         }
 
-        return 'must be one of: ' . implode(', ', array_map(strval(...), array_keys($this->options)));
+        return $this->choiceRefused();
+    }
+
+    private function choiceRefused(): Message
+    {
+        return new Message('problems.blocks.fieldChoice', ['field' => $this->name, 'options' => implode(', ', array_map(strval(...), array_keys($this->options)))]);
     }
 }

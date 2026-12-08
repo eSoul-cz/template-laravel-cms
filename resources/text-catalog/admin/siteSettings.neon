@@ -1,0 +1,25 @@
+siteSettings:
+    modelLabel: 'nastavení webu'
+    pluralModelLabel: 'Nastavení webu'
+    navigationLabel: 'Nastavení webu'
+    labelInAction: 'nastavení webu'
+    heading: 'Nastavení webu'
+    tab:
+        defaultLanguage: '%{language} (výchozí)'
+        languages: 'Jazyky'
+    column:
+        site: 'Web'
+        languages: 'Jazyky'
+        siteName: 'Název webu'
+    field:
+        siteName: 'Název webu'
+        description: 'Popis'
+        contactEmail: 'Kontaktní e-mail'
+        formRecipients: 'Příjemci formulářů'
+        footerText: 'Text v patičce'
+        ogImage: 'Obrázek pro sdílení'
+    hint:
+        description: 'Výchozí meta popis.'
+        formRecipients: 'E-mailové adresy (oddělené čárkou), které dostávají odeslané formuláře tohoto webu. Prázdné: kontaktní e-mail, jinak CMS_FORMS_RECIPIENTS.'
+        ogImage: 'Obrázek Open Graph použitý při sdílení webu (doporučeno 1200 × 630 px).'
+        ogImageFallback: 'Obrázek Open Graph použitý při sdílení webu (doporučeno 1200 × 630 px). Prázdné: obrázek výchozího jazyka.'

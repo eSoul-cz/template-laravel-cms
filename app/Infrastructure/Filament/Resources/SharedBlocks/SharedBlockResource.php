@@ -47,30 +47,58 @@ final class SharedBlockResource extends Resource
 
     protected static ?int $navigationSort = 15;
 
+    public static function getModelLabel(): string
+    {
+        return langText('admin.sharedBlocks.modelLabel');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return langText('admin.sharedBlocks.pluralModelLabel');
+    }
+
+    /** The label in Filament's own phrases ("Create :label", the record title): the form a sentence takes after a verb. */
+    public static function getTitleCaseModelLabel(): string
+    {
+        return langText('admin.sharedBlocks.labelInAction');
+    }
+
+    /** The heading of the list and the breadcrumb. */
+    public static function getTitleCasePluralModelLabel(): string
+    {
+        return langText('admin.sharedBlocks.heading');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return langText('admin.sharedBlocks.navigationLabel');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Shared block')->columns(2)->schema([
+            Section::make(langText('admin.sharedBlocks.sections.sharedBlock'))->columns(2)->schema([
                 TextInput::make('name')
+                    ->label(langText('admin.sharedBlocks.fields.name'))
                     ->required()
                     ->maxLength(PageLimits::TITLE)
-                    ->helperText('For the admin only: the site shows the blocks, not the name.'),
+                    ->helperText(langText('admin.sharedBlocks.fields.nameHelp')),
                 Select::make('locale')
-                    ->label('Language')
+                    ->label(langText('admin.sharedBlocks.fields.language'))
                     ->options(static fn (): array => self::languageOptions())
                     ->default(static fn (): ?string => array_key_first(self::languageOptions()))
                     ->required()
                     ->disabledOn('edit')
                     ->visible(static fn (): bool => CmsAdmin::isMultilingual()),
                 TextInput::make('used_by')
-                    ->label('Used by')
+                    ->label(langText('admin.sharedBlocks.fields.usedBy'))
                     ->disabled()
                     ->dehydrated(false)
                     ->formatStateUsing(static fn (?SharedBlock $record): string => $record === null ? '—' : self::usage($record))
                     ->columnSpanFull()
                     ->visibleOn('edit'),
             ]),
-            Section::make('Content')->schema([
+            Section::make(langText('admin.sharedBlocks.sections.content'))->schema([
                 // A shared block holds the blocks of a page, never another shared block.
                 PageBlocks::builder(resolve(BlockCatalogue::class)->without(BlockCatalogue::SHARED)),
             ]),
@@ -83,11 +111,14 @@ final class SharedBlockResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name')->searchable()->sortable(),
-                TextColumn::make('locale')->label('Language')->visible(static fn (): bool => CmsAdmin::isMultilingual()),
+                TextColumn::make('name')->label(langText('admin.sharedBlocks.fields.name'))->searchable()->sortable(),
+                TextColumn::make('locale')->label(langText('admin.sharedBlocks.fields.language'))->visible(static fn (): bool => CmsAdmin::isMultilingual()),
                 TranslationColumn::make(),
-                TextColumn::make('pages')->label('Used by')->state(static fn (SharedBlock $record): int => $record->usingPages()->count())->suffix(' pages'),
-                TextColumn::make('updated_at')->dateTime()->sortable(),
+                TextColumn::make('pages')
+                    ->label(langText('admin.sharedBlocks.fields.usedBy'))
+                    ->state(static fn (SharedBlock $record): int => $record->usingPages()->count())
+                    ->formatStateUsing(static fn (int $state): string => langText('admin.sharedBlocks.table.pages.one', 'admin.sharedBlocks.table.pages.plural', $state, ['count' => $state])),
+                TextColumn::make('updated_at')->label(langText('admin.sharedBlocks.table.updatedAt'))->dateTime()->sortable(),
             ])
             ->defaultSort('name')
             ->recordActions([EditAction::make()]);
@@ -119,7 +150,7 @@ final class SharedBlockResource extends Resource
     {
         $pages = $block->usingPages();
 
-        return $pages->isEmpty() ? 'No page' : $pages->map(static fn (Page $page): string => "{$page->title} (/{$page->slug}, {$page->locale})")->implode(', ');
+        return $pages->isEmpty() ? langText('admin.sharedBlocks.usage.none') : $pages->map(static fn (Page $page): string => "{$page->title} (/{$page->slug}, {$page->locale})")->implode(', ');
     }
 
     /** @return array<RelationManager|class-string<RelationManager>> */

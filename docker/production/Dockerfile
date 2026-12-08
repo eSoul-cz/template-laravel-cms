@@ -50,6 +50,9 @@ RUN composer dump-autoload --no-dev --optimize --no-interaction \
     && php artisan storage:link
 
 # Addons add their build steps (`RUN ...`) here, after the generated files and the caches (a slot of the template; keep this line)
+# @esoul-addon i18n
+RUN php artisan translations:compile && php artisan texts:cache:compile
+# @esoul-addon-end i18n
 # @esoul-slot php-build
 
 

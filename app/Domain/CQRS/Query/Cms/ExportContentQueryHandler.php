@@ -7,6 +7,7 @@ namespace App\Domain\CQRS\Query\Cms;
 use App\Application\Contract\Cms\PublicMediaStore;
 use App\Domain\Cms\Blocks\BlockCatalogue;
 use App\Domain\Cms\ContentExport;
+use App\Domain\Cms\Message;
 use App\Infrastructure\Models\Page;
 use App\Infrastructure\Models\SharedBlock;
 use App\Infrastructure\Models\Site;
@@ -40,7 +41,7 @@ final class ExportContentQueryHandler implements QueryHandlerInterface
     /** sha256 of empty content: a failed upload must never reach the site. */
     private const string EMPTY_SHA256 = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
 
-    /** @var list<string> */
+    /** @var list<Message> */
     private array $problems = [];
 
     /** @var array<string, array{path: string, sha256: string}> */
@@ -70,20 +71,21 @@ final class ExportContentQueryHandler implements QueryHandlerInterface
         $this->defaultLocale = $default instanceof SiteLocale ? $default->locale : null;
 
         if ( ! $default instanceof SiteLocale) {
-            $this->problems[] = 'The site has no language.';
+            $this->problems[] = new Message('problems.export.noLanguage');
         }
 
         $pages = $site->pages()->published()->orderByPivot('sort')->orderBy('pages.id')->get();
 
         foreach ($pages->whereNotIn('locale', $locales->pluck('locale')) as $page) {
-            $this->problems[] = "Page \"{$page->slug}\": its language {$page->locale} is not a language of the site.";
+            $this->problems[] = new Message('problems.export.pageLanguageNotOnSite', ['locale' => $page->locale])
+                ->at(new Message('problems.where.pageSlug', ['slug' => $page->slug]));
         }
 
         $byLocale = $pages->groupBy('locale');
         $defaultPages = $default instanceof SiteLocale ? $byLocale->get($default->locale, new Collection()) : new Collection();
 
         if ($defaultPages->isEmpty()) {
-            $this->problems[] = 'There is no published page in the default language.';
+            $this->problems[] = new Message('problems.export.noDefaultPage');
         }
 
         // A language without its settings row reads as empty settings; the export writes nothing.
@@ -179,12 +181,13 @@ final class ExportContentQueryHandler implements QueryHandlerInterface
 
         if ($homes !== 1) {
             $this->problems[] = $default === null
-                ? 'The home page of the default language must be one of its published pages.'
-                : "The language {$code} has no home page: publish its home page, or offer the default home page in other languages.";
+                ? new Message('problems.export.defaultHomeMissing')
+                : new Message('problems.export.homeMissing', ['locale' => $code]);
         }
 
         foreach (array_keys(array_filter(array_count_values($slugs), static fn (int $count): bool => $count > 1)) as $slug) {
-            $this->problems[] = "Language {$code}: two pages have the slug \"{$slug}\" (a page of the default language falls back with its slug).";
+            $this->problems[] = new Message('problems.export.slugDuplicate', ['slug' => (string) $slug])
+                ->at(new Message('problems.where.language', ['locale' => $code]));
         }
 
         return $entries;
@@ -196,17 +199,17 @@ final class ExportContentQueryHandler implements QueryHandlerInterface
      */
     private function settings(SiteSetting $settings, ?SiteSetting $base, string $locale): array
     {
-        $label = "Site settings ({$locale})";
+        $where = new Message('problems.where.siteSettings', ['locale' => $locale]);
         $value = static fn (string $field): ?string => self::filled($settings->getAttribute($field)) ?? ($base === null ? null : self::filled($base->getAttribute($field)));
         $siteName = $value('site_name');
         $contactEmail = $value('contact_email');
 
         if ($siteName === null) {
-            $this->problems[] = "{$label}: the site name is empty.";
+            $this->problems[] = new Message('problems.export.siteNameEmpty')->at($where);
         }
 
         if ($contactEmail !== null && filter_var($contactEmail, FILTER_VALIDATE_EMAIL) === false) {
-            $this->problems[] = "{$label}: the contact e-mail is not a valid address.";
+            $this->problems[] = new Message('problems.export.contactEmailInvalid')->at($where);
         }
 
         return [
@@ -214,7 +217,7 @@ final class ExportContentQueryHandler implements QueryHandlerInterface
             'description' => $value('description'),
             'contactEmail' => $contactEmail,
             'footerText' => $value('footer_text'),
-            'ogImage' => $this->image($value('og_image'), "{$label}: the social image"),
+            'ogImage' => $this->image($value('og_image'), new Message('problems.where.socialImage', ['at' => $where])),
         ];
     }
 
@@ -231,24 +234,24 @@ final class ExportContentQueryHandler implements QueryHandlerInterface
     /** @return array<string, mixed> */
     private function page(Page $page): array
     {
-        $label = "Page \"{$page->slug}\" ({$page->locale})";
+        $where = new Message('problems.where.page', ['slug' => $page->slug, 'locale' => $page->locale]);
 
         if (preg_match(ContentExport::SLUG_PATTERN, $page->slug) !== 1) {
-            $this->problems[] = "{$label}: the slug may contain only a-z, 0-9 and single hyphens.";
+            $this->problems[] = new Message('problems.export.slugShape')->at($where);
         }
 
         if (trim($page->title) === '') {
-            $this->problems[] = "{$label}: the title is empty.";
+            $this->problems[] = new Message('problems.export.titleEmpty')->at($where);
         }
 
         $blocks = [];
         $updatedAt = $page->updated_at;
 
         foreach (array_values($page->blocks ?? []) as $index => $block) {
-            $blockLabel = $label . ', block ' . ($index + 1);
+            $blockWhere = new Message('problems.where.pageBlock', ['at' => $where, 'index' => $index + 1]);
 
             if (is_array($block) && ($block['type'] ?? null) === BlockCatalogue::SHARED) {
-                $shared = $this->sharedBlock($block, $page->locale, $blockLabel);
+                $shared = $this->sharedBlock($block, $page->locale, $blockWhere);
 
                 if ($shared !== null) {
                     array_push($blocks, ...$shared['blocks']);
@@ -258,7 +261,7 @@ final class ExportContentQueryHandler implements QueryHandlerInterface
                 continue;
             }
 
-            $exported = is_array($block) ? $this->block($block, $blockLabel) : null;
+            $exported = is_array($block) ? $this->block($block, $blockWhere) : null;
 
             if ($exported !== null) {
                 $blocks[] = $exported;
@@ -280,7 +283,7 @@ final class ExportContentQueryHandler implements QueryHandlerInterface
             // own Open Graph image.
             'updatedAt' => $updatedAt?->toIso8601String(),
             'noindex' => $page->noindex,
-            'ogImage' => $this->image($page->og_image, "{$label}: the social image"),
+            'ogImage' => $this->image($page->og_image, new Message('problems.where.socialImage', ['at' => $where])),
             'fallback' => null,
         ];
     }
@@ -292,7 +295,7 @@ final class ExportContentQueryHandler implements QueryHandlerInterface
      * @param  array<array-key, mixed>  $block
      * @return array{blocks: list<array<string, mixed>>, updatedAt: CarbonInterface|null}|null
      */
-    private function sharedBlock(array $block, string $locale, string $label): ?array
+    private function sharedBlock(array $block, string $locale, Message $where): ?array
     {
         $key = is_array($block['data'] ?? null) ? ($block['data']['shared_block'] ?? null) : null;
         $variant = is_string($key) ? SharedBlock::query()->variantOf($key, $locale)->first() : null;
@@ -304,7 +307,9 @@ final class ExportContentQueryHandler implements QueryHandlerInterface
         }
 
         if ($variant === null) {
-            $this->problems[] = "{$label}: the shared block does not exist in {$locale}" . ($this->defaultLocale === null || $this->defaultLocale === $locale ? '.' : " or {$this->defaultLocale}.");
+            $this->problems[] = ($this->defaultLocale === null || $this->defaultLocale === $locale
+                ? new Message('problems.export.sharedBlockMissing', ['locale' => $locale])
+                : new Message('problems.export.sharedBlockMissingFallback', ['locale' => $locale, 'fallback' => $this->defaultLocale]))->at($where);
 
             return null;
         }
@@ -312,7 +317,7 @@ final class ExportContentQueryHandler implements QueryHandlerInterface
         $blocks = [];
 
         foreach (array_values($variant->blocks ?? []) as $index => $inner) {
-            $exported = is_array($inner) ? $this->block($inner, "{$label}, shared block \"{$variant->name}\", block " . ($index + 1)) : null;
+            $exported = is_array($inner) ? $this->block($inner, new Message('problems.where.sharedBlockBlock', ['at' => $where, 'name' => $variant->name, 'index' => $index + 1])) : null;
 
             if ($exported !== null) {
                 $blocks[] = $lang === null ? $exported : [...$exported, 'lang' => $lang];
@@ -326,7 +331,7 @@ final class ExportContentQueryHandler implements QueryHandlerInterface
      * @param  array<array-key, mixed>  $block  `{type, data}` item of the Builder field
      * @return array<string, mixed>|null
      */
-    private function block(array $block, string $label): ?array
+    private function block(array $block, Message $where): ?array
     {
         $data = is_array($block['data'] ?? null) ? $block['data'] : [];
 
@@ -336,7 +341,7 @@ final class ExportContentQueryHandler implements QueryHandlerInterface
                 $level = (int) (is_scalar($data['level'] ?? null) ? $data['level'] : 2);
 
                 if ($text === null) {
-                    $this->problems[] = "{$label}: the heading is empty.";
+                    $this->problems[] = new Message('problems.export.headingEmpty')->at($where);
                 }
 
                 return $text === null ? null : ['type' => 'heading', 'level' => $level === 3 ? 3 : 2, 'text' => $text];
@@ -345,22 +350,22 @@ final class ExportContentQueryHandler implements QueryHandlerInterface
                 $body = $this->text($data['body'] ?? null);
 
                 if ($body === null) {
-                    $this->problems[] = "{$label}: the text is empty.";
+                    $this->problems[] = new Message('problems.export.textEmpty')->at($where);
                 }
 
                 return $body === null ? null : ['type' => 'text', 'body' => $body];
 
             case 'image':
                 $path = is_string($data['image'] ?? null) ? $data['image'] : null;
-                $image = $this->image($path, "{$label}: the image");
+                $image = $this->image($path, new Message('problems.where.image', ['at' => $where]));
                 $alt = $this->text($data['alt'] ?? null);
 
                 if ($path === null || $path === '') {
-                    $this->problems[] = "{$label}: the image is missing.";
+                    $this->problems[] = new Message('problems.export.imageMissing')->at($where);
                 }
 
                 if ($alt === null) {
-                    $this->problems[] = "{$label}: the image has no alt text.";
+                    $this->problems[] = new Message('problems.export.imageNoAlt')->at($where);
                 }
 
                 return $image === null || $alt === null
@@ -368,7 +373,7 @@ final class ExportContentQueryHandler implements QueryHandlerInterface
                     : ['type' => 'image', 'image' => $image, 'alt' => $alt, 'caption' => $this->text($data['caption'] ?? null)];
 
             default:
-                $this->problems[] = "{$label}: unknown block type.";
+                $this->problems[] = new Message('problems.export.blockTypeUnknown')->at($where);
 
                 return null;
         }
@@ -380,7 +385,7 @@ final class ExportContentQueryHandler implements QueryHandlerInterface
      *
      * @return array{url: string, mime: string, bytes: int, sha256: string, width: int|null, height: int|null}|null
      */
-    private function image(?string $path, string $label): ?array
+    private function image(?string $path, Message $where): ?array
     {
         if ($path === null || $path === '') {
             return null;
@@ -390,7 +395,7 @@ final class ExportContentQueryHandler implements QueryHandlerInterface
 
         // fileExists(): a directory is not a file the export could hash.
         if ( ! $disk->fileExists($path)) {
-            $this->problems[] = "{$label}: the file {$path} does not exist.";
+            $this->problems[] = new Message('problems.export.fileMissing', ['path' => $path])->at($where);
 
             return null;
         }
@@ -401,7 +406,7 @@ final class ExportContentQueryHandler implements QueryHandlerInterface
         $bytes = filesize($absolute);
 
         if ($sha256 === false || $mime === false || $bytes === false || $sha256 === self::EMPTY_SHA256) {
-            $this->problems[] = "{$label}: the file {$path} is empty or unreadable, upload it again.";
+            $this->problems[] = new Message('problems.export.fileUnreadable', ['path' => $path])->at($where);
 
             return null;
         }
@@ -409,7 +414,7 @@ final class ExportContentQueryHandler implements QueryHandlerInterface
         $name = $this->media->name($sha256, $mime);
 
         if ($name === null) {
-            $this->problems[] = "{$label}: the file type {$mime} is not allowed (webp, png, jpeg, avif).";
+            $this->problems[] = new Message('problems.export.fileTypeNotAllowed', ['mime' => $mime])->at($where);
 
             return null;
         }

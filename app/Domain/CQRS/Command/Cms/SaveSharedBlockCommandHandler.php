@@ -8,6 +8,7 @@ use App\Domain\Cms\Blocks\BlockCatalogue;
 use App\Domain\Cms\Blocks\BlockValidator;
 use App\Domain\Cms\ContentLocale;
 use App\Domain\Cms\InvalidSharedBlock;
+use App\Domain\Cms\Message;
 use App\Domain\Cms\PageLimits;
 use App\Infrastructure\Models\SharedBlock;
 use Esoul\Cqrs\Attributes\HandlesCommand;
@@ -80,7 +81,7 @@ final readonly class SaveSharedBlockCommandHandler implements CommandHandlerInte
             $name = $attributes['name'] ?? null;
 
             if ( ! is_string($name) || trim($name) === '' || mb_strlen($name) > PageLimits::TITLE) {
-                $problems[] = 'The name is required, at most ' . PageLimits::TITLE . ' characters.';
+                $problems[] = new Message('problems.sharedBlock.nameInvalid', ['max' => PageLimits::TITLE]);
             } else {
                 $fill['name'] = $name;
             }
@@ -91,11 +92,11 @@ final readonly class SaveSharedBlockCommandHandler implements CommandHandlerInte
             $key = $attributes['translation_key'] ?? null;
 
             if ( ! is_string($locale) || ! ContentLocale::isValid($locale)) {
-                $problems[] = 'The language must be a language code (cs, en, de-at).';
+                $problems[] = new Message('problems.language.invalid');
             } elseif ($key !== null && ( ! is_string($key) || ! Str::isUuid($key))) {
-                $problems[] = 'The translation key must be a UUID.';
+                $problems[] = new Message('problems.translationKey.invalid');
             } elseif (is_string($key) && SharedBlock::withTrashed()->variantOf($key, $locale)->exists()) {
-                $problems[] = "The shared block already has a translation in {$locale}.";
+                $problems[] = new Message('problems.sharedBlock.translationTaken', ['locale' => $locale]);
             } else {
                 $fill['locale'] = $locale;
                 $fill['translation_key'] = $key;

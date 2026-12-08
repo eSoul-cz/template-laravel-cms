@@ -6,7 +6,8 @@
         "framework/laravel",
         "package/mariadb",
         "package/mutation-testing",
-        "package/filament"
+        "package/filament",
+        "package/i18n"
     ],
     "exclude": [],
     "files": {
@@ -16,11 +17,12 @@
         },
         "docs/project_guidelines/architecture.md": {
             "block": "architecture",
-            "sha256": "b81957aff7f5098cf760388e97bb5595557145cf9d5e2448fe242c53cb51cc13",
+            "sha256": "170e2676a10c391ab896e91b98c06e37470f966cea303d29321294d3b9749854",
             "sources": {
                 "framework/laravel/architecture.md": "a95924c9634bc70e4c1f79b2106a2e2b3c76e6800b48c4be8b65bee7c00e281c",
                 "package/mariadb/architecture.md": "115b66dddf0fd6a0a55a06ed088dfc5f4e4b88869347333c6e24df07cfa58684",
-                "package/filament/architecture.md": "f264ff94d84d8fd4d43b166b9a676e3aeaa2b1bc511960da3b951860c06dbccf"
+                "package/filament/architecture.md": "f264ff94d84d8fd4d43b166b9a676e3aeaa2b1bc511960da3b951860c06dbccf",
+                "package/i18n/architecture.md": "5d693c22c9f78d322c2874d3d79d5845f7b293816c160bb77cce0e4f14721a89"
             }
         },
         "docs/project_guidelines/code-review.md": {
@@ -68,15 +70,16 @@
         },
         "docs/project_guidelines/frontend.md": {
             "block": "frontend",
-            "sha256": "fa51d4d44535b4ed8bf198fc7ff3f4a0ea5a136ee672bd4924c223fda90e49ec",
+            "sha256": "cfa329116caf1ddcbe466c6ec5e9e34969a5a1d150a6da7307a86f65bafde9e7",
             "sources": {
                 "framework/laravel/frontend.md": "2944c1b8c0e364aa8c94ce6284e8493ef97430677e93aa0688a3371026484a2c",
-                "package/filament/frontend.md": "497993ee621adcc028f6e85b502da07b70965b064315370e1904fd8c5d064743"
+                "package/filament/frontend.md": "497993ee621adcc028f6e85b502da07b70965b064315370e1904fd8c5d064743",
+                "package/i18n/frontend.md": "f29bcdc3248dc29bd13795f7a600331fff2a462c75f09788c8b770eec08f8bfe"
             }
         },
         "docs/project_guidelines/index.md": {
             "block": "index",
-            "sha256": "75d972aa9878963a930c85ee105dcb3515b02660c0da0fb90ca14105ca27d9a8"
+            "sha256": "f349300b32c84c4922eb5c73ecc66aabe47e461d59bcb470cba0078476d026b6"
         },
         "docs/project_guidelines/public-website.md": {
             "block": "public-website",
@@ -101,21 +104,23 @@
         },
         "docs/project_guidelines/testing.md": {
             "block": "testing",
-            "sha256": "55453703bafc997cff87daeb435ffb43f86cec6f3ce6169a9f1d07fcd8ada7b2",
+            "sha256": "b63b0d919ad70a44ba69ea8208bf8c867265a71d684dd2425a31ee8332662725",
             "sources": {
                 "general/testing.md": "816fff945efef9a04a9caf1373e532bcb015c1b7496632dba2d6fc7216e411d6",
                 "framework/laravel/testing.md": "ae3df83ab6675f00c5de9dc138752817c1870997dfff2a34b73ed75cf86bebc1",
                 "package/mariadb/testing.md": "61edcbdc8a712416f9985da53ffa84e6761a0ac1964e107d8a13260cd8c91bd7",
-                "package/mutation-testing/testing.md": "2fd4a00c1b15fa664ac1990aa7f3b3d0cbe66029b0d974aee3c5b25990343a2e"
+                "package/mutation-testing/testing.md": "2fd4a00c1b15fa664ac1990aa7f3b3d0cbe66029b0d974aee3c5b25990343a2e",
+                "package/i18n/testing.md": "3a71e445904fb04705ecf6b3ca2c0bcff37526238833b34ebb9fe02756978c17"
             }
         },
         "docs/project_guidelines/tools.md": {
             "block": "tools",
-            "sha256": "fd8fa903cef5dbc363c9a0196cf389b0ee054659be3f34b90d07676779590c43",
+            "sha256": "332e6c9ea2f16025cc28db657e5500f3d5e5bc09df0333790cc3d6ce83ef8aed",
             "sources": {
                 "framework/laravel/tools.md": "5d9d25251a42cccf927c317eab4000604658e4d3d2ab2245954b7774bc79eac7",
                 "package/mariadb/tools.md": "f827d6e7684c002b5352f5f2e2c304298dc0f77060e8cb6db1ecc6455556a971",
-                "package/mutation-testing/tools.md": "edca9fbe3c3b1b910f01124c354b664f848dfdc15ff7718807456460855fbe5a"
+                "package/mutation-testing/tools.md": "edca9fbe3c3b1b910f01124c354b664f848dfdc15ff7718807456460855fbe5a",
+                "package/i18n/tools.md": "b4b69693644bad726e686dbdc86eb3d974f30b69ad6b07867172dbdb40fb96a5"
             }
         },
         "docs/project_guidelines/workflow.md": {

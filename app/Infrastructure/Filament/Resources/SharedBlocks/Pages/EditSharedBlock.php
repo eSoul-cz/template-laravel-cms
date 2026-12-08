@@ -11,6 +11,7 @@ use App\Domain\CQRS\Command\Cms\SaveSharedBlockCommand;
 use App\Infrastructure\Filament\CmsAdmin;
 use App\Infrastructure\Filament\Resources\SharedBlocks\SharedBlockResource;
 use App\Infrastructure\Filament\Translations\TranslationSwitcher;
+use App\Infrastructure\Localization\MessageText;
 use App\Infrastructure\Models\Page;
 use App\Infrastructure\Models\SharedBlock;
 use App\Infrastructure\Models\User;
@@ -57,7 +58,7 @@ final class EditSharedBlock extends EditRecord
         return [
             ...$languages,
             Action::make('delete')
-                ->label('Delete')
+                ->label(__('filament-actions::delete.single.label'))
                 ->icon(Heroicon::OutlinedTrash)
                 ->color('danger')
                 ->requiresConfirmation()
@@ -67,12 +68,12 @@ final class EditSharedBlock extends EditRecord
                         $record = $this->getRecord();
                         CommandBus::dispatch(new DeleteSharedBlockCommand($record instanceof SharedBlock ? $record->id : 0));
                     } catch (InvalidSharedBlock $invalid) {
-                        Notification::make()->danger()->title('The shared block cannot be deleted')->body(implode("\n", $invalid->problems))->persistent()->send();
+                        Notification::make()->danger()->title(langText('admin.sharedBlocks.notifications.cannotDelete'))->body(MessageText::lines($invalid->problems))->persistent()->send();
 
                         return;
                     }
 
-                    Notification::make()->success()->title('The shared block was deleted')->send();
+                    Notification::make()->success()->title(langText('admin.sharedBlocks.notifications.deleted'))->send();
                     $this->redirect(SharedBlockResource::getUrl('index'));
                 }),
         ];
@@ -97,7 +98,7 @@ final class EditSharedBlock extends EditRecord
         try {
             CommandBus::dispatch(new SaveSharedBlockCommand($record->id, $data, $user instanceof User ? $user : null));
         } catch (InvalidSharedBlock $invalid) {
-            Notification::make()->danger()->title('The shared block is not valid')->body(implode("\n", $invalid->problems))->persistent()->send();
+            Notification::make()->danger()->title(langText('admin.sharedBlocks.notifications.invalid'))->body(MessageText::lines($invalid->problems))->persistent()->send();
 
             throw new Halt();
         }

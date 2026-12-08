@@ -24,6 +24,7 @@ use Esoul\LaravelCqrs\Facades\CommandBus;
 use Esoul\LaravelCqrs\Facades\QueryBus;
 use Livewire\Livewire;
 use Tests\Support\PageFixtures;
+use Tests\Support\Problems;
 use Tests\Support\Sites;
 use Tests\TestCase;
 
@@ -122,7 +123,7 @@ final class PendingRevisionDecisionTest extends TestCase
                     CommandBus::dispatch($command);
                     self::fail('Expected PageRevisionNotRestorable.');
                 } catch (PageRevisionNotRestorable $blocked) {
-                    self::assertStringContainsString('does not wait for approval', $blocked->getMessage());
+                    self::assertSame('problems.revision.notPending', $blocked->problem->key);
                 }
             }
         }
@@ -197,7 +198,7 @@ final class PendingRevisionDecisionTest extends TestCase
             CommandBus::dispatch(new ApprovePageRevisionCommand($pending->revisionId ?? 0, $user, PageFixtures::hash($pending->revisionId ?? 0)));
             self::fail('Expected InvalidPageContent.');
         } catch (InvalidPageContent $invalid) {
-            self::assertSame(['Block 1: unknown block type "video".'], $invalid->problems);
+            self::assertSame(['problems.blocks.unknownType'], Problems::keys($invalid->problems));
         }
 
         self::assertSame('About', $page->refresh()->title);
@@ -218,7 +219,7 @@ final class PendingRevisionDecisionTest extends TestCase
             CommandBus::dispatch(new ApprovePageRevisionCommand($first->revisionId ?? 0, $user, $seen));
             self::fail('Expected PageRevisionNotRestorable.');
         } catch (PageRevisionNotRestorable $blocked) {
-            self::assertStringContainsString('changed after you opened it', $blocked->getMessage());
+            self::assertSame('problems.revision.proposalChanged', $blocked->problem->key);
         }
 
         self::assertSame('About', $page->refresh()->title);

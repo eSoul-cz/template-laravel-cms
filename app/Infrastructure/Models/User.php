@@ -22,6 +22,7 @@ use Illuminate\Notifications\Notifiable;
 
 /**
  * @property bool $is_admin
+ * @property ?string $locale the language of the admin panel the user chose (App\Infrastructure\Filament\PanelLanguage)
  * @property-read Collection<int, Site> $sites
  */
 #[Fillable(['name', 'email', 'password'])]

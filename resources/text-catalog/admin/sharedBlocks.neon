@@ -1,0 +1,31 @@
+sharedBlocks:
+    modelLabel: 'sdílený blok'
+    pluralModelLabel: 'sdílené bloky'
+    navigationLabel: 'Sdílené bloky'
+    labelInAction: 'sdílený blok'
+    heading: 'Sdílené bloky'
+    sections:
+        sharedBlock: 'Sdílený blok'
+        content: 'Obsah'
+    fields:
+        name: 'Název'
+        nameHelp: 'Jen pro administraci: web zobrazuje bloky, ne název.'
+        language: 'Jazyk'
+        usedBy: 'Použito na'
+    usage:
+        none: 'Žádná stránka'
+    table:
+        updatedAt: 'Aktualizováno'
+        pages:
+            one: '%{count} stránka'
+            few: '%{count} stránky'
+            plural: '%{count} stránek'
+    history:
+        restoreDescription: 'Sdílený blok získá název a bloky této revize jako novou revizi. Změní se každá stránka, která ho používá.'
+        restoreFailed: 'Revizi nelze obnovit'
+    notifications:
+        invalid: 'Sdílený blok není platný'
+        cannotDelete: 'Sdílený blok nelze smazat'
+        deleted: 'Sdílený blok byl smazán'
+        translationSourceGoneTitle: 'Sdílený blok k překladu už neexistuje'
+        translationSourceGoneBody: 'Znovu otevřete „Přeložit do …“ ze sdíleného bloku.'

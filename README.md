@@ -92,6 +92,9 @@ A process that cannot take a slot (the temporary directory is missing or not wri
 
 The addons this project took are listed in `.esoul/template.json`; their documentation is linked below.
 
+<!-- @esoul-addon i18n -->
+- [Internationalisation](docs/i18n.md): the text catalog (NEON copy, gettext PO translations), the locale in the URL and the language switch.
+<!-- @esoul-addon-end i18n -->
 <!-- @esoul-slot addons -->
 
 ## Troubleshooting
@@ -107,6 +110,7 @@ The Filament panel is served at `/admin` and themed from `resources/css/filament
 
 - Create a user with `docker compose exec laravel php artisan make:filament-user`, then give it access with `docker compose exec laravel php artisan admin:promote <email>`. Only users with `users.is_admin` set can open the panel.
 - Regenerate the theme with `php artisan make:filament-theme admin --pm=pnpm`; without `--pm` Filament uses npm and creates an npm lockfile.
+- **Panel language:** each user picks the panel's language in the user menu, which lists the languages of `ADMIN_LOCALES` (for example `cs,en`, `APP_LOCALE` among them) by their own names. The choice is stored in `users.locale` and set by the panel middleware `SetPanelLanguage`; without a choice, or with one the list no longer holds, the panel runs in `APP_LOCALE`. Filament's own interface follows it from Filament's translation files (a wording fix is an override in `lang/vendor/<namespace>/<locale>/`). Text the project adds to the panel follows the same locale. With an empty `ADMIN_LOCALES` the menu offers no languages.
 
 ## Headless CMS
 
@@ -135,6 +139,12 @@ asks the publisher of a site to build it, and each site's build reads its conten
   have a **Languages** column with the state per language (translated, outdated: the default language's version was saved later, falls back, not
   offered, missing) and the page list a **Needs translation in** filter (pages that fall back or are outdated there). **Site settings** edit one site
   with a tab per language, the default's values as placeholders (`App\Infrastructure\Filament\Translations`).
+- **The admin's language:** the admin runs in Czech or English, as each user picks it in the user menu (`ADMIN_LOCALES`, `users.locale`, else
+  `APP_LOCALE`). Its text is catalog copy (the `i18n` addon, `docs/i18n.md`): `resources/text-catalog/admin/*.neon`, written in Czech and translated
+  in `lang/gettext/en_US/LC_MESSAGES/catalog.po`. The domain names its problems and notes by key: `App\Domain\Cms\Message` (a catalog key with its
+  values, a problem with its place through `at()`), rendered in the reader's language by `App\Infrastructure\Localization\MessageText`. The
+  problems are in `problems.neon`, and a publish stores its note as `message_key` and `message_values`. The visitor form answers are `forms.neon`
+  (`docs/forms.md`). The content languages of the sites are a separate thing: they need no catalog locale, except for the form answers.
 - **The site mode (`CMS_SITE_MODE`):** `shared` (default) is one admin for every site: a page appears on one or more sites (the **Sites** section of
   its form), the lists have a site column and filter, and the Publish page publishes one, several or all sites. `scoped` makes each site a tenant of
   the admin (`/admin/<site key>/…` with a site switcher): a page belongs to exactly the current site, members of a site (`site_user`) edit only it,

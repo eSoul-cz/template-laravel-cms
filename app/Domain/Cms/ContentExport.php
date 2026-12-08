@@ -19,7 +19,7 @@ final readonly class ContentExport
     /**
      * @param  array<string, mixed>  $payload
      * @param  array<string, array{path: string, sha256: string}>  $files  public name => source file on the media disk
-     * @param  list<string>  $problems
+     * @param  list<Message>  $problems
      */
     public function __construct(
         public array $payload,
