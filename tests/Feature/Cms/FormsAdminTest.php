@@ -82,13 +82,13 @@ final class FormsAdminTest extends TestCase
         self::assertNull(FormSubmission::query()->find($own->id));
         self::assertNotNull(FormSubmission::query()->find($foreign->id));
 
-        // The member of the other site, the other way round.
+        // The member of the other site, the other way round, with a submission of the first site still there.
+        $alphaLeft = FormSubmission::factory()->create(['site_id' => $alpha->id, 'name' => 'Alpha Again']);
         $betaMember = User::factory()->create();
         $betaMember->sites()->attach($beta);
         $this->actingAs($betaMember);
-        $this->get('/admin/form-submissions')->assertOk()->assertSee('Beta Sender')->assertDontSee('Alpha Sender');
+        $this->get('/admin/form-submissions')->assertOk()->assertSee('Beta Sender')->assertDontSee('Alpha Again');
         $this->get("/admin/form-submissions/{$foreign->id}")->assertOk()->assertSee('Beta Sender');
-        $alphaLeft = FormSubmission::factory()->create(['site_id' => $alpha->id, 'name' => 'Alpha Again']);
         $this->get("/admin/form-submissions/{$alphaLeft->id}")->assertNotFound();
     }
 
