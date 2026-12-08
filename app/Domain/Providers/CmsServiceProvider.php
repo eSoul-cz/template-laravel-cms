@@ -14,6 +14,7 @@ use App\Application\Contract\Cms\FormMailer;
 use App\Application\Contract\Cms\FormRateLimiter;
 use App\Application\Contract\Cms\FormRecipients;
 use App\Application\Contract\Cms\PublicMediaStore;
+use App\Application\Contract\Cms\SiteRollback;
 use App\Domain\Cms\Blocks\BlockCatalogue;
 use App\Domain\Cms\BuildTriggerKind;
 use App\Domain\Cms\SiteMode;
@@ -31,12 +32,14 @@ use App\Infrastructure\Cms\RecaptchaVerifier;
 use App\Infrastructure\Console\Commands\CheckSiteMode;
 use App\Infrastructure\Console\Commands\CreateSite;
 use App\Infrastructure\Console\Commands\PrunePublicMedia;
+use App\Infrastructure\Filament\RollbackNotice;
 use App\Infrastructure\Http\Middleware\AcceptJson;
 use App\Infrastructure\Http\Middleware\RequireAllowedFormOrigin;
 use App\Infrastructure\Http\Middleware\RestrictToAllowedIps;
 use App\Infrastructure\Http\Middleware\UseFormLocale;
 use App\Infrastructure\Models\Site;
 use Filament\Panel;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Routing\Middleware\SubstituteBindings;
@@ -60,6 +63,8 @@ final class CmsServiceProvider extends ServiceProvider
             BuildTriggerKind::Publisher => $app->make(PublisherClient::class),
             BuildTriggerKind::Jenkins => $app->make(JenkinsClient::class),
         });
+        // Rolling a site back from the admin (ADR-0010 Decision 7): only the publisher can, it owns the site's files.
+        $this->app->singleton(SiteRollback::class, PublisherClient::class);
         $this->app->singleton(FormRateLimiter::class, CacheFormRateLimiter::class);
         $this->app->singleton(CaptchaVerifier::class, RecaptchaVerifier::class);
         $this->app->singleton(FormRecipients::class, ConfiguredFormRecipients::class);
@@ -81,6 +86,9 @@ final class CmsServiceProvider extends ServiceProvider
 
             // "Live", "Failed" and unpublished changes of automatic publishing (PublishNotifications).
             $panel->databaseNotifications()->databaseNotificationsPolling('15s');
+
+            // A site that serves a rolled back release says so above every page (ADR-0010 Decision 7).
+            $panel->renderHook(PanelsRenderHook::CONTENT_START, static fn (): ?string => RollbackNotice::banner()?->render());
         });
     }
 

@@ -162,6 +162,15 @@ asks the publisher of a site to build it, and each site's build reads its conten
   publishing or failed, the history shows the trigger (`auto`, `manual`, `start`: the build at a publisher's start, `POST /cms-api/v1/publishes`),
   and administrators get **Rebuild now**. `DEPLOY_SCHEME=manual` keeps the Publish button. `auto` needs the publisher: with
   `CMS_BUILD_TRIGGER=jenkins` the application refuses to start. The queue worker polls every second. The pending changes live in the cache: when it loses them, the job compares the export with what the site has and publishes the difference. "Saved. Publishing…" shows only when the save changed what a site shows.
+- **Rollback (ADR-0010 Decision 7):** with the publisher, an administrator rolls a site back from the Publish page: **Roll back to this
+  release** on a successful build of the history (with a confirmation) asks the site's publisher (`POST /rollbacks {to}`, `SiteRollback`,
+  `PublisherClient`) to serve that release again; the publisher keeps the last three. Each attempt is a row of the history (trigger
+  `rollback`, who, when, `previous_release` → `release`, the result). A publisher busy with a build or a waiting publish (409) and a release
+  the site no longer has (422) are told to the administrator and change nothing. After a rollback, **automatic publishing of that site is
+  paused**: saves are recorded as unpublished changes but publish nothing, and a banner above the admin (in its site's section on the
+  Publish page) names the release. **Resume publishing** (administrators) ends the pause and publishes the current content. With
+  `DEPLOY_SCHEME=manual` the banner warns that the next publish replaces the rollback. Any successful build after the rollback (a publish,
+  Rebuild now, the build of a new publisher container at a deploy) ends it. Rollbacks are per site, in either `CMS_SITE_MODE`.
 - **Contract v2:** the export of a site holds `site`, its `locales` with their settings, and its published pages of every language. A language
   without a translation of a published default-language page gets a fallback entry with the default page's content (`fallback: {contentLocale,
   originalPath}`), unless the page is not offered in other languages.

@@ -39,7 +39,7 @@ final readonly class GetPublishOverviewQueryHandler implements QueryHandlerInter
 
         $site = Site::query()->findOrFail($query->siteId);
         $current = $this->publishes->get($site->id);
-        $last = $this->publishes->lastSuccessful($site->id);
+        $last = $this->publishes->live($site->id);
         $changedAt = $this->lastChangedAt($site);
         $lastStartedAt = $last?->started_at;
         // Content changed after the last successful build started (the build reads the export at its start).

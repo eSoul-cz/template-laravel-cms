@@ -139,7 +139,8 @@ final class AutoPublishSite implements ShouldBeUniqueUntilProcessing, ShouldQueu
         $site = Site::query()->find($this->siteId);
         $user = $burst?->userId === null ? null : User::query()->find($burst->userId);
 
-        if ( ! $site instanceof Site) {
+        // A rollback holds automatic publishing until an administrator resumes it: the change waits, Resume publishes it.
+        if ( ! $site instanceof Site || $publishes->autoPublishPaused($site->id)) {
             AutoPublishBurst::settle($this->siteId, $burst);
 
             return;

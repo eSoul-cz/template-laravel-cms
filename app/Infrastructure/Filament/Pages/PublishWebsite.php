@@ -14,14 +14,19 @@ use App\Domain\Cms\PublishBlocked;
 use App\Domain\Cms\PublishStatus;
 use App\Domain\Cms\PublishTrigger;
 use App\Domain\Cms\RevisionSource;
+use App\Domain\Cms\RollbackRefusal;
+use App\Domain\Cms\RollbackRefused;
 use App\Domain\CQRS\Cms\CurrentPublish;
 use App\Domain\CQRS\Command\Cms\MarkPublishFailedCommand;
 use App\Domain\CQRS\Command\Cms\RefreshPublishCommand;
+use App\Domain\CQRS\Command\Cms\ResumeAutoPublishCommand;
+use App\Domain\CQRS\Command\Cms\RollBackSiteCommand;
 use App\Domain\CQRS\Command\Cms\StartPublishCommand;
 use App\Domain\CQRS\Query\Cms\GetChangesSincePublishQuery;
 use App\Domain\CQRS\Query\Cms\GetPendingRevisionsQuery;
 use App\Domain\CQRS\Query\Cms\GetPublishOverviewQuery;
 use App\Infrastructure\Filament\CmsAdmin;
+use App\Infrastructure\Filament\RollbackNotice;
 use App\Infrastructure\Models\Publish;
 use App\Infrastructure\Models\Site;
 use App\Infrastructure\Models\User;
@@ -33,6 +38,7 @@ use Filament\Forms\Components\CheckboxList;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Panel;
+use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\EmbeddedTable;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Text;
@@ -43,6 +49,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -65,6 +72,9 @@ final class PublishWebsite extends Page implements HasTable
     protected static ?string $navigationLabel = 'Publish';
 
     protected static ?string $title = 'Publish';
+
+    /** @var array<int, string|null> site id => the release it serves, for this request ({@see self::liveRelease()}) */
+    private array $liveReleases = [];
 
     public static function getNavigationBadge(): ?string
     {
@@ -173,6 +183,20 @@ final class PublishWebsite extends Page implements HasTable
                             Notification::make()->success()->title('The publish was marked as failed')->send();
                         }
                     }),
+                // ADR-0010 Decision 7: an administrator switches the site back to a release it keeps (the publisher keeps three).
+                Action::make('rollBack')
+                    ->label('Roll back')
+                    ->tooltip('Roll the site back to this release')
+                    ->icon(Heroicon::OutlinedArrowUturnLeft)
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->modalHeading(static fn (Publish $record): string => "Roll {$record->site->name} back to {$record->release}?")
+                    ->modalDescription(static fn (): string => self::automatic()
+                        ? 'The site serves this release again at once. Automatic publishing then pauses: saved changes wait until an administrator resumes publishing.'
+                        : 'The site serves this release again at once, until the next publish replaces it with the current content.')
+                    ->modalSubmitActionLabel('Roll back')
+                    ->visible(fn (Publish $record): bool => $this->canRollBackTo($record))
+                    ->action(static fn (Publish $record, self $livewire) => self::rollBack($record, $livewire)),
             ])
             ->paginated([10, 25]);
     }
@@ -209,12 +233,100 @@ final class PublishWebsite extends Page implements HasTable
                 ->modalDescription('Every site is rebuilt from its saved content and deployed.')
                 ->visible(static fn (): bool => ! self::automatic() && CmsAdmin::isScoped() && CmsAdmin::isAdministrator() && Site::query()->count() > 1)
                 ->action(static fn () => self::publish(Site::query()->orderBy('name')->get())),
+            // After a rollback automatic publishing waits for an administrator (ADR-0010 Decision 7, owner's decision 2026-12-08).
+            Action::make('resumePublishing')
+                ->label('Resume publishing')
+                ->icon(Heroicon::OutlinedPlay)
+                ->color('warning')
+                ->requiresConfirmation()
+                ->modalHeading('Resume automatic publishing?')
+                ->modalDescription('The site is published from its current content, which replaces the rolled back release, and saved changes publish themselves again.')
+                ->schema(static fn (): array => self::pausedChoice())
+                ->visible(static fn (): bool => self::automatic() && CmsAdmin::isAdministrator() && self::pausedSites()->isNotEmpty())
+                ->action(static fn (array $data, self $livewire) => self::resume($data, $livewire)),
         ];
     }
 
     private static function automatic(): bool
     {
         return CmsSettings::deployScheme() === DeployScheme::Auto;
+    }
+
+    private static function rollBack(Publish $record, self $livewire): void
+    {
+        $user = auth()->user();
+        $site = $record->site;
+
+        if ( ! $user instanceof User || $record->release === null) {
+            return;
+        }
+
+        try {
+            CommandBus::dispatch(new RollBackSiteCommand($user, $site->id, $record->release));
+        } catch (RollbackRefused $refused) {
+            // The publisher's own text goes to the history and, when unexpected, the log; the admin gets the reason.
+            if ($refused->reason === RollbackRefusal::Failed) {
+                report($refused);
+            }
+
+            Notification::make()->danger()->title("{$site->name} was not rolled back")->body(match ($refused->reason) {
+                RollbackRefusal::Busy => 'A build is running or a publish is waiting to be built, and it would replace the rollback at once. Try again when it has finished.',
+                RollbackRefusal::UnknownRelease => "The site no longer has release {$record->release}: the publisher keeps the last three releases.",
+                RollbackRefusal::Unsupported => $refused->getMessage(),
+                RollbackRefusal::Failed => 'The publisher could not switch the release. See the application log for details.',
+            })->persistent()->send();
+
+            return;
+        }
+
+        Notification::make()->success()->title("{$site->name} serves {$record->release} again")
+            ->body(self::automatic() ? 'Automatic publishing is paused until an administrator resumes it.' : 'The next publish replaces it with the current content.')
+            ->send();
+        // The status, the notice and Resume publishing change with it: the page is loaded again.
+        $livewire->redirect(self::getUrl());
+    }
+
+    /** @return Collection<int, Site> the sites in view whose automatic publishing a rollback paused */
+    private static function pausedSites(): Collection
+    {
+        $publishes = app(CurrentPublish::class);
+
+        return CmsAdmin::sites()->filter(static fn (Site $site): bool => $publishes->autoPublishPaused($site->id))->values()->toBase();
+    }
+
+    /** @return list<CheckboxList> the paused sites to resume, when there is more than one */
+    private static function pausedChoice(): array
+    {
+        $paused = self::pausedSites();
+
+        return $paused->count() > 1 ? [
+            CheckboxList::make('sites')
+                ->label('Sites')
+                ->options($paused->mapWithKeys(static fn (Site $site): array => [$site->id => $site->name])->all())
+                ->default($paused->map(static fn (Site $site): int => $site->id)->all())
+                ->required()
+                ->bulkToggleable(),
+        ] : [];
+    }
+
+    /** @param  array<array-key, mixed>  $data */
+    private static function resume(array $data, self $livewire): void
+    {
+        $user = auth()->user();
+
+        if ( ! $user instanceof User) {
+            return;
+        }
+
+        $chosen = is_array($data['sites'] ?? null) ? array_map(static fn (mixed $id): int => is_numeric($id) ? (int) $id : 0, $data['sites']) : null;
+        $sites = self::pausedSites()->filter(static fn (Site $site): bool => $chosen === null || in_array($site->id, $chosen, true));
+
+        foreach ($sites as $site) {
+            CommandBus::dispatch(new ResumeAutoPublishCommand($user, $site->id));
+        }
+
+        self::publish($sites);
+        $livewire->redirect(self::getUrl());
     }
 
     /** @return list<CheckboxList> the sites to publish, when there is more than one in view */
@@ -285,6 +397,35 @@ final class PublishWebsite extends Page implements HasTable
         return QueryBus::execute(new GetPublishOverviewQuery($siteId, $withProblems));
     }
 
+    private static function rollbackCallout(int $siteId): ?Callout
+    {
+        $site = Site::query()->find($siteId);
+        $notice = $site === null ? null : RollbackNotice::of($site);
+
+        return $notice === null ? null : Callout::make($notice['heading'])->description($notice['description'])->danger();
+    }
+
+    /** A successful build of a publisher-built site, with a release the site does not serve now; for administrators. */
+    private function canRollBackTo(Publish $record): bool
+    {
+        return CmsSettings::buildTrigger() === BuildTriggerKind::Publisher
+            && CmsAdmin::isAdministrator()
+            && $record->status === PublishStatus::Success
+            && $record->trigger !== PublishTrigger::Rollback
+            && $record->release !== null
+            && $record->release !== $this->liveRelease($record->site_id);
+    }
+
+    /** Read once per site and request (each row of the history asks); not a Livewire property, so it is never stale. */
+    private function liveRelease(int $siteId): ?string
+    {
+        if ( ! array_key_exists($siteId, $this->liveReleases)) {
+            $this->liveReleases[$siteId] = app(CurrentPublish::class)->live($siteId)?->release;
+        }
+
+        return $this->liveReleases[$siteId];
+    }
+
     private function siteSection(PublishOverview $overview, bool $named): Section
     {
         /** @var list<PageChange> $changes */
@@ -293,6 +434,7 @@ final class PublishWebsite extends Page implements HasTable
         return Section::make($named ? $overview->siteName : 'Status')
             ->description('Builds the static site from the content saved here and deploys it. Until then visitors see the previous version.')
             ->schema([
+                ...array_filter([self::rollbackCallout($overview->siteId)]),
                 $this->statusText($overview),
                 Text::make($overview->hasUnpublishedChanges ? 'There are unpublished changes.' : 'The site is up to date.')
                     ->color($overview->hasUnpublishedChanges ? 'warning' : 'success'),
@@ -338,14 +480,22 @@ final class PublishWebsite extends Page implements HasTable
                 ->weight('bold')->color('info');
         }
 
-        // The build that finished last decides what is live (a start build may be recorded after an older publish ended).
-        $latest = Publish::query()->where('site_id', $overview->siteId)->whereNotNull('finished_at')->latest('finished_at')->latest('id')->first();
+        // The build that finished last decides what is live (a start build may be recorded after an older publish ended); a
+        // rollback is no build.
+        $latest = Publish::query()->where('site_id', $overview->siteId)->where('trigger', '!=', PublishTrigger::Rollback)->whereNotNull('finished_at')->latest('finished_at')->latest('id')->first();
 
         if ($latest instanceof Publish && $latest->status === PublishStatus::Failed) {
             return Text::make('Failed: ' . Str::limit((string) $latest->message, 500) . ' The previous version stays live.')->weight('bold')->color('danger');
         }
 
-        $live = app(CurrentPublish::class)->lastSuccessful($overview->siteId);
+        $publishes = app(CurrentPublish::class);
+        $rollback = $publishes->rollback($overview->siteId);
+
+        if ($rollback !== null) {
+            return Text::make('Live since ' . $rollback->finished_at?->format('Y-m-d H:i') . ", release {$rollback->release} (rolled back).")->weight('bold')->color('warning');
+        }
+
+        $live = $publishes->live($overview->siteId);
 
         return $live === null
             ? Text::make('Not published yet.')->weight('bold')

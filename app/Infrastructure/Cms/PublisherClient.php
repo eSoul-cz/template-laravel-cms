@@ -6,7 +6,10 @@ namespace App\Infrastructure\Cms;
 
 use App\Application\Cms\SiteSecrets;
 use App\Application\Contract\Cms\CoalescingBuildTrigger;
+use App\Application\Contract\Cms\SiteRollback;
 use App\Domain\Cms\PublishTrigger;
+use App\Domain\Cms\RollbackRefusal;
+use App\Domain\Cms\RollbackRefused;
 use App\Domain\Cms\SiteVariable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
@@ -22,11 +25,13 @@ use RuntimeException;
  * - `POST /publishes {publishId, trigger}` answers `202 {publishId, state: "queued"}`; any other answer means the build was
  *   not accepted. A publish that arrives during a build joins the next build, so a publish may start while another runs.
  * - `GET /publishes/{id}` answers `{publishId, state, release, message}`; `404` means the publisher does not know it.
+ * - `POST /rollbacks {to}` switches the site back to a release it keeps: `200 {previous, current}`, `409` while a build runs or
+ *   a publish waits, `422` for a release it does not have (ADR-0010 Decision 7, docs/contract.md §7).
  * - The result arrives at the callback `POST /cms-api/v1/publishes/{id}/status` as `{result, message, contentHash, release}`.
  *
  * The token goes only to the site's publisher address.
  */
-final readonly class PublisherClient implements CoalescingBuildTrigger
+final readonly class PublisherClient implements CoalescingBuildTrigger, SiteRollback
 {
     private const array STATES = ['queued', 'running', 'success', 'failed'];
 
@@ -88,6 +93,47 @@ final readonly class PublisherClient implements CoalescingBuildTrigger
             'release' => $release === '' ? null : $release,
             'message' => $message === '' ? null : $message,
         ];
+    }
+
+    /**
+     * @return array{previous: string, current: string}
+     *
+     * @throws RollbackRefused
+     */
+    public function rollBack(string $siteKey, string $release): array
+    {
+        $base = $this->baseUrl($siteKey);
+
+        try {
+            // A switch takes a moment; the publisher answers once the site serves the release.
+            $response = $this->request($siteKey)->timeout(60)->post("{$base}/rollbacks", ['to' => $release]);
+        } catch (ConnectionException) {
+            throw new RollbackRefused(RollbackRefusal::Failed, "The publisher cannot be reached at {$base}.");
+        }
+
+        $body = $response->json();
+        $message = is_array($body) && is_string($body['message'] ?? null) ? $body['message'] : "HTTP {$response->status()}";
+
+        if ($response->status() === 409) {
+            throw new RollbackRefused(RollbackRefusal::Busy, $message);
+        }
+
+        if ($response->status() === 422) {
+            throw new RollbackRefused(RollbackRefusal::UnknownRelease, $message);
+        }
+
+        $previous = is_array($body) ? ($body['previous'] ?? null) : null;
+        $current = is_array($body) ? ($body['current'] ?? null) : null;
+
+        if ($response->status() !== 200) {
+            throw new RollbackRefused(RollbackRefusal::Failed, "The publisher responded with HTTP {$response->status()}: {$message}");
+        }
+
+        if ( ! is_string($previous) || $previous === '' || ! is_string($current) || $current === '') {
+            throw new RollbackRefused(RollbackRefusal::Failed, 'Unexpected publisher response (previous/current).');
+        }
+
+        return ['previous' => $previous, 'current' => $current];
     }
 
     /** `cms.publisher.url` with `{site}` replaced by the site key, without a trailing slash. */

@@ -25,6 +25,7 @@ use LogicException;
  * @property string $name
  * @property string $url the canonical origin (https://example.com)
  * @property list<string>|null $extra_origins further origins of the site (www, an old domain)
+ * @property bool $auto_publish_paused a rollback holds automatic publishing until an administrator resumes it (CurrentPublish::autoPublishPaused())
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Collection<int, SiteLocale> $locales
@@ -32,7 +33,7 @@ use LogicException;
  * @property-read Collection<int, Page> $pages
  * @property-read Collection<int, User> $users
  */
-#[Fillable(['key', 'name', 'url', 'extra_origins'])]
+#[Fillable(['key', 'name', 'url', 'extra_origins', 'auto_publish_paused'])]
 class Site extends Model
 {
     use ReadsPlacement;
@@ -123,6 +124,7 @@ class Site extends Model
     {
         return [
             'extra_origins' => 'array',
+            'auto_publish_paused' => 'boolean',
         ];
     }
 }
