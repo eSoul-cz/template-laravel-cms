@@ -27,9 +27,13 @@ final readonly class DeleteSharedBlockCommandHandler implements CommandHandlerIn
             throw new LogicException('Unsupported command: ' . $command::class);
         }
 
-        $this->db->transaction(function () use ($command): void {
-            $translationKey = SharedBlock::query()->findOrFail($command->sharedBlockId)->translation_key;
+        // The translation key never changes, so it is read before the transaction: the first read inside it is the lock of the
+        // variants. Under REPEATABLE READ (MySQL, MariaDB) the first plain read fixes the snapshot, and a page saved while the
+        // lock was waited for (its save holds a shared lock of the variants until it commits) would not be seen as using the
+        // block. Run this handler outside of any other transaction for the same reason.
+        $translationKey = SharedBlock::query()->findOrFail($command->sharedBlockId)->translation_key;
 
+        $this->db->transaction(function () use ($command, $translationKey): void {
             // Every variant is locked, in the same order, before the remaining ones are read: deletes of two variants of one
             // block run one after the other, and the second sees the first one's deletion instead of counting it as remaining.
             $variants = SharedBlock::query()->where('translation_key', $translationKey)->orderBy('id')->lockForUpdate()->get();

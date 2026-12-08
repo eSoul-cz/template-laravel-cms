@@ -667,6 +667,43 @@ final class AutoPublishTest extends TestCase
         self::assertSame(2, Publish::query()->count());
     }
 
+    public function test_a_change_made_during_the_last_failed_try_is_still_published(): void
+    {
+        Queue::fake([AutoPublishSite::class]);
+        // A long debounce keeps the change in the same burst; a short longest wait lets every try run at once.
+        config(['cms.auto_publish.debounce_seconds' => 600, 'cms.auto_publish.max_wait_seconds' => 1]);
+        $this->edit('About us, edited');
+        $admin = User::factory()->create(['is_admin' => true]);
+        $tries = 0;
+        Http::fake([self::PUBLISHER => function (Request $request) use (&$tries) {
+            $tries++;
+
+            if ($tries === 4) {
+                // An editor saves while the publisher refuses the last try.
+                $this->edit('About us, edited during the last try');
+            }
+
+            return $tries <= 4 ? Http::failedConnection()($request) : Http::response(['state' => 'queued'], 202);
+        }]);
+
+        foreach ([4, 14, 64, 304] as $pause) {
+            $this->travel($pause)->seconds();
+            $this->runJob(new AutoPublishSite($this->site->id)->withFakeQueueInteractions());
+        }
+
+        self::assertSame(4, $tries);
+        self::assertSame(1, $admin->notifications()->count());
+        // The change is not ended with the burst that gave up: it is a burst of its own, which its job publishes.
+        self::assertNotNull(AutoPublishBurst::of($this->site->id));
+        self::assertFalse(AutoPublishBurst::finished($this->site->id));
+
+        $this->travel(2)->seconds();
+        $this->runJob(new AutoPublishSite($this->site->id)->withFakeQueueInteractions());
+
+        self::assertSame(5, $tries);
+        self::assertSame(PublishStatus::Queued, Publish::query()->latest('id')->firstOrFail()->status);
+    }
+
     public function test_a_queued_job_does_not_expire_before_its_delayed_first_run(): void
     {
         Queue::fake([AutoPublishSite::class]);

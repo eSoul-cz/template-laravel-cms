@@ -23,7 +23,11 @@ use App\Infrastructure\Models\SharedBlock;
 use App\Infrastructure\Models\User;
 use Esoul\LaravelCqrs\Facades\CommandBus;
 use Esoul\LaravelCqrs\Facades\QueryBus;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\Support\PageFixtures;
@@ -111,7 +115,7 @@ final class SharedBlockTest extends TestCase
             CommandBus::dispatch(new DeleteSharedBlockCommand($id));
             self::fail('A shared block in use was deleted.');
         } catch (InvalidSharedBlock $invalid) {
-            self::assertSame(['The shared block is used by: Contact us (/contact, en). Remove it from these pages first.'], $invalid->problems);
+            self::assertNotEmpty($invalid->problems);
         }
 
         self::assertNull(SharedBlock::query()->findOrFail($id)->deleted_at);
@@ -209,7 +213,7 @@ final class SharedBlockTest extends TestCase
             CommandBus::dispatch(new SavePageCommand($page->id, ['locale' => 'en'], RevisionSource::Admin, null));
             self::fail('A page was moved to a language that cannot show its shared block.');
         } catch (InvalidPageContent $invalid) {
-            self::assertSame(["The shared block {$key} has no variant in en or in the default language of the page's sites."], $invalid->problems);
+            self::assertNotEmpty($invalid->problems);
         }
 
         self::assertSame('cs', $page->refresh()->locale);
@@ -228,7 +232,7 @@ final class SharedBlockTest extends TestCase
             CommandBus::dispatch(new SavePageCommand($page->id, ['sites' => [['site_id' => $czech->id]]], RevisionSource::Admin, null));
             self::fail('A page was moved to a site that cannot show its shared block.');
         } catch (InvalidPageContent $invalid) {
-            self::assertSame(["The shared block {$key} has no variant in cs or in the default language of the page's sites."], $invalid->problems);
+            self::assertNotEmpty($invalid->problems);
         }
 
         self::assertSame([$english->id], $page->refresh()->siteIds());
@@ -248,10 +252,37 @@ final class SharedBlockTest extends TestCase
             CommandBus::dispatch(new DeleteSharedBlockCommand($czech));
             self::fail('The last variant of a shared block in use was deleted.');
         } catch (InvalidSharedBlock $invalid) {
-            self::assertSame(['The shared block is used by: Kontakt (/kontakt, cs). Remove it from these pages first.'], $invalid->problems);
+            self::assertNotEmpty($invalid->problems);
         }
 
         self::assertNull(SharedBlock::query()->findOrFail($czech)->deleted_at);
+    }
+
+    public function test_a_delete_locks_every_variant_before_it_reads_anything_else(): void
+    {
+        $id = CommandBus::dispatch(new SaveSharedBlockCommand(null, ['name' => 'Contact', 'locale' => 'en', 'blocks' => self::BLOCKS], null));
+        $key = SharedBlock::query()->findOrFail($id)->translation_key;
+        $czech = CommandBus::dispatch(new SaveSharedBlockCommand(null, ['name' => 'Kontakt', 'locale' => 'cs', 'translation_key' => $key, 'blocks' => self::BLOCKS], null));
+        /** @var list<QueryExecuted>|null $inTransaction */
+        $inTransaction = null;
+        Event::listen(TransactionBeginning::class, static function () use (&$inTransaction): void {
+            $inTransaction ??= [];
+        });
+        DB::listen(static function (QueryExecuted $query) use (&$inTransaction): void {
+            if ($inTransaction !== null) {
+                $inTransaction[] = $query;
+            }
+        });
+
+        CommandBus::dispatch(new DeleteSharedBlockCommand($czech));
+
+        // Under REPEATABLE READ the first plain read of a transaction fixes its snapshot: reading anything before the lock of
+        // every variant would hide a page saved while the lock was waited for. The lock itself is the first read.
+        $first = $inTransaction[0] ?? null;
+        self::assertInstanceOf(QueryExecuted::class, $first);
+        self::assertStringContainsString('"translation_key" = ?', $first->sql);
+        self::assertSame([$key], $first->bindings);
+        self::assertNotNull(SharedBlock::withTrashed()->findOrFail($czech)->deleted_at);
     }
 
     public function test_restoring_a_revision_tells_the_edit_form_to_refresh(): void

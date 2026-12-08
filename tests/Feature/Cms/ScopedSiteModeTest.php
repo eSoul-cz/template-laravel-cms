@@ -141,6 +141,15 @@ final class ScopedSiteModeTest extends TestCase
         $this->get("/admin/{$alpha->key}/form-submissions/{$own->id}")->assertOk();
         $this->get("/admin/{$alpha->key}/form-submissions/{$foreign->id}")->assertNotFound();
         $this->get("/admin/{$beta->key}/form-submissions")->assertNotFound();
+
+        // The member of the other site, the other way round.
+        $betaMember = User::factory()->create();
+        $betaMember->sites()->attach([$beta->id]);
+        $this->actingAs($betaMember);
+        $this->get("/admin/{$beta->key}/form-submissions")->assertOk()->assertSee('Beta Sender')->assertDontSee('Alpha Sender');
+        $this->get("/admin/{$beta->key}/form-submissions/{$foreign->id}")->assertOk();
+        $this->get("/admin/{$beta->key}/form-submissions/{$own->id}")->assertNotFound();
+        $this->get("/admin/{$alpha->key}/form-submissions")->assertNotFound();
     }
 
     protected static function siteMode(): SiteMode

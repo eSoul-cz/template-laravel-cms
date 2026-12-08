@@ -190,7 +190,9 @@ final class AutoPublishSite implements ShouldBeUniqueUntilProcessing, ShouldQueu
             return;
         }
 
-        AutoPublishBurst::settle($site->id, $failed);
+        // The burst as read before the try: a change recorded during it (same burst, a newer last change) starts a new burst
+        // instead of being ended unpublished. `$failed` only stands in for a burst the cache had lost.
+        AutoPublishBurst::settle($site->id, $burst ?? $failed);
         $notifications->failedToStart($site, $user, $outcome->message);
     }
 }

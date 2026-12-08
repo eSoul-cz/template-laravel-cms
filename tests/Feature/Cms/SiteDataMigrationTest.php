@@ -137,7 +137,7 @@ final class SiteDataMigrationTest extends TestCase
         $page->sites()->attach($gone->id);
         $gone->delete();
         // A submission outlives its site, a page its placement.
-        self::assertNull(DB::table('form_submissions')->where('id', $orphaned)->value('site_id'));
+        $this->assertDatabaseHas('form_submissions', ['id' => $orphaned, 'site_id' => null]);
         self::assertSame([], $page->refresh()->siteIds());
 
         $migrations = DB::table('migrations')->where('migration', '>=', '2026_12_07_000002_move_content_onto_sites')->count();
@@ -145,7 +145,7 @@ final class SiteDataMigrationTest extends TestCase
         self::assertSame(0, Artisan::call('migrate'));
 
         self::assertSame($main->id, (int) DB::table('form_submissions')->where('id', $kept)->value('site_id'));
-        self::assertNull(DB::table('form_submissions')->where('id', $orphaned)->value('site_id'));
+        $this->assertDatabaseHas('form_submissions', ['id' => $orphaned, 'site_id' => null]);
         self::assertSame([], $page->refresh()->siteIds());
     }
 
@@ -169,6 +169,8 @@ final class SiteDataMigrationTest extends TestCase
 
         self::assertSame(['cs'], SiteLocale::query()->where('site_id', $main->id)->orderBy('position')->pluck('locale')->all());
         self::assertSame('cs', DB::table('pages')->where('id', $legacy)->value('locale'));
+        // The single-site CMS put it on its one site, in its place.
+        self::assertSame([2], DB::table('page_site')->where('site_id', $main->id)->where('page_id', $legacy)->pluck('sort')->map(static fn (mixed $sort): int => (int) $sort)->all());
     }
 
     #[Test]

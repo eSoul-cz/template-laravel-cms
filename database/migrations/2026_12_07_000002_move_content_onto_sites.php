@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -28,13 +29,15 @@ return new class extends Migration
         $tables = ['pages', 'site_settings', 'publishes', 'form_submissions'];
         $migrating = array_filter($tables, static fn (string $table): bool => DB::table($table)->exists()) !== [];
         // No site yet: the historical rows move onto the site this migration creates. Else it runs again after a rollback of
-        // this migration alone, and a row without a site (a deleted site's submission, a page) is not the new site's.
+        // this migration alone, and a row without a site (a deleted site's submission, a page) is not the new site's; only the
+        // pages the single-site CMS wrote during the rollback (they have no language yet) are placed on it.
         $firstConversion = ! DB::table('sites')->exists();
         // A site that exists keeps its default language: that is what the pages without a language get.
         $locale = $migrating ? ($this->storedLocale() ?? $this->locale()) : null;
         $home = DB::table('pages')->where('is_home', true)->orderByRaw('deleted_at is not null')->orderBy('id')->value('id');
         /** @var array<int, int> $sorts page id => sort */
-        $sorts = $firstConversion ? DB::table('pages')->pluck('sort', 'id')->map(static fn (mixed $sort): int => is_numeric($sort) ? (int) $sort : 0)->all() : [];
+        $sorts = DB::table('pages')->when( ! $firstConversion, static fn (Builder $pages): Builder => $pages->whereNull('locale'))
+            ->pluck('sort', 'id')->map(static fn (mixed $sort): int => is_numeric($sort) ? (int) $sort : 0)->all();
 
         // After a rollback of this migration alone the pages keep their language and translation key.
         DB::table('pages')->whereNull('locale')->update(['locale' => $locale]);
@@ -116,8 +119,9 @@ return new class extends Migration
 
     /**
      * Site 1 and what moves onto it. It may exist already (this migration alone was rolled back and runs again): then it is
-     * reused, and only rows without a site move onto it. The pages are placed and the submissions given a site only on the
-     * first conversion (no site existed): afterwards a page or submission without a site belongs to a site that was deleted.
+     * reused, and only rows without a site move onto it. The submissions are given a site only on the first conversion (no
+     * site existed): afterwards a submission without a site belongs to a site that was deleted. `$sorts` holds the pages to
+     * place: all of them on the first conversion, then only the ones written by the single-site CMS during the rollback.
      *
      * @param  array<int, int>  $sorts  page id => sort
      */
