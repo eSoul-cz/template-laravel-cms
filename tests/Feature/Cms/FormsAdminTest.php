@@ -8,6 +8,7 @@ use App\Infrastructure\Filament\Resources\FormSubmissions\Pages\ListFormSubmissi
 use App\Infrastructure\Models\FormSubmission;
 use App\Infrastructure\Models\User;
 use Livewire\Livewire;
+use Tests\Support\Sites;
 use Tests\TestCase;
 
 final class FormsAdminTest extends TestCase
@@ -55,6 +56,48 @@ final class FormsAdminTest extends TestCase
 
         $this->get('/admin/form-submissions')->assertForbidden();
         $this->get("/admin/form-submissions/{$submission->id}")->assertForbidden();
+    }
+
+    public function test_a_member_reads_the_submissions_of_their_sites_only(): void
+    {
+        $alpha = Sites::create('alpha');
+        $beta = Sites::create('beta');
+        $own = FormSubmission::factory()->create(['site_id' => $alpha->id, 'name' => 'Alpha Sender']);
+        $foreign = FormSubmission::factory()->create(['site_id' => $beta->id, 'name' => 'Beta Sender']);
+        $orphan = FormSubmission::factory()->create(['site_id' => null, 'name' => 'Orphan Sender']);
+        $member = User::factory()->create();
+        $member->sites()->attach($alpha);
+        $this->actingAs($member);
+
+        $this->get('/admin/form-submissions')->assertOk()->assertSee('Alpha Sender')->assertDontSee('Beta Sender')->assertDontSee('Orphan Sender');
+        $this->get("/admin/form-submissions/{$own->id}")->assertOk()->assertSee('Alpha Sender');
+        $this->get("/admin/form-submissions/{$foreign->id}")->assertNotFound();
+        $this->get("/admin/form-submissions/{$orphan->id}")->assertNotFound();
+
+        Livewire::test(ListFormSubmissions::class)
+            ->assertCanSeeTableRecords([$own])
+            ->assertCanNotSeeTableRecords([$foreign, $orphan])
+            ->callTableBulkAction('delete', [$own, $foreign]);
+
+        self::assertNull(FormSubmission::query()->find($own->id));
+        self::assertNotNull(FormSubmission::query()->find($foreign->id));
+    }
+
+    public function test_a_member_of_every_site_reads_all_of_them_and_an_administrator_every_submission(): void
+    {
+        $alpha = Sites::create('alpha');
+        $beta = Sites::create('beta');
+        $first = FormSubmission::factory()->create(['site_id' => $alpha->id]);
+        $second = FormSubmission::factory()->create(['site_id' => $beta->id]);
+        $orphan = FormSubmission::factory()->create(['site_id' => null]);
+        $member = User::factory()->create();
+        $member->sites()->attach([$alpha->id, $beta->id]);
+
+        $this->actingAs($member);
+        Livewire::test(ListFormSubmissions::class)->assertCanSeeTableRecords([$first, $second])->assertCanNotSeeTableRecords([$orphan]);
+
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        Livewire::test(ListFormSubmissions::class)->assertCanSeeTableRecords([$first, $second, $orphan]);
     }
 
     public function test_guests_are_sent_to_the_login(): void

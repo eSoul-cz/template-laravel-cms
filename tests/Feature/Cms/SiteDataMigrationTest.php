@@ -122,6 +122,56 @@ final class SiteDataMigrationTest extends TestCase
     }
 
     #[Test]
+    public function running_again_keeps_what_belonged_to_a_deleted_site_away_from_the_migrated_one(): void
+    {
+        config(['cms.site_key' => 'main', 'cms.content_locale' => 'en']);
+        $main = Site::query()->create(['key' => 'main', 'name' => 'Main', 'url' => 'https://main.example.com']);
+        $main->addLocale('en');
+        $gone = Site::query()->create(['key' => 'gone', 'name' => 'Gone', 'url' => 'https://gone.example.com']);
+        $gone->addLocale('en');
+        $now = now();
+        $kept = DB::table('form_submissions')->insertGetId(['site_id' => $main->id, 'name' => 'Beta', 'email' => 'beta@main.test', 'message' => 'Hi', 'client_hash' => str_repeat('a', 64), 'created_at' => $now, 'updated_at' => $now]);
+        $orphaned = DB::table('form_submissions')->insertGetId(['site_id' => $gone->id, 'name' => 'Gamma', 'email' => 'gamma@gone.test', 'message' => 'Hi', 'client_hash' => str_repeat('b', 64), 'created_at' => $now, 'updated_at' => $now]);
+        $page = new Page(['locale' => 'en', 'slug' => 'gone-page', 'title' => 'Gone', 'blocks' => []]);
+        $page->save();
+        $page->sites()->attach($gone->id);
+        $gone->delete();
+        // A submission outlives its site, a page its placement.
+        self::assertNull(DB::table('form_submissions')->where('id', $orphaned)->value('site_id'));
+        self::assertSame([], $page->refresh()->siteIds());
+
+        $migrations = DB::table('migrations')->where('migration', '>=', '2026_12_07_000002_move_content_onto_sites')->count();
+        Artisan::call('migrate:rollback', ['--step' => $migrations]);
+        self::assertSame(0, Artisan::call('migrate'));
+
+        self::assertSame($main->id, (int) DB::table('form_submissions')->where('id', $kept)->value('site_id'));
+        self::assertNull(DB::table('form_submissions')->where('id', $orphaned)->value('site_id'));
+        self::assertSame([], $page->refresh()->siteIds());
+    }
+
+    #[Test]
+    public function running_again_uses_the_stored_default_language_of_the_site(): void
+    {
+        // The site was created in Czech; the configuration says English now.
+        config(['cms.site_key' => 'main', 'cms.content_locale' => 'en']);
+        $main = Site::query()->create(['key' => 'main', 'name' => 'Main', 'url' => 'https://main.example.com']);
+        $main->addLocale('cs');
+        $page = new Page(['locale' => 'cs', 'slug' => 'home', 'title' => 'Domů', 'blocks' => []]);
+        $page->save();
+        $page->sites()->attach($main->id);
+
+        $migrations = DB::table('migrations')->where('migration', '>=', '2026_12_07_000002_move_content_onto_sites')->count();
+        Artisan::call('migrate:rollback', ['--step' => $migrations]);
+        // Written by the single-site CMS after the rollback: no language yet.
+        $now = now();
+        $legacy = DB::table('pages')->insertGetId(['slug' => 'about', 'title' => 'About', 'is_home' => false, 'is_published' => true, 'sort' => 2, 'blocks' => '[]', 'created_at' => $now, 'updated_at' => $now]);
+        self::assertSame(0, Artisan::call('migrate'));
+
+        self::assertSame(['cs'], SiteLocale::query()->where('site_id', $main->id)->orderBy('position')->pluck('locale')->all());
+        self::assertSame('cs', DB::table('pages')->where('id', $legacy)->value('locale'));
+    }
+
+    #[Test]
     public function rolling_back_refuses_slugs_the_single_site_schema_cannot_hold(): void
     {
         $site = Site::query()->create(['key' => 'main', 'name' => 'Main', 'url' => 'https://main.example.com']);

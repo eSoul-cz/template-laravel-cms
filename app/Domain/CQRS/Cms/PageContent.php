@@ -96,6 +96,9 @@ final readonly class PageContent
 
             // The Builder state is keyed by item uuids; a stored list is the plain shape.
             $attributes['blocks'] = is_array($attributes['blocks']) ? array_values($attributes['blocks']) : null;
+        } elseif ($exists && $this->movesPage($page, $attributes, $siteIds)) {
+            // The stored blocks stay, so the new language and sites must still show their shared blocks.
+            $problems = [...$problems, ...$this->sharedBlocks($page->blocks, $locale, $siteIds)];
         }
 
         if ($problems !== []) {
@@ -103,6 +106,29 @@ final readonly class PageContent
         }
 
         return $attributes;
+    }
+
+    /**
+     * Whether the attributes put an existing page in another language or on other sites.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @param  list<int>  $siteIds  the sites the page will be on
+     */
+    private function movesPage(Page $page, array $attributes, array $siteIds): bool
+    {
+        if (array_key_exists('locale', $attributes) && $attributes['locale'] !== $page->locale) {
+            return true;
+        }
+
+        if ( ! array_key_exists('sites', $attributes)) {
+            return false;
+        }
+
+        $current = $page->siteIds();
+        sort($current);
+        sort($siteIds);
+
+        return $current !== $siteIds;
     }
 
     /**

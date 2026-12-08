@@ -99,6 +99,19 @@ final class CmsApiTest extends TestCase
         $this->withToken('shared-export')->getJson('/cms-api/v1/export')->assertUnauthorized();
     }
 
+    public function test_the_token_of_a_site_never_picks_a_site_with_a_numerically_equal_key(): void
+    {
+        $plain = Sites::create('123', ['en'], 'https://plain.example.com');
+        $padded = Sites::create('0123', ['en'], 'https://padded.example.com');
+        PageFixtures::page('home', 'Plain home', home: true, site: $plain);
+        PageFixtures::page('home', 'Padded home', home: true, site: $padded);
+        Sites::tokens('123', 'plain-export');
+        Sites::tokens('0123', 'padded-export');
+
+        $this->withToken('plain-export')->getJson('/cms-api/v1/export')->assertOk()->assertJsonPath('site.key', '123');
+        $this->withToken('padded-export')->getJson('/cms-api/v1/export')->assertOk()->assertJsonPath('site.key', '0123');
+    }
+
     public function test_the_export_refuses_content_that_breaks_the_contract(): void
     {
         Sites::main();

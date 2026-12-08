@@ -57,7 +57,7 @@ final readonly class AuthenticateCmsToken
             return response()->json(['message' => 'unauthorized'], 401);
         }
 
-        $request->attributes->set(self::ATTRIBUTE, $sites->firstWhere('key', $siteKey));
+        $request->attributes->set(self::ATTRIBUTE, $sites->firstWhere('key', '===', $siteKey));
 
         return $next($request);
     }

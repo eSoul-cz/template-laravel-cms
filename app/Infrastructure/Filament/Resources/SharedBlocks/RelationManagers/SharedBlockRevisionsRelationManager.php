@@ -6,6 +6,7 @@ namespace App\Infrastructure\Filament\Resources\SharedBlocks\RelationManagers;
 
 use App\Domain\Cms\InvalidSharedBlock;
 use App\Domain\CQRS\Command\Cms\SaveSharedBlockCommand;
+use App\Infrastructure\Filament\Resources\SharedBlocks\Pages\EditSharedBlock;
 use App\Infrastructure\Filament\Resources\SharedBlocks\SharedBlockResource;
 use App\Infrastructure\Models\SharedBlockRevision;
 use App\Infrastructure\Models\User;
@@ -44,7 +45,7 @@ final class SharedBlockRevisionsRelationManager extends RelationManager
                     ->requiresConfirmation()
                     ->modalDescription('The shared block gets the name and blocks of this revision, as a new revision. Every page that uses it changes.')
                     ->visible(static fn (SharedBlockRevision $record): bool => SharedBlockResource::canEdit($record->sharedBlock))
-                    ->action(static function (SharedBlockRevision $record): void {
+                    ->action(static function (SharedBlockRevision $record, RelationManager $livewire): void {
                         $user = auth()->user();
 
                         try {
@@ -55,6 +56,7 @@ final class SharedBlockRevisionsRelationManager extends RelationManager
                             return;
                         }
 
+                        $livewire->dispatch(EditSharedBlock::REVISION_RESTORED);
                         Notification::make()->success()->title('The revision was restored')->send();
                     }),
             ]);

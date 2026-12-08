@@ -12,6 +12,7 @@ use Esoul\Cqrs\Attributes\HandlesCommand;
 use Esoul\Cqrs\Contracts\CommandHandlerInterface;
 use Esoul\Cqrs\Contracts\CommandInterface;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use LogicException;
 
 #[HandlesCommand(DeleteSharedBlockCommand::class)]
@@ -27,8 +28,13 @@ final readonly class DeleteSharedBlockCommandHandler implements CommandHandlerIn
         }
 
         $this->db->transaction(function () use ($command): void {
-            $block = SharedBlock::query()->lockForUpdate()->findOrFail($command->sharedBlockId);
-            $remaining = SharedBlock::query()->where('translation_key', $block->translation_key)->whereKeyNot($block->id)->pluck('locale')->all();
+            $translationKey = SharedBlock::query()->findOrFail($command->sharedBlockId)->translation_key;
+
+            // Every variant is locked, in the same order, before the remaining ones are read: deletes of two variants of one
+            // block run one after the other, and the second sees the first one's deletion instead of counting it as remaining.
+            $variants = SharedBlock::query()->where('translation_key', $translationKey)->orderBy('id')->lockForUpdate()->get();
+            $block = $variants->firstWhere('id', $command->sharedBlockId) ?? throw new ModelNotFoundException()->setModel(SharedBlock::class, [$command->sharedBlockId]);
+            $remaining = $variants->where('id', '!=', $block->id)->pluck('locale')->all();
 
             // A page keeps its content when a variant in its language, or in the default language of each of its sites, stays.
             $losing = $block->usingPages()->reject(static fn (Page $page): bool => in_array($page->locale, $remaining, true)

@@ -81,7 +81,11 @@ final class FormOrigins
             return null;
         }
 
-        return $scheme . '://' . strtolower($parts['host']) . (isset($parts['port']) ? ':' . $parts['port'] : '');
+        // The default port is not part of the origin a browser sends (`https://b.example:443` is `https://b.example`).
+        $port = $parts['port'] ?? null;
+        $port = $port === ($scheme === 'https' ? 443 : 80) ? null : $port;
+
+        return $scheme . '://' . strtolower($parts['host']) . ($port === null ? '' : ':' . $port);
     }
 
     /** Another site than `$exceptSiteId` that has `$origin` (any URL on it) as its URL or another origin; for the site forms. */

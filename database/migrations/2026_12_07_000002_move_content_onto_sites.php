@@ -27,10 +27,14 @@ return new class extends Migration
     {
         $tables = ['pages', 'site_settings', 'publishes', 'form_submissions'];
         $migrating = array_filter($tables, static fn (string $table): bool => DB::table($table)->exists()) !== [];
-        $locale = $migrating ? $this->locale() : null;
+        // No site yet: the historical rows move onto the site this migration creates. Else it runs again after a rollback of
+        // this migration alone, and a row without a site (a deleted site's submission, a page) is not the new site's.
+        $firstConversion = ! DB::table('sites')->exists();
+        // A site that exists keeps its default language: that is what the pages without a language get.
+        $locale = $migrating ? ($this->storedLocale() ?? $this->locale()) : null;
         $home = DB::table('pages')->where('is_home', true)->orderByRaw('deleted_at is not null')->orderBy('id')->value('id');
         /** @var array<int, int> $sorts page id => sort */
-        $sorts = DB::table('pages')->pluck('sort', 'id')->map(static fn (mixed $sort): int => is_numeric($sort) ? (int) $sort : 0)->all();
+        $sorts = $firstConversion ? DB::table('pages')->pluck('sort', 'id')->map(static fn (mixed $sort): int => is_numeric($sort) ? (int) $sort : 0)->all() : [];
 
         // After a rollback of this migration alone the pages keep their language and translation key.
         DB::table('pages')->whereNull('locale')->update(['locale' => $locale]);
@@ -52,7 +56,7 @@ return new class extends Migration
         });
 
         if ($locale !== null) {
-            $this->createSiteOne($locale, is_numeric($home) ? (int) $home : null, $sorts);
+            $this->createSiteOne($locale, is_numeric($home) ? (int) $home : null, $sorts, $firstConversion);
         }
 
         Schema::table('site_settings', function (Blueprint $table): void {
@@ -112,15 +116,16 @@ return new class extends Migration
 
     /**
      * Site 1 and what moves onto it. It may exist already (this migration alone was rolled back and runs again): then it is
-     * reused, and only rows without a site move onto it.
+     * reused, and only rows without a site move onto it. The pages are placed and the submissions given a site only on the
+     * first conversion (no site existed): afterwards a page or submission without a site belongs to a site that was deleted.
      *
      * @param  array<int, int>  $sorts  page id => sort
      */
-    private function createSiteOne(string $locale, ?int $home, array $sorts): void
+    private function createSiteOne(string $locale, ?int $home, array $sorts, bool $firstConversion): void
     {
         $settings = DB::table('site_settings')->orderBy('id')->first();
         $origins = array_values(array_filter((array) config('cms.forms.allowed_origins', []), is_string(...)));
-        $key = Str::limit(Str::slug((string) (config('cms.site_key') ?: config('app.name'))), 40, '') ?: 'site';
+        $key = $this->siteKey();
         $name = is_object($settings) && is_string($settings->site_name) && $settings->site_name !== '' ? $settings->site_name : (string) config('app.name');
         $now = now();
         $existing = DB::table('sites')->where('key', $key)->value('id');
@@ -166,12 +171,31 @@ return new class extends Migration
         }
 
         DB::table('publishes')->whereNull('site_id')->update(['site_id' => $siteId]);
-        DB::table('form_submissions')->whereNull('site_id')->update(['site_id' => $siteId]);
+        // Only the first conversion gives the historical submissions a site. Later a submission without a site is one whose
+        // site was deleted (`nullOnDelete`: it outlives its site) and stays so; it is not moved onto this one.
+        if ($firstConversion) {
+            DB::table('form_submissions')->whereNull('site_id')->update(['site_id' => $siteId]);
+        }
 
         DB::table('site_user')->insertOrIgnoreUsing(
             ['site_id', 'user_id'],
             DB::table('users')->where('is_admin', true)->select([DB::raw((int) $siteId), 'id']),
         );
+    }
+
+    /** The key of site 1: CMS_SITE_KEY, else the application name, slugged. */
+    private function siteKey(): string
+    {
+        return Str::limit(Str::slug((string) (config('cms.site_key') ?: config('app.name'))), 40, '') ?: 'site';
+    }
+
+    /** The default language (position 0) of site 1 when it exists already. */
+    private function storedLocale(): ?string
+    {
+        $siteId = DB::table('sites')->where('key', $this->siteKey())->value('id');
+        $locale = is_numeric($siteId) ? DB::table('site_locales')->where('site_id', $siteId)->where('position', 0)->value('locale') : null;
+
+        return is_string($locale) ? $locale : null;
     }
 
     /** CMS_CONTENT_LOCALE, else APP_LOCALE, as a content language code (`en_US` becomes `en-us`). */

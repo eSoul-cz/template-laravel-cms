@@ -92,7 +92,8 @@ final class FormSubmissionResource extends Resource
         /** @var Builder<FormSubmission> $query */
         $query = parent::getEloquentQuery();
 
-        return CmsAdmin::scopeBySiteId($query)->with('site');
+        // Personal data: a member reads the submissions of their sites only, in the `shared` mode too.
+        return CmsAdmin::scopeByMemberSites(CmsAdmin::scopeBySiteId($query))->with('site');
     }
 
     /** @return array<string, PageRegistration> */

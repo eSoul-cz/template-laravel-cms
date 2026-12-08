@@ -9,6 +9,7 @@ use App\Domain\Cms\RevisionSource;
 use App\Domain\Cms\SiteMode;
 use App\Domain\CQRS\Command\Cms\SavePageCommand;
 use App\Infrastructure\Filament\Resources\SharedBlocks\SharedBlockResource;
+use App\Infrastructure\Models\FormSubmission;
 use App\Infrastructure\Models\Page;
 use App\Infrastructure\Models\SharedBlock;
 use App\Infrastructure\Models\User;
@@ -123,6 +124,23 @@ final class ScopedSiteModeTest extends TestCase
 
         $member->sites()->attach($beta);
         self::assertTrue(SharedBlockResource::canEdit($block));
+    }
+
+    #[Test]
+    public function a_member_reads_the_form_submissions_of_the_current_site_only(): void
+    {
+        $alpha = Sites::create('alpha');
+        $beta = Sites::create('beta');
+        $own = FormSubmission::factory()->create(['site_id' => $alpha->id, 'name' => 'Alpha Sender']);
+        $foreign = FormSubmission::factory()->create(['site_id' => $beta->id, 'name' => 'Beta Sender']);
+        $member = User::factory()->create();
+        $member->sites()->attach([$alpha->id]);
+
+        $this->actingAs($member);
+        $this->get("/admin/{$alpha->key}/form-submissions")->assertOk()->assertSee('Alpha Sender')->assertDontSee('Beta Sender');
+        $this->get("/admin/{$alpha->key}/form-submissions/{$own->id}")->assertOk();
+        $this->get("/admin/{$alpha->key}/form-submissions/{$foreign->id}")->assertNotFound();
+        $this->get("/admin/{$beta->key}/form-submissions")->assertNotFound();
     }
 
     protected static function siteMode(): SiteMode

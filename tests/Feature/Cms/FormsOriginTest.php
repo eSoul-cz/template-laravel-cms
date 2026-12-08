@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Cms;
 
+use App\Infrastructure\Mail\ContactFormMail;
 use App\Infrastructure\Models\FormSubmission;
 use Illuminate\Support\Facades\Mail;
 use Tests\Support\Sites;
@@ -86,5 +87,44 @@ final class FormsOriginTest extends FormsTestCase
 
         self::assertSame(0, FormSubmission::query()->count());
         Mail::assertNothingSent();
+    }
+
+    public function test_the_default_port_of_a_site_url_does_not_change_its_origin(): void
+    {
+        $this->siteOnOrigin();
+        $second = Sites::create('second', ['en'], 'https://second.example.com:443');
+        $this->fakeRecaptcha(['hostname' => 'second.example.com']);
+
+        // A browser sends the origin without the default port.
+        $this->submit(headers: ['Origin' => 'https://second.example.com'])
+            ->assertRedirect('https://second.example.com/?form=sent#form-result');
+
+        self::assertSame($second->id, FormSubmission::query()->sole()->site_id);
+    }
+
+    public function test_a_global_origin_does_not_take_the_posts_of_a_site_url_with_the_default_port(): void
+    {
+        $this->siteOnOrigin();
+        $second = Sites::create('second', ['en'], 'http://second.example.com:80');
+        $second->settingsFor('en')->update(['form_recipients' => 'second@example.com']);
+        config(['cms.forms.allowed_origins' => [self::SITE, 'http://second.example.com']]);
+        $this->fakeRecaptcha(['hostname' => 'second.example.com']);
+
+        $this->submit(headers: ['Origin' => 'http://second.example.com'])->assertStatus(303);
+
+        self::assertSame($second->id, FormSubmission::query()->sole()->site_id);
+        Mail::assertSent(ContactFormMail::class, static fn (ContactFormMail $mail): bool => $mail->hasTo('second@example.com') && ! $mail->hasTo('owner@example.com'));
+    }
+
+    public function test_another_port_stays_part_of_the_origin(): void
+    {
+        $this->siteOnOrigin();
+        $second = Sites::create('second', ['en'], 'https://second.example.com:8443');
+        $this->fakeRecaptcha(['hostname' => 'second.example.com']);
+
+        $this->submit(headers: ['Origin' => 'https://second.example.com'])->assertForbidden();
+        $this->submit(headers: ['Origin' => 'https://second.example.com:8443'])->assertStatus(303);
+
+        self::assertSame($second->id, FormSubmission::query()->sole()->site_id);
     }
 }

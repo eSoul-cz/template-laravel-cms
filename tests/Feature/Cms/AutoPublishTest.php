@@ -29,6 +29,7 @@ use App\Infrastructure\Models\User;
 use DateTimeInterface;
 use Esoul\LaravelCqrs\Facades\CommandBus;
 use Esoul\LaravelCqrs\Facades\QueryBus;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Queue\Jobs\SyncJob;
 use Illuminate\Support\Facades\Cache;
@@ -36,6 +37,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Sleep;
 use Livewire\Livewire;
 use LogicException;
 use Tests\Support\SampleContent;
@@ -190,6 +192,8 @@ final class AutoPublishTest extends TestCase
     public function test_a_change_during_the_job_starts_a_new_burst_from_now(): void
     {
         Queue::fake([AutoPublishSite::class]);
+        // A debounce longer than the longest wait: the second edit continues the first burst.
+        config(['cms.auto_publish.debounce_seconds' => 60]);
         $this->edit('Edit 0');
         $read = AutoPublishBurst::of($this->site->id);
         self::assertNotNull($read);
@@ -326,7 +330,7 @@ final class AutoPublishTest extends TestCase
 
         // The job read the burst before the second edit; its failure must not write that snapshot back.
         foreach ([1, 2, 3, 4] as $count) {
-            self::assertSame($count, AutoPublishBurst::failedOnce($this->site->id, $read));
+            self::assertSame($count, AutoPublishBurst::failedOnce($this->site->id, $read, AutoPublishSite::BACKOFF)?->failures);
         }
         AutoPublishBurst::settle($this->site->id, $read);
 
@@ -536,6 +540,142 @@ final class AutoPublishTest extends TestCase
             ->fillForm(['title' => 'About us, edited'])
             ->call('save')
             ->assertNotified('Saved. Publishing…');
+    }
+
+    public function test_a_failure_of_an_older_burst_is_not_counted_on_a_newer_one(): void
+    {
+        Queue::fake([AutoPublishSite::class]);
+        $this->edit('Edit 0');
+        $old = AutoPublishBurst::of($this->site->id);
+        self::assertNotNull($old);
+
+        // The publisher was slow: the debounce passed and a change started a new burst while the job still worked on the old.
+        $this->travel(4)->seconds();
+        $this->edit('Edit 1');
+        $new = AutoPublishBurst::of($this->site->id);
+        self::assertNotNull($new);
+        self::assertNotSame($old->id, $new->id);
+
+        self::assertNull(AutoPublishBurst::failedOnce($this->site->id, $old, AutoPublishSite::BACKOFF));
+        AutoPublishBurst::settle($this->site->id, $old);
+
+        $burst = AutoPublishBurst::of($this->site->id);
+        self::assertNotNull($burst);
+        self::assertSame([$new->id, 0, null], [$burst->id, $burst->failures, $burst->nextAttempt]);
+        self::assertTrue($burst->first->equalTo($new->first));
+        self::assertTrue($burst->settling());
+    }
+
+    public function test_a_change_is_never_recorded_without_the_lock_of_the_burst(): void
+    {
+        Queue::fake([AutoPublishSite::class]);
+        Sleep::fake();
+        Sleep::syncWithCarbon();
+        $key = "cms.auto_publish.lock.{$this->site->id}";
+
+        // A holder that lives longer than the writer waits: nothing is written, the job's export fallback publishes the change.
+        $holder = Cache::lock($key, 60);
+        self::assertTrue($holder->get());
+        AutoPublishBurst::record($this->site->id, $this->editor->id);
+        self::assertNull(AutoPublishBurst::of($this->site->id));
+        $holder->release();
+
+        // A holder that dies (its lock expires) while the writer waits: the writer gets the lock and records the change.
+        $holder = Cache::lock($key, 5);
+        self::assertTrue($holder->get());
+        AutoPublishBurst::record($this->site->id, $this->editor->id);
+        self::assertSame($this->editor->id, AutoPublishBurst::of($this->site->id)?->userId);
+    }
+
+    public function test_a_burst_is_never_ended_without_the_lock_of_the_burst(): void
+    {
+        Queue::fake([AutoPublishSite::class]);
+        Sleep::fake();
+        Sleep::syncWithCarbon();
+        $this->edit('Edit 0');
+        $read = AutoPublishBurst::of($this->site->id);
+
+        $holder = Cache::lock("cms.auto_publish.lock.{$this->site->id}", 60);
+        self::assertTrue($holder->get());
+
+        try {
+            AutoPublishBurst::settle($this->site->id, $read);
+            self::fail('Ending the burst without its lock must not be possible.');
+        } catch (LockTimeoutException) {
+            self::assertNotNull(AutoPublishBurst::of($this->site->id));
+            self::assertFalse(AutoPublishBurst::finished($this->site->id));
+        }
+    }
+
+    public function test_a_copy_of_the_job_queued_for_a_given_up_burst_does_not_start_the_tries_again(): void
+    {
+        Queue::fake([AutoPublishSite::class]);
+        $this->edit('About us, edited');
+        $other = User::factory()->create(['is_admin' => true]);
+        Http::fake([self::PUBLISHER => Http::failedConnection()]);
+
+        // Each try comes after the pause the previous failure asked for; the fourth failure gives up.
+        foreach ([4, 14, 64, 304] as $pause) {
+            $this->travel($pause)->seconds();
+            $this->runJob(new AutoPublishSite($this->site->id)->withFakeQueueInteractions());
+        }
+
+        self::assertNull(AutoPublishBurst::of($this->site->id));
+        self::assertSame(4, Publish::query()->count());
+        self::assertSame(1, $other->notifications()->count());
+
+        // The copy that was queued with the others finds the burst gone and the content unchanged: it is not a lost burst.
+        $copy = new AutoPublishSite($this->site->id)->withFakeQueueInteractions();
+        $this->runJob($copy);
+
+        $copy->assertNotReleased();
+        self::assertSame(4, Publish::query()->count());
+        self::assertSame(1, $other->notifications()->count());
+        self::assertNull(AutoPublishBurst::of($this->site->id));
+
+        // A real new change is a new burst, with all its tries.
+        $this->edit('About us, edited again');
+        $this->travel(4)->seconds();
+        $job = new AutoPublishSite($this->site->id)->withFakeQueueInteractions();
+        $this->runJob($job);
+
+        self::assertSame(5, Publish::query()->count());
+        $job->assertReleased(AutoPublishSite::BACKOFF[0]);
+    }
+
+    public function test_every_copy_of_the_job_waits_for_the_pause_after_a_failed_try(): void
+    {
+        Queue::fake([AutoPublishSite::class]);
+        $this->edit('About us, edited');
+        $this->travel(4)->seconds();
+        Http::fake([self::PUBLISHER => Http::failedConnection()]);
+
+        $first = new AutoPublishSite($this->site->id)->withFakeQueueInteractions();
+        $this->runJob($first);
+        $first->assertReleased(AutoPublishSite::BACKOFF[0]);
+        self::assertSame(1, Publish::query()->count());
+
+        // A second copy that was ready at the same time does not call the publisher before the pause is over.
+        $this->travel(3)->seconds();
+        $second = new AutoPublishSite($this->site->id)->withFakeQueueInteractions();
+        $this->runJob($second);
+        $second->assertReleased(AutoPublishSite::BACKOFF[0] - 3);
+        self::assertSame(1, Publish::query()->count());
+
+        $this->travel(AutoPublishSite::BACKOFF[0] - 3)->seconds();
+        $this->runJob($second);
+        self::assertSame(2, Publish::query()->count());
+    }
+
+    public function test_a_queued_job_does_not_expire_before_its_delayed_first_run(): void
+    {
+        Queue::fake([AutoPublishSite::class]);
+        config(['cms.auto_publish.debounce_seconds' => 3600, 'cms.auto_publish.max_wait_seconds' => 7200]);
+
+        $this->edit('About us, edited');
+
+        Queue::assertPushed(AutoPublishSite::class, fn (AutoPublishSite $job): bool => $job->delay instanceof DateTimeInterface
+            && $job->retryUntil()->getTimestamp() > $job->delay->getTimestamp() + array_sum(AutoPublishSite::BACKOFF));
     }
 
     private function edit(string $title, bool $published = true): void

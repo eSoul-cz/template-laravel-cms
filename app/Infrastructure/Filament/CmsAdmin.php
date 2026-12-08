@@ -95,4 +95,25 @@ final class CmsAdmin
 
         return $tenant === null ? $query : $query->where($query->qualifyColumn('site_id'), $tenant->id);
     }
+
+    /**
+     * Restricts a query of rows with a `site_id` to the sites of the signed-in member; an administrator sees every row,
+     * including the ones of a deleted site. The `shared` mode sets no tenant, so this is what keeps a member out of the
+     * rows of the sites they do not belong to.
+     *
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
+    public static function scopeByMemberSites(Builder $query): Builder
+    {
+        if (self::isAdministrator()) {
+            return $query;
+        }
+
+        $user = auth()->user();
+
+        return $query->whereIn($query->qualifyColumn('site_id'), $user instanceof User ? $user->sites()->pluck('sites.id')->all() : []);
+    }
 }

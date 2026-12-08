@@ -21,14 +21,25 @@ use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Exceptions\Halt;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Model;
+use Livewire\Attributes\On;
 use LogicException;
 
 final class EditSharedBlock extends EditRecord
 {
+    /** Dispatched by the history after it restores a revision: the form is behind the stored block. */
+    public const string REVISION_RESTORED = 'shared-block-revision-restored';
+
     protected static string $resource = SharedBlockResource::class;
 
     /** Whether the save changed what a site shows: the block is on a published page. */
     private bool $publishes = false;
+
+    /** A later save would otherwise write the name and blocks the form still holds over the restored revision. */
+    #[On(self::REVISION_RESTORED)]
+    public function refreshAfterRestore(): void
+    {
+        $this->refreshFormData(['name', 'blocks']);
+    }
 
     protected function getSavedNotificationTitle(): ?string
     {
