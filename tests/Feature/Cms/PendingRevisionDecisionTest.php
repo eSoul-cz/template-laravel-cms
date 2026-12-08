@@ -24,6 +24,7 @@ use Esoul\LaravelCqrs\Facades\CommandBus;
 use Esoul\LaravelCqrs\Facades\QueryBus;
 use Livewire\Livewire;
 use Tests\Support\PageFixtures;
+use Tests\Support\Sites;
 use Tests\TestCase;
 
 final class PendingRevisionDecisionTest extends TestCase
@@ -66,20 +67,21 @@ final class PendingRevisionDecisionTest extends TestCase
 
     public function test_an_accepted_change_counts_as_a_change_since_the_publish_with_its_source(): void
     {
+        $site = Sites::main();
         $proposer = User::factory()->create(['name' => 'Jana Nováková']);
         $this->travelTo('2026-11-29 08:00:00');
         $page = PageFixtures::page('about', 'About');
         $this->travelTo('2026-11-29 09:00:00');
         $pending = CommandBus::dispatch(new ProposePageRevisionCommand($page->id, ['title' => 'Proposed'], $proposer, 'Claude'));
         $this->travelTo('2026-11-29 10:00:00');
-        Publish::query()->create(['status' => PublishStatus::Success, 'started_at' => now(), 'finished_at' => now()]);
+        Publish::query()->create(['site_id' => $site->id, 'status' => PublishStatus::Success, 'started_at' => now(), 'finished_at' => now()]);
         $this->travelTo('2026-11-29 11:00:00');
-        self::assertFalse(QueryBus::execute(new GetPublishOverviewQuery())->hasUnpublishedChanges, 'a proposal made before the publish and not accepted is no change');
+        self::assertFalse(QueryBus::execute(new GetPublishOverviewQuery($site->id))->hasUnpublishedChanges, 'a proposal made before the publish and not accepted is no change');
 
         CommandBus::dispatch(new ApprovePageRevisionCommand($pending->revisionId ?? 0, User::factory()->create(), PageFixtures::hash($pending->revisionId ?? 0)));
 
-        self::assertTrue(QueryBus::execute(new GetPublishOverviewQuery())->hasUnpublishedChanges);
-        $changes = QueryBus::execute(new GetChangesSincePublishQuery());
+        self::assertTrue(QueryBus::execute(new GetPublishOverviewQuery($site->id))->hasUnpublishedChanges);
+        $changes = QueryBus::execute(new GetChangesSincePublishQuery($site->id));
         self::assertCount(1, $changes);
         self::assertSame([RevisionSource::Assistant], $changes[0]->sources);
         self::assertSame('Jana Nováková via Claude', $changes[0]->lastAuthor);
@@ -93,8 +95,9 @@ final class PendingRevisionDecisionTest extends TestCase
     public function test_the_publish_page_lists_a_pending_revision_apart_from_the_changes(): void
     {
         $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $site = Sites::main();
         $page = PageFixtures::page('about', 'About');
-        Publish::query()->create(['status' => PublishStatus::Success, 'started_at' => now()->addMinute(), 'finished_at' => now()->addMinute()]);
+        Publish::query()->create(['site_id' => $site->id, 'status' => PublishStatus::Success, 'started_at' => now()->addMinute(), 'finished_at' => now()->addMinute()]);
         $this->travelTo(now()->addHour());
         CommandBus::dispatch(new ProposePageRevisionCommand($page->id, ['title' => 'Proposed'], User::factory()->create(['name' => 'Jana']), 'Claude'));
 
@@ -241,18 +244,20 @@ final class PendingRevisionDecisionTest extends TestCase
 
     public function test_a_draft_that_takes_the_home_flag_from_a_published_page_is_a_change_of_the_site(): void
     {
+        $site = Sites::main();
         $this->travelTo('2026-11-29 08:00:00');
-        PageFixtures::page('home', 'Home', home: true);
+        $home = PageFixtures::page('home', 'Home', home: true);
         $this->travelTo('2026-11-29 09:00:00');
-        Publish::query()->create(['status' => PublishStatus::Success, 'started_at' => now(), 'finished_at' => now()]);
+        Publish::query()->create(['site_id' => $site->id, 'status' => PublishStatus::Success, 'started_at' => now(), 'finished_at' => now()]);
         $this->travelTo('2026-11-29 10:00:00');
-        self::assertFalse(QueryBus::execute(new GetPublishOverviewQuery())->hasUnpublishedChanges);
+        self::assertFalse(QueryBus::execute(new GetPublishOverviewQuery($site->id))->hasUnpublishedChanges);
 
-        // An admin saves a draft as the home page: the published home page loses its flag, the export changes.
-        PageFixtures::page('new-home', 'New home', published: false, home: true);
+        // An admin saves a draft as the home page: the published home page stops being the home page, the export changes.
+        $draft = PageFixtures::page('new-home', 'New home', published: false, home: true);
 
-        self::assertTrue(QueryBus::execute(new GetPublishOverviewQuery())->hasUnpublishedChanges);
-        self::assertFalse(Page::query()->where('slug', 'home')->firstOrFail()->is_home);
+        self::assertTrue(QueryBus::execute(new GetPublishOverviewQuery($site->id))->hasUnpublishedChanges);
+        self::assertFalse($home->isHomeOfASite());
+        self::assertTrue($draft->isHomeOfASite());
     }
 
     public function test_an_assistant_cannot_save_a_page_directly(): void

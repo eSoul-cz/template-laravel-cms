@@ -29,16 +29,16 @@ final readonly class CreateDraftPageCommandHandler implements CommandHandlerInte
             throw new LogicException('Unsupported command: ' . $command::class);
         }
 
-        // The table defaults `is_published` to true, so the draft says false itself; nothing else is up to the caller.
+        // The table defaults `is_published` to true, so the draft says false itself; nothing else is up to the caller. The
+        // draft is never a site's home page and goes to the end of the site's order.
         $attributes = [
             'title' => $command->title,
             'slug' => $command->slug,
             'description' => $command->description,
             'blocks' => $command->blocks,
             'is_published' => false,
-            'is_home' => false,
             'noindex' => false,
-            'sort' => 0,
+            ...($command->siteId === null ? [] : ['sites' => [['site_id' => $command->siteId, 'sort' => 0, 'in_menu' => true, 'is_home' => false]]]),
         ];
 
         return $this->db->transaction(fn (): SavedPage => $this->writer->save(null, $attributes, RevisionSource::Assistant, $command->author, $command->assistant));

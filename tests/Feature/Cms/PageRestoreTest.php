@@ -16,6 +16,7 @@ use App\Infrastructure\Models\PageRevision;
 use App\Infrastructure\Models\User;
 use Esoul\LaravelCqrs\Facades\CommandBus;
 use Livewire\Livewire;
+use Tests\Support\Sites;
 use Tests\TestCase;
 
 final class PageRestoreTest extends TestCase
@@ -114,6 +115,9 @@ final class PageRestoreTest extends TestCase
 
     private function pageWithTwoVersions(): Page
     {
+        // On a site: a slug is unique per site and language.
+        Sites::main();
+
         $saved = CommandBus::dispatch(new SavePageCommand(null, [
             'title' => 'Old title',
             'slug' => 'old-slug',

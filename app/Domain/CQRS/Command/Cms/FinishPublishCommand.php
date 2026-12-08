@@ -8,17 +8,22 @@ use App\Application\Dto\Cms\PublishOutcome;
 use Esoul\Cqrs\Contracts\CommandInterface;
 
 /**
- * Result reported by the `post {}` block of the Jenkins pipeline.
+ * The result the site's build reports: the publisher's callback, or the `post {}` block of the Jenkins pipeline.
  *
  * @implements CommandInterface<PublishOutcome>
  */
 final readonly class FinishPublishCommand implements CommandInterface
 {
+    /**
+     * @param  string|null  $buildUrl  the Jenkins build
+     * @param  string|null  $release  the release the publisher installed
+     */
     public function __construct(
         public int $publishId,
         public bool $success,
         public ?string $buildUrl,
         public ?string $contentHash,
         public ?string $message,
+        public ?string $release = null,
     ) {}
 }

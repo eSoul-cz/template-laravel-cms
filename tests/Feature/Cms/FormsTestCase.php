@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Cms;
 
+use App\Infrastructure\Models\Site;
 use Closure;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
+use Tests\Support\Sites;
 use Tests\TestCase;
 
 /** Shared set-up of the form endpoint tests: an allowed site, a reCAPTCHA secret and a verifier that approves. */
@@ -47,6 +49,12 @@ abstract class FormsTestCase extends TestCase
         new Filesystem()->deleteDirectory($this->lastResort);
 
         parent::tearDown();
+    }
+
+    /** A site whose URL is the origin of the posts ({@see self::SITE}), so the submissions are recorded on it. */
+    protected function siteOnOrigin(string $key = Sites::KEY): Site
+    {
+        return Sites::create($key, ['en'], self::SITE);
     }
 
     /** @param  array<string, mixed>  $response  fields of Google's answer that differ from an approval */

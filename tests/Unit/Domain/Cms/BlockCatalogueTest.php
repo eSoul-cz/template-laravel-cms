@@ -39,6 +39,9 @@ final class BlockCatalogueTest extends TestCase
                 ['name' => 'alt', 'type' => 'text', 'required' => true, 'maxLength' => 255, 'hint' => 'Describe the image for screen readers.'],
                 ['name' => 'caption', 'type' => 'text', 'required' => false, 'maxLength' => 255],
             ]],
+            ['type' => 'shared', 'fields' => [
+                ['name' => 'shared_block', 'type' => 'shared_block', 'required' => true, 'hint' => 'The shared block whose content appears here, in the page\'s language.'],
+            ]],
         ], BlockCatalogue::standard()->describe());
     }
 
@@ -47,7 +50,7 @@ final class BlockCatalogueTest extends TestCase
         $schema = BlockCatalogue::standard()->blocksJsonSchema();
 
         self::assertSame('array', $schema['type']);
-        self::assertCount(3, $schema['items']['oneOf']);
+        self::assertCount(4, $schema['items']['oneOf']);
 
         $heading = $schema['items']['oneOf'][0];
         self::assertSame(['const' => 'heading'], $heading['properties']['type']);
@@ -99,13 +102,31 @@ final class BlockCatalogueTest extends TestCase
             new BlockType('quote', [new BlockField('quote', BlockFieldType::Textarea, required: true, maxLength: 200, hint: 'The quotation.')]),
         ]);
 
-        self::assertSame('quote', $catalogue->describe()[3]['type']);
-        self::assertSame(['const' => 'quote'], $catalogue->blocksJsonSchema()['items']['oneOf'][3]['properties']['type']);
+        self::assertSame('quote', $catalogue->describe()[4]['type']);
+        self::assertSame(['const' => 'quote'], $catalogue->blocksJsonSchema()['items']['oneOf'][4]['properties']['type']);
         self::assertSame(
             ['type' => 'string', 'maxLength' => 200, 'pattern' => BlockField::NOT_BLANK_PATTERN, 'description' => 'The quotation.'],
-            $catalogue->blocksJsonSchema()['items']['oneOf'][3]['properties']['data']['properties']['quote'],
+            $catalogue->blocksJsonSchema()['items']['oneOf'][4]['properties']['data']['properties']['quote'],
         );
-        self::assertSame($catalogue->find('quote'), $catalogue->types[3]);
+        self::assertSame($catalogue->find('quote'), $catalogue->types[4]);
         self::assertNull($catalogue->find('video'));
+    }
+
+    public function test_a_shared_block_holds_the_catalogue_without_shared_blocks(): void
+    {
+        $catalogue = BlockCatalogue::standard()->without(BlockCatalogue::SHARED);
+        $validator = new BlockValidator($catalogue);
+
+        self::assertSame(['heading', 'text', 'image'], array_column($catalogue->describe(), 'type'));
+        self::assertSame(['Block 1: unknown block type "shared".'], $validator->validate([['type' => 'shared', 'data' => ['shared_block' => '00000000-0000-4000-8000-000000000010']]]));
+    }
+
+    public function test_a_shared_block_is_named_by_its_translation_key(): void
+    {
+        $validator = new BlockValidator(BlockCatalogue::standard());
+
+        self::assertSame([], $validator->validate([['type' => 'shared', 'data' => ['shared_block' => '00000000-0000-4000-8000-000000000010']]]));
+        self::assertSame(['Block 1 (shared): the field "shared_block" must be the translation key of a shared block.'], $validator->validate([['type' => 'shared', 'data' => ['shared_block' => 'contact']]]));
+        self::assertSame(['Block 1 (shared): the field "shared_block" is required.'], $validator->validate([['type' => 'shared', 'data' => []]]));
     }
 }

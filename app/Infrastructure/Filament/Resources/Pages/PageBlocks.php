@@ -9,6 +9,7 @@ use App\Domain\Cms\Blocks\BlockCatalogue;
 use App\Domain\Cms\Blocks\BlockField;
 use App\Domain\Cms\Blocks\BlockFieldType;
 use App\Domain\Cms\Blocks\BlockType;
+use App\Infrastructure\Models\SharedBlock;
 use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\Builder\Block;
 use Filament\Forms\Components\Field;
@@ -53,12 +54,29 @@ final class PageBlocks
                 ->image()
                 ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp', 'image/avif'])
                 ->maxSize(10240),
+            BlockFieldType::SharedBlock => Select::make($field->name)->options(static fn (): array => self::sharedBlockOptions())->searchable(),
         };
 
         return $component
             ->required($field->required)
             ->default($field->default)
             ->helperText($field->hint);
+    }
+
+    /**
+     * One option per shared block (all its languages): translation key => name.
+     *
+     * @return array<string, string>
+     */
+    private static function sharedBlockOptions(): array
+    {
+        $options = [];
+
+        foreach (SharedBlock::query()->orderBy('name')->get() as $block) {
+            $options[$block->translation_key] ??= $block->name;
+        }
+
+        return $options;
     }
 
     private static function icon(?string $name): Heroicon

@@ -43,7 +43,7 @@ final readonly class ProposePageRevisionCommandHandler implements CommandHandler
         return $this->db->transaction(function () use ($command): SavedPage {
             $page = Page::query()->lockForUpdate()->findOrFail($command->pageId);
 
-            if (array_key_exists('slug', $command->changes) && $command->changes['slug'] !== $page->slug && ($page->is_published || $page->is_home)) {
+            if (array_key_exists('slug', $command->changes) && $command->changes['slug'] !== $page->slug && ($page->is_published || $page->isHomeOfASite())) {
                 throw new InvalidPageContent(['The slug of a published page or of the home page cannot be changed by an assistant: the address of a live page must not move.']);
             }
 
@@ -53,7 +53,7 @@ final readonly class ProposePageRevisionCommandHandler implements CommandHandler
             $proposed = [...($pending ?? $page)->only(PageRevisions::PROPOSABLE), ...$changes];
 
             // A slug the pending revision took while the page was not live stays behind once the page is: a live address must not move.
-            if ( ! array_key_exists('slug', $changes) && ($page->is_published || $page->is_home)) {
+            if ( ! array_key_exists('slug', $changes) && ($page->is_published || $page->isHomeOfASite())) {
                 $proposed['slug'] = $page->slug;
             }
 

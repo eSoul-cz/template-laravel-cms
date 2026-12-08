@@ -22,6 +22,7 @@ use App\Infrastructure\Models\User;
 use Esoul\LaravelCqrs\Facades\CommandBus;
 use Esoul\LaravelCqrs\Facades\QueryBus;
 use Tests\Support\PageFixtures;
+use Tests\Support\Sites;
 use Tests\TestCase;
 
 /** The read side the tools of a connector call: pages, one page with its pending revision, revisions, block types, pending revisions. */
@@ -29,20 +30,42 @@ final class PageQueriesTest extends TestCase
 {
     public function test_list_pages_returns_the_pages_that_are_not_deleted_in_the_order_of_the_admin_table(): void
     {
+        $site = Sites::main();
         $second = PageFixtures::page('second', 'Second');
         PageFixtures::page('gone', 'Gone')->delete();
         $draft = CommandBus::dispatch(new CreateDraftPageCommand('Draft', 'draft', null, [], User::factory()->create()));
         PageFixtures::page('first', 'First');
-        $second->update(['sort' => 5]);
+        $second->sites()->updateExistingPivot($site->id, ['sort' => 5]);
         CommandBus::dispatch(new ProposePageRevisionCommand($second->id, ['title' => 'Proposed'], User::factory()->create()));
 
-        $pages = QueryBus::execute(new ListPagesQuery());
+        $pages = QueryBus::execute(new ListPagesQuery($site->id));
 
         self::assertSame(['draft', 'first', 'second'], array_map(static fn ($page): string => $page->slug, $pages));
         self::assertSame([false, false, true], array_map(static fn ($page): bool => $page->hasPendingRevision, $pages));
         self::assertSame([false, true, true], array_map(static fn ($page): bool => $page->isPublished, $pages));
         self::assertSame($draft->pageId, $pages[0]->id);
         self::assertFalse($pages[0]->isHome);
+        self::assertSame([$site->id], $pages[0]->siteIds);
+    }
+
+    public function test_list_pages_of_a_site_leaves_out_the_pages_of_other_sites_and_without_a_site_orders_by_id(): void
+    {
+        $main = Sites::main();
+        $other = Sites::create('other', ['en'], 'https://other.example.com');
+        $first = PageFixtures::page('first', 'First', home: true, sort: 3);
+        $elsewhere = PageFixtures::page('elsewhere', 'Elsewhere', site: $other);
+        $last = PageFixtures::page('last', 'Last');
+
+        $onMain = QueryBus::execute(new ListPagesQuery($main->id));
+        $onOther = QueryBus::execute(new ListPagesQuery($other->id));
+        $all = QueryBus::execute(new ListPagesQuery());
+
+        self::assertSame(['last', 'first'], array_map(static fn ($page): string => $page->slug, $onMain));
+        self::assertSame([false, true], array_map(static fn ($page): bool => $page->isHome, $onMain));
+        self::assertSame(['elsewhere'], array_map(static fn ($page): string => $page->slug, $onOther));
+        self::assertFalse($onOther[0]->isHome, 'the home page of the site main is no home of the site other');
+        self::assertSame([$first->id, $elsewhere->id, $last->id], array_map(static fn ($page): int => $page->id, $all));
+        self::assertSame([[$other->id]], array_map(static fn ($page): array => $page->siteIds, $onOther));
     }
 
     public function test_get_page_returns_the_live_content_and_the_pending_revision(): void
@@ -133,7 +156,7 @@ final class PageQueriesTest extends TestCase
         $catalogue = QueryBus::execute(new ListBlockTypesQuery());
 
         self::assertInstanceOf(BlockCatalogue::class, $catalogue);
-        self::assertSame(['heading', 'text', 'image'], array_column($catalogue->describe(), 'type'));
+        self::assertSame(['heading', 'text', 'image', 'shared'], array_column($catalogue->describe(), 'type'));
 
         $fields = array_column($catalogue->describe(), 'fields', 'type');
         self::assertSame([

@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\CQRS\Command\Cms;
+
+use App\Domain\Cms\InvalidSharedBlock;
+use App\Infrastructure\Models\Page;
+use App\Infrastructure\Models\SharedBlock;
+use App\Infrastructure\Models\SiteLocale;
+use Esoul\Cqrs\Attributes\HandlesCommand;
+use Esoul\Cqrs\Contracts\CommandHandlerInterface;
+use Esoul\Cqrs\Contracts\CommandInterface;
+use Illuminate\Database\ConnectionInterface;
+use LogicException;
+
+#[HandlesCommand(DeleteSharedBlockCommand::class)]
+final readonly class DeleteSharedBlockCommandHandler implements CommandHandlerInterface
+{
+    public function __construct(private ConnectionInterface $db) {}
+
+    /** @throws InvalidSharedBlock */
+    public function handle(CommandInterface $command): null
+    {
+        if ( ! $command instanceof DeleteSharedBlockCommand) {
+            throw new LogicException('Unsupported command: ' . $command::class);
+        }
+
+        $this->db->transaction(function () use ($command): void {
+            $block = SharedBlock::query()->lockForUpdate()->findOrFail($command->sharedBlockId);
+            $remaining = SharedBlock::query()->where('translation_key', $block->translation_key)->whereKeyNot($block->id)->pluck('locale')->all();
+
+            // A page keeps its content when a variant in its language, or in the default language of each of its sites, stays.
+            $losing = $block->usingPages()->reject(static fn (Page $page): bool => in_array($page->locale, $remaining, true)
+                || $page->siteIds() !== [] && SiteLocale::query()->whereIn('site_id', $page->siteIds())->where('position', 0)->whereNotIn('locale', $remaining)->doesntExist());
+
+            if ($losing->isNotEmpty()) {
+                throw new InvalidSharedBlock(['The shared block is used by: ' . $losing->map(static fn (Page $page): string => "{$page->title} (/{$page->slug}, {$page->locale})")->implode(', ') . '. Remove it from these pages first.']);
+            }
+
+            $block->delete();
+        });
+
+        return null;
+    }
+}

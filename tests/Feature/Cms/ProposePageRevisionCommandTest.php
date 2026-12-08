@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\PageFixtures;
 use Tests\Support\SampleContent;
+use Tests\Support\Sites;
 use Tests\TestCase;
 
 final class ProposePageRevisionCommandTest extends TestCase
@@ -57,13 +58,13 @@ final class ProposePageRevisionCommandTest extends TestCase
     public function test_a_pending_revision_is_not_exported(): void
     {
         Storage::fake(PublicMediaStore::MEDIA_DISK);
-        SampleContent::create();
-        $before = QueryBus::execute(new ExportContentQuery())->payload;
+        $site = SampleContent::create();
+        $before = QueryBus::execute(new ExportContentQuery($site->id))->payload;
         $about = Page::query()->where('slug', 'about')->firstOrFail();
 
         CommandBus::dispatch(new ProposePageRevisionCommand($about->id, ['title' => 'Proposed title', 'blocks' => self::NEW_BLOCKS], User::factory()->create(), 'Claude'));
 
-        $after = QueryBus::execute(new ExportContentQuery());
+        $after = QueryBus::execute(new ExportContentQuery($site->id));
         self::assertSame([], $after->problems);
         self::assertSame($before, $after->payload);
         self::assertStringNotContainsString('Proposed title', (string) json_encode($after->payload));
@@ -71,16 +72,17 @@ final class ProposePageRevisionCommandTest extends TestCase
 
     public function test_a_pending_revision_is_no_unpublished_change_and_no_change_since_the_publish(): void
     {
+        $site = Sites::main();
         $this->travelTo('2026-11-29 08:00:00');
         $page = PageFixtures::page('about', 'About');
         $this->travelTo('2026-11-29 09:00:00');
-        Publish::query()->create(['status' => PublishStatus::Success, 'started_at' => now(), 'finished_at' => now()]);
+        Publish::query()->create(['site_id' => $site->id, 'status' => PublishStatus::Success, 'started_at' => now(), 'finished_at' => now()]);
         $this->travelTo('2026-11-29 10:00:00');
 
         CommandBus::dispatch(new ProposePageRevisionCommand($page->id, ['title' => 'Proposed'], User::factory()->create()));
 
-        self::assertFalse(QueryBus::execute(new GetPublishOverviewQuery())->hasUnpublishedChanges);
-        self::assertSame([], QueryBus::execute(new GetChangesSincePublishQuery()));
+        self::assertFalse(QueryBus::execute(new GetPublishOverviewQuery($site->id))->hasUnpublishedChanges);
+        self::assertSame([], QueryBus::execute(new GetChangesSincePublishQuery($site->id)));
     }
 
     public function test_a_later_proposal_continues_from_the_pending_revision(): void

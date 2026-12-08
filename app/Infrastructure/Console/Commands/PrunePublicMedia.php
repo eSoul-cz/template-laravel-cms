@@ -7,14 +7,18 @@ namespace App\Infrastructure\Console\Commands;
 use App\Application\Contract\Cms\PublicMediaStore;
 use App\Domain\Cms\PublishStatus;
 use App\Infrastructure\Models\Publish;
+use App\Infrastructure\Models\Site;
+use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 
 /**
- * Cleans /_cms/ (disk `cms-public`). Every export refreshes the mtime of the files it references, so a file older
- * than the start of a successful publish was not used by any later build. The anchor is the last successful
- * publish older than `--days`: files that dropped out of the site by then are deleted. A page opened before a
- * deploy keeps its images for at least `--days` days, and the images of the deployed site are never deleted (the
- * site was built from an export made after that publish). Scheduled daily by CmsServiceProvider.
+ * Cleans /_cms/ (disk `cms-public`), the one media library of every site. Every export refreshes the mtime of the files it
+ * references, so a file older than the start of a successful publish of a site was not used by any later build of that
+ * site. The anchor of a site is its last successful publish older than `--days`, and the oldest anchor of the sites is the
+ * limit: files that dropped out of every site by then are deleted. A page opened before a deploy keeps its images for at
+ * least `--days` days, and the images of a deployed site are never deleted (it was built from an export made after its
+ * publish). While a site has no such publish nothing is pruned: it may be live from a build whose result never arrived, and
+ * its files may be older than the others' anchors. Scheduled daily by CmsServiceProvider.
  */
 final class PrunePublicMedia extends Command
 {
@@ -32,20 +36,33 @@ final class PrunePublicMedia extends Command
             return self::FAILURE;
         }
 
-        $anchor = Publish::query()
+        // The latest old enough successful publish of each site, then the oldest of them.
+        $anchors = Publish::query()
             ->where('status', PublishStatus::Success)
             ->where('started_at', '<=', now()->subDays($days))
-            ->latest('started_at')
-            ->first();
+            ->groupBy('site_id')
+            ->selectRaw('site_id, max(started_at) as anchor')
+            ->pluck('anchor', 'site_id')
+            ->map(static fn (mixed $anchor): ?CarbonImmutable => is_string($anchor) ? CarbonImmutable::parse($anchor) : null)
+            ->filter();
+        $unanchored = Site::query()->whereKeyNot($anchors->keys()->all())->orderBy('key')->pluck('key');
 
-        if ($anchor?->started_at === null) {
-            $this->info("No successful publish older than {$days} days, nothing to prune.");
+        if ($unanchored->isNotEmpty()) {
+            $this->info("No successful publish older than {$days} days of {$unanchored->implode(', ')}, nothing to prune.");
 
             return self::SUCCESS;
         }
 
-        $deleted = $media->prune($anchor->started_at);
-        $this->info("Deleted {$deleted} file(s) unused since {$anchor->started_at->toIso8601String()}.");
+        $anchor = $anchors->min();
+
+        if ( ! $anchor instanceof CarbonImmutable) {
+            $this->info('There is no site, nothing to prune.');
+
+            return self::SUCCESS;
+        }
+
+        $deleted = $media->prune($anchor);
+        $this->info("Deleted {$deleted} file(s) unused since {$anchor->toIso8601String()}.");
 
         return self::SUCCESS;
     }

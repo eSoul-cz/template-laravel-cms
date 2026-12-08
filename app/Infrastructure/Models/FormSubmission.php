@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
@@ -17,6 +18,8 @@ use Illuminate\Support\Carbon;
  * retention period of the project (docs/forms.md).
  *
  * @property int $id
+ * @property int|null $site_id null when the site was deleted
+ * @property string|null $locale the language of the page the visitor posted from, when the frontend sent it
  * @property string $form
  * @property string $name
  * @property string $email
@@ -26,13 +29,20 @@ use Illuminate\Support\Carbon;
  * @property FormMailStatus $mail_status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Site|null $site
  */
-#[Fillable(['form', 'name', 'email', 'message', 'client_hash', 'recaptcha_score', 'mail_status'])]
+#[Fillable(['site_id', 'locale', 'form', 'name', 'email', 'message', 'client_hash', 'recaptcha_score', 'mail_status'])]
 #[UseFactory(FormSubmissionFactory::class)]
 class FormSubmission extends Model
 {
     /** @use HasFactory<FormSubmissionFactory> */
     use HasFactory;
+
+    /** @return BelongsTo<Site, $this> */
+    public function site(): BelongsTo
+    {
+        return $this->belongsTo(Site::class);
+    }
 
     /** @return array<string, string> */
     protected function casts(): array

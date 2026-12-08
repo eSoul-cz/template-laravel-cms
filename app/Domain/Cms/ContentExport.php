@@ -10,7 +10,8 @@ namespace App\Domain\Cms;
  */
 final readonly class ContentExport
 {
-    public const int SCHEMA_VERSION = 1;
+    /** Contract v2 (ADR-0012): `site`, `locales` with their settings, pages per language with fallback entries. */
+    public const int SCHEMA_VERSION = 2;
 
     /** Same rule as the Zod `pageSchema.slug`. */
     public const string SLUG_PATTERN = '/^[a-z0-9]+(-[a-z0-9]+)*$/';

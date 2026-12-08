@@ -19,6 +19,9 @@ final readonly class BlockCatalogue
     /** Longest body of a text block; a longer text is split over several blocks. */
     public const int BODY_MAX_LENGTH = 20000;
 
+    /** The block type that includes a shared block. */
+    public const string SHARED = 'shared';
+
     /** @param  list<BlockType>  $types */
     public function __construct(public array $types) {}
 
@@ -37,7 +40,17 @@ final readonly class BlockCatalogue
                 new BlockField('alt', BlockFieldType::Text, required: true, maxLength: 255, hint: 'Describe the image for screen readers.'),
                 new BlockField('caption', BlockFieldType::Text, maxLength: 255),
             ], icon: 'OutlinedPhoto'),
+            // A shared block of the CMS (ADR-0011): the export inlines its blocks here, so the frontend never sees this type.
+            new BlockType(self::SHARED, [
+                new BlockField('shared_block', BlockFieldType::SharedBlock, required: true, hint: 'The shared block whose content appears here, in the page\'s language.'),
+            ], icon: 'OutlinedSquare2Stack'),
         ]);
+    }
+
+    /** The catalogue without some types: a shared block holds the blocks of a page, but no shared block. */
+    public function without(string ...$names): self
+    {
+        return new self(array_values(array_filter($this->types, static fn (BlockType $type): bool => ! in_array($type->name, $names, true))));
     }
 
     public function find(string $name): ?BlockType

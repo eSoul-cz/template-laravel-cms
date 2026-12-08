@@ -21,6 +21,8 @@ final readonly class LastResortFile implements FormLastResort
 
         $line = json_encode([
             'at' => now()->toIso8601String(),
+            'site_id' => $message->siteId,
+            'locale' => $message->locale,
             'form' => $message->form,
             'name' => $message->name,
             'email' => $message->email,

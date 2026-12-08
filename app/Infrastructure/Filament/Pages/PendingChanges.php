@@ -9,6 +9,7 @@ use App\Domain\Cms\Diff\PageRevisionDiff;
 use App\Domain\Cms\RevisionStatus;
 use App\Domain\CQRS\Cms\PageRevisions;
 use App\Domain\CQRS\Query\Cms\GetPendingRevisionsQuery;
+use App\Infrastructure\Filament\CmsAdmin;
 use App\Infrastructure\Filament\Resources\Pages\RevisionActions;
 use App\Infrastructure\Models\PageRevision;
 use BackedEnum;
@@ -42,7 +43,7 @@ final class PendingChanges extends Page implements HasTable
 
     public static function getNavigationBadge(): ?string
     {
-        $count = count(QueryBus::execute(new GetPendingRevisionsQuery()));
+        $count = count(QueryBus::execute(new GetPendingRevisionsQuery(CmsAdmin::tenant()?->id)));
 
         return $count === 0 ? null : (string) $count;
     }
@@ -68,7 +69,7 @@ final class PendingChanges extends Page implements HasTable
             ->query(
                 PageRevision::query()
                     ->where('status', RevisionStatus::Pending)
-                    ->whereHas('page', static fn (Builder $pages): Builder => $pages->withoutTrashed())
+                    ->whereHas('page', static fn (Builder $pages): Builder => ($tenant = CmsAdmin::tenant()) === null ? $pages->withoutTrashed() : $pages->withoutTrashed()->onSite($tenant->id))
                     ->with(['page', 'user']),
             )
             ->heading('Changes proposed by an assistant')

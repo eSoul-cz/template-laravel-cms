@@ -6,18 +6,20 @@ namespace App\Infrastructure\Http\Controllers;
 
 use App\Application\Contract\Cms\PublicMediaStore;
 use App\Domain\CQRS\Query\Cms\ExportContentQuery;
+use App\Infrastructure\Http\Middleware\AuthenticateCmsToken;
 use Esoul\LaravelCqrs\Facades\QueryBus;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 /**
- * GET /cms-api/v1/export: content for the build of the static site. The media files the export references are on
- * /_cms/ when the response is sent: the build does not download them, it only checks that the web server serves them.
+ * GET /cms-api/v1/export: content of the site the token belongs to, for its build. The media files the export references are
+ * on /_cms/ when the response is sent: the build does not download them, it only checks that the web server serves them.
  */
 final readonly class ExportController
 {
-    public function __invoke(PublicMediaStore $media): JsonResponse
+    public function __invoke(Request $request, PublicMediaStore $media): JsonResponse
     {
-        $export = QueryBus::execute(new ExportContentQuery());
+        $export = QueryBus::execute(new ExportContentQuery(AuthenticateCmsToken::site($request)->id));
 
         // The same rules as the frontend schema: better a clear 422 here than a failing build.
         if ($export->problems !== []) {

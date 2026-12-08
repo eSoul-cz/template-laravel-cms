@@ -53,10 +53,24 @@ final readonly class PageRevisions
             ->first();
     }
 
-    /** @throws PageRevisionNotRestorable */
+    /**
+     * A slug is unique per site and language (as `PageContent` checks it): another page of the page's language on one of its
+     * sites must not have it.
+     *
+     * @throws PageRevisionNotRestorable
+     */
     public function assertSlugAvailable(PageRevision $revision): void
     {
-        if (Page::withTrashed()->where('slug', $revision->slug)->whereKeyNot($revision->page_id)->exists()) {
+        $page = Page::withTrashed()->findOrFail($revision->page_id);
+
+        $taken = Page::withTrashed()
+            ->where('slug', $revision->slug)
+            ->where('locale', $page->locale)
+            ->whereKeyNot($page->id)
+            ->whereHas('sites', static fn (Builder $sites): Builder => $sites->whereKey($page->siteIds()))
+            ->exists();
+
+        if ($taken) {
             throw new PageRevisionNotRestorable("The slug \"{$revision->slug}\" belongs to another page now.");
         }
     }

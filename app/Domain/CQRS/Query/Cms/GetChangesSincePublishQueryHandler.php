@@ -30,11 +30,12 @@ final readonly class GetChangesSincePublishQueryHandler implements QueryHandlerI
             throw new LogicException('Unsupported query: ' . $query::class);
         }
 
-        $since = $this->publishes->lastSuccessful()?->started_at;
+        $since = $this->publishes->lastSuccessful($query->siteId)?->started_at;
 
         // A change without a revision (a page written outside the commands, a deletion) shows by `updated_at` and `deleted_at`.
         $candidates = Page::query()
             ->withTrashed()
+            ->onSite($query->siteId)
             ->when(
                 $since === null,
                 static fn (Builder $pages): Builder => $pages->whereNull('deleted_at'),

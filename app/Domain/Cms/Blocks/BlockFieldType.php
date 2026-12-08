@@ -18,4 +18,7 @@ enum BlockFieldType: string
 
     /** Path of an image on the cms-media disk. */
     case Image = 'image';
+
+    /** The translation key (a UUID) of a shared block. */
+    case SharedBlock = 'shared_block';
 }

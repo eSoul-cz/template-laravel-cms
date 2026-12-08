@@ -26,7 +26,7 @@ final readonly class GetPendingRevisionsQueryHandler implements QueryHandlerInte
 
         return array_values(PageRevision::query()
             ->where('status', RevisionStatus::Pending)
-            ->whereHas('page', static fn (Builder $pages): Builder => $pages->withoutTrashed())
+            ->whereHas('page', static fn (Builder $pages): Builder => $query->siteId === null ? $pages->withoutTrashed() : $pages->withoutTrashed()->onSite($query->siteId))
             ->with(['page', 'user'])
             ->orderByDesc('id')
             ->get()

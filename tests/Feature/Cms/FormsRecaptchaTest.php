@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature\Cms;
 
 use App\Infrastructure\Models\FormSubmission;
-use App\Infrastructure\Models\SiteSetting;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -28,7 +27,7 @@ final class FormsRecaptchaTest extends FormsTestCase
 
     public function test_a_post_without_a_token_is_rejected_with_the_contact_alternative(): void
     {
-        SiteSetting::current()->update(['contact_email' => 'office@example.com']);
+        $this->siteOnOrigin()->settingsFor('en')->update(['contact_email' => 'office@example.com']);
 
         $this->submit(['recaptcha_token' => ''], json: true)
             ->assertStatus(422)
@@ -39,6 +38,36 @@ final class FormsRecaptchaTest extends FormsTestCase
         self::assertSame(0, FormSubmission::query()->count());
         Mail::assertNothingSent();
         Http::assertNothingSent();
+    }
+
+    public function test_the_contact_alternative_is_the_one_of_the_language_of_the_page(): void
+    {
+        $site = $this->siteOnOrigin();
+        $site->settingsFor('en')->update(['contact_email' => 'office@example.com']);
+        $site->addLocale('cs');
+        $site->addLocale('de');
+        $site->settingsFor('cs')->update(['contact_email' => 'kancelar@example.com']);
+
+        $this->submit(['recaptcha_token' => '', 'locale' => 'cs'], json: true)
+            ->assertJsonPath('message', 'Pro odeslání formuláře zapněte JavaScript nebo nám napište na kancelar@example.com.');
+        // A language without a contact of its own, or one the site does not have, uses the default language's.
+        $this->submit(['recaptcha_token' => '', 'locale' => 'de'], json: true)
+            ->assertJsonPath('message', 'Enable JavaScript or contact us at office@example.com to send this form.');
+        $this->submit(['recaptcha_token' => '', 'locale' => 'fr'], json: true)
+            ->assertJsonPath('message', 'Enable JavaScript or contact us at office@example.com to send this form.');
+    }
+
+    public function test_a_language_the_site_no_longer_has_uses_the_default_contact(): void
+    {
+        $site = $this->siteOnOrigin();
+        $site->settingsFor('en')->update(['contact_email' => 'office@example.com']);
+        $site->addLocale('cs');
+        $site->settingsFor('cs')->update(['contact_email' => 'kancelar@example.com']);
+        // Removing a language keeps its settings row.
+        $site->locales()->where('locale', 'cs')->delete();
+
+        $this->submit(['recaptcha_token' => '', 'locale' => 'cs'], json: true)
+            ->assertJsonPath('message', 'Pro odeslání formuláře zapněte JavaScript nebo nám napište na office@example.com.');
     }
 
     public function test_the_contact_alternative_falls_back_to_the_first_recipient(): void

@@ -1,18 +1,28 @@
 # Forms
 
 The static site (`frontend/`) has no server of its own, so its forms post to this backend. `POST /forms/contact` (route
-`forms.contact`) is a public endpoint for the browsers of the visitors. It is not part of `/cms-api` (that one is for the build agent:
-IP allowlist and token) and not part of the `web` middleware group: a plain cross-origin form post has no CSRF token, and the
+`forms.contact`) is a public endpoint for the browsers of the visitors. It is not part of `/cms-api` (that one is for the publishers of
+the sites, over FastCGI on the project network, with their tokens) and not part of the `web` middleware group: a plain cross-origin form post has no CSRF token, and the
 endpoint needs no cookie or session.
 
 ## How a post is handled
 
 The form is a plain `<form method="post" action="https://admin.example.com/forms/contact">` with the fields `name` (max 120),
 `email`, `message` (max 5000), the hidden honeypot field `website` (name: `cms.forms.honeypot_field`, must stay empty),
-`recaptcha_token` (reCAPTCHA v3 token, action `contact`) and optionally `return_to` (absolute URL on an allowed origin).
+`recaptcha_token` (reCAPTCHA v3 token, action `contact`), optionally `return_to` (absolute URL on an allowed origin) and `locale`, the language
+of the page the form is on (`cs`, `en`, `de-at`; ADR-0012).
 
-1. **Origin check** (middleware `RequireAllowedFormOrigin`): the `Origin` header, else the origin of the `Referer`, must be in
-   `CMS_FORMS_ALLOWED_ORIGINS`. Otherwise `403`. An empty list rejects everything in production and accepts every origin when
+0. **Language** (middleware `UseFormLocale`): every answer, the validation errors and a refused origin included, is in the language of
+   `locale`, looked up by its language part (`de-at` reads `lang/de`); without `locale` in `APP_LOCALE`, and a language
+   without translations falls back to `APP_FALLBACK_LOCALE`. The template ships `lang/en` and `lang/cs` (`forms.php`, and `validation.php` for the rules of the form); a project
+   adds `lang/<language>/forms.php` **and** `lang/<language>/validation.php` (the rules of the form) for each language of its sites, e.g. `lang/de/`; without
+   `validation.php` the validation errors of that language fall back to `APP_FALLBACK_LOCALE`. The submission records the language (`locale`; a value that is not a
+   language code is not recorded).
+
+1. **Origin check** (middleware `RequireAllowedFormOrigin`, `FormOrigins`): the `Origin` header, else the origin of the `Referer`, must be the
+   URL or one of the other origins of a site (admin: **Sites**), or one of the extra origins of `CMS_FORMS_ALLOWED_ORIGINS`. Otherwise
+   `403`. The origin says which site the post belongs to (an extra origin of the environment belongs to the first site). While the
+   database is down only the extra origins are known. No origin at all rejects everything in production and accepts every origin when
    `APP_ENV=local`.
 2. **Validation** (`SubmitContactFormRequest`): `422` / `?form=invalid` on bad input.
 3. `SubmitFormCommand` runs the pipeline:
@@ -23,9 +33,9 @@ The form is a plain `<form method="post" action="https://admin.example.com/forms
       (JavaScript off) is rejected as `captcha_missing` with the message "Enable JavaScript or contact us at <contact>". Without
       `CMS_FORMS_RECAPTCHA_SECRET` the check is skipped with a logged warning outside production; in production the endpoint
       answers `503`. An unreachable Google rejects (`captcha_unavailable`).
-   4. **Delivery**: a `form_submissions` row (shown in the admin under "Form submissions") and an e-mail to
-      `CMS_FORMS_RECIPIENTS` (fallback: the contact e-mail of the site settings) over the `MAIL_*` SMTP settings, sent synchronously.
-      Either one is enough; the row records `mail_status` (`pending`, `sent`, `failed`).
+   4. **Delivery**: a `form_submissions` row with its site (shown in the admin under "Form submissions") and an e-mail to the site's
+      form recipients (its settings in the default language; fallback: the site's contact e-mail, then `CMS_FORMS_RECIPIENTS`) over the
+      `MAIL_*` SMTP settings, sent synchronously. Either one is enough; the row records `mail_status` (`pending`, `sent`, `failed`).
    5. **Last resort**: when both fail, one JSON line is appended to `storage/app/private/forms-last-resort/YYYY-MM.jsonl`
       (outside the webroot, hash instead of address). When that fails too the answer is `failed`.
 
@@ -46,11 +56,11 @@ A plain post gets `303` to `return_to` (an absolute URL on an allowed origin; de
 | `unavailable` | 503 | no reCAPTCHA secret in production |
 | `failed` | 503 | database, e-mail and the last-resort file all failed |
 
-The wording of the messages is in `App\Domain\Cms\FormOutcome`.
+The wording of the messages is in `lang/<language>/forms.php` (`outcomes.<code>`).
 
 ## Setup
 
-- Environment: `CMS_FORMS_ALLOWED_ORIGINS`, `CMS_FORMS_RECIPIENTS`, `CMS_FORMS_RECAPTCHA_SECRET`, `CMS_FORMS_RECAPTCHA_MIN_SCORE`
+- Environment: `CMS_FORMS_ALLOWED_ORIGINS` (extra origins only), `CMS_FORMS_RECIPIENTS` (fallback), `CMS_FORMS_RECAPTCHA_SECRET`, `CMS_FORMS_RECAPTCHA_MIN_SCORE`
   and the `MAIL_*` settings. Register the reCAPTCHA keys for the production domain of the site.
 - Reverse proxy: route `/forms` to the backend next to `/cms-api` and the admin, for example `location /forms { try_files $uri /index.php?$query_string; }`
   on the backend's server block.

@@ -6,6 +6,7 @@ namespace Tests\Feature\Cms;
 
 use App\Infrastructure\Models\FormSubmission;
 use Illuminate\Support\Facades\Mail;
+use Tests\Support\Sites;
 
 final class FormsOriginTest extends FormsTestCase
 {
@@ -74,5 +75,16 @@ final class FormsOriginTest extends FormsTestCase
 
         $this->submit(headers: ['Origin' => 'https://www.example.com'])
             ->assertRedirect('https://www.example.com/?form=sent#form-result');
+    }
+
+    public function test_an_origin_two_sites_claim_is_refused(): void
+    {
+        $this->siteOnOrigin('alpha');
+        Sites::create('beta', url: 'https://beta.test')->update(['extra_origins' => [self::SITE]]);
+
+        $this->submit(json: true)->assertForbidden()->assertJsonPath('code', 'origin_forbidden');
+
+        self::assertSame(0, FormSubmission::query()->count());
+        Mail::assertNothingSent();
     }
 }

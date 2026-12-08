@@ -13,6 +13,6 @@ final readonly class PublishOutcome
         public int $id,
         public PublishStatus $status,
         public ?string $message,
-        public ?string $queueUrl,
+        public ?string $buildRef,
     ) {}
 }

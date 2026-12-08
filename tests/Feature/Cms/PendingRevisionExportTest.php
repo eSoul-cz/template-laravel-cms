@@ -18,7 +18,7 @@ use Tests\Support\SampleContent;
 use Tests\TestCase;
 
 /**
- * The content export contract v1 does not see proposals: with pending revisions and draft pages in the database the export is
+ * The content export contract v2 does not see proposals: with pending revisions and draft pages in the database the export is
  * still byte for byte the committed golden export.
  */
 final class PendingRevisionExportTest extends TestCase
@@ -29,7 +29,7 @@ final class PendingRevisionExportTest extends TestCase
     {
         Storage::fake(PublicMediaStore::MEDIA_DISK);
         $this->travelTo('2026-11-18 08:00:00');
-        SampleContent::create();
+        $site = SampleContent::create();
         $user = User::factory()->create();
 
         foreach (['home', 'about', 'thanks'] as $slug) {
@@ -41,10 +41,10 @@ final class PendingRevisionExportTest extends TestCase
             ));
         }
 
-        CommandBus::dispatch(new CreateDraftPageCommand('Pricing', 'pricing', 'Our prices', [['type' => 'text', 'data' => ['body' => 'Prices']]], $user, 'Claude'));
+        CommandBus::dispatch(new CreateDraftPageCommand('Pricing', 'pricing', 'Our prices', [['type' => 'text', 'data' => ['body' => 'Prices']]], $user, 'Claude', $site->id));
         self::assertSame(3, PageRevision::query()->where('status', 'pending')->count());
 
-        $export = QueryBus::execute(new ExportContentQuery());
+        $export = QueryBus::execute(new ExportContentQuery($site->id));
 
         self::assertSame([], $export->problems);
         self::assertSame(

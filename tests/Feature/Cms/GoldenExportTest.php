@@ -28,9 +28,9 @@ final class GoldenExportTest extends TestCase
     {
         Storage::fake(PublicMediaStore::MEDIA_DISK);
         $this->travelTo('2026-11-18 08:00:00');
-        SampleContent::create();
+        $site = SampleContent::create();
 
-        $export = QueryBus::execute(new ExportContentQuery());
+        $export = QueryBus::execute(new ExportContentQuery($site->id));
 
         self::assertSame([], $export->problems);
 
@@ -47,12 +47,12 @@ final class GoldenExportTest extends TestCase
     public function test_the_hash_does_not_depend_on_the_generation_time(): void
     {
         Storage::fake(PublicMediaStore::MEDIA_DISK);
-        SampleContent::create();
+        $site = SampleContent::create();
 
         $this->travelTo('2026-11-18 08:00:00');
-        $first = QueryBus::execute(new ExportContentQuery())->payload;
+        $first = QueryBus::execute(new ExportContentQuery($site->id))->payload;
         $this->travelTo('2026-11-19 09:30:00');
-        $second = QueryBus::execute(new ExportContentQuery())->payload;
+        $second = QueryBus::execute(new ExportContentQuery($site->id))->payload;
 
         self::assertNotSame($first['generatedAt'], $second['generatedAt']);
         self::assertSame($first['contentHash'], $second['contentHash']);

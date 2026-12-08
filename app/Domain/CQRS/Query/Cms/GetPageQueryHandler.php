@@ -41,7 +41,7 @@ final readonly class GetPageQueryHandler implements QueryHandlerInterface
             $page->slug,
             $page->description,
             $page->is_published,
-            $page->is_home,
+            $page->isHomeOfASite(),
             $page->noindex,
             $page->og_image,
             $blocks,

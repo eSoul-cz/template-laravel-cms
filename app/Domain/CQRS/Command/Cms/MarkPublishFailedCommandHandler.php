@@ -31,6 +31,6 @@ final readonly class MarkPublishFailedCommandHandler implements CommandHandlerIn
             ]);
         }
 
-        return new PublishOutcome($publish->id, $publish->status, $publish->message, $publish->jenkins_queue_url);
+        return new PublishOutcome($publish->id, $publish->status, $publish->message, $publish->build_ref);
     }
 }

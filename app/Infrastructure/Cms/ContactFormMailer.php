@@ -18,10 +18,10 @@ final readonly class ContactFormMailer implements FormMailer
 
     public function send(FormMessage $message): void
     {
-        $recipients = $this->recipients->all();
+        $recipients = $this->recipients->all($message->siteId);
 
         if ($recipients === []) {
-            throw new RuntimeException('No form recipient is configured (CMS_FORMS_RECIPIENTS or the contact e-mail of the site settings).');
+            throw new RuntimeException('No form recipient is configured (the form recipients or the contact e-mail of the site settings, or CMS_FORMS_RECIPIENTS).');
         }
 
         Mail::to($recipients)->send(new ContactFormMail($message));

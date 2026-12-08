@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\Support\PageFixtures;
 use Tests\Support\SampleContent;
+use Tests\Support\Sites;
 use Tests\TestCase;
 
 final class PageRevisionTest extends TestCase
@@ -119,6 +120,34 @@ final class PageRevisionTest extends TestCase
         self::assertNull(CommandBus::dispatch(new SavePageCommand($saved->pageId, ['slug' => 'about'], RevisionSource::Admin, null))->revisionId);
     }
 
+    public function test_a_slug_is_unique_per_site_and_language_only(): void
+    {
+        $main = Sites::main();
+        $other = Sites::create('other', ['en', 'cs'], 'https://other.example.com');
+        PageFixtures::page('about', 'About');
+
+        // Another site, the same language: free. The same site and another language: free.
+        $elsewhere = CommandBus::dispatch(new SavePageCommand(null, ['title' => 'About', 'slug' => 'about', 'sites' => [['site_id' => $other->id]]], RevisionSource::Admin, null));
+        $czech = CommandBus::dispatch(new SavePageCommand(null, ['title' => 'O nás', 'slug' => 'about', 'locale' => 'cs', 'sites' => [['site_id' => $other->id]]], RevisionSource::Admin, null));
+
+        self::assertSame([$other->id], Page::query()->findOrFail($elsewhere->pageId)->siteIds());
+        self::assertSame('cs', Page::query()->findOrFail($czech->pageId)->locale);
+
+        // The same site and language: taken, and a page that moves onto the site is checked against it too.
+        foreach ([$main, $other] as $site) {
+            try {
+                CommandBus::dispatch(new SavePageCommand(null, ['title' => 'Dup', 'slug' => 'about', 'sites' => [['site_id' => $site->id]]], RevisionSource::Admin, null));
+                self::fail('Expected InvalidPageContent.');
+            } catch (InvalidPageContent $invalid) {
+                self::assertStringContainsString('is used by another page', implode("\n", $invalid->problems));
+            }
+        }
+
+        $movable = PageFixtures::page('movable', 'Movable', site: $other);
+        $this->expectException(InvalidPageContent::class);
+        CommandBus::dispatch(new SavePageCommand($movable->id, ['slug' => 'about', 'sites' => [['site_id' => $main->id]]], RevisionSource::Admin, null));
+    }
+
     public function test_a_page_that_was_not_created_has_no_revision(): void
     {
         try {
@@ -166,8 +195,11 @@ final class PageRevisionTest extends TestCase
     public function test_a_deleted_page_keeps_its_revisions_and_is_not_exported(): void
     {
         Storage::fake(PublicMediaStore::MEDIA_DISK);
-        SampleContent::create();
+        $site = SampleContent::create();
         $about = Page::query()->where('slug', 'about')->firstOrFail();
+        $exported = static fn (): array => array_map(static fn (array $page): string => $page['locale'] . ':' . $page['slug'], QueryBus::execute(new ExportContentQuery($site->id))->payload['pages']);
+        $before = $exported();
+        self::assertContains('en:about', $before);
         CommandBus::dispatch(new SavePageCommand($about->id, ['title' => 'About us (edited)'], RevisionSource::Admin, null));
 
         $about->delete();
@@ -175,6 +207,6 @@ final class PageRevisionTest extends TestCase
         self::assertTrue($about->refresh()->trashed());
         self::assertNull(Page::query()->where('slug', 'about')->first());
         self::assertSame(1, PageRevision::query()->where('page_id', $about->id)->count());
-        self::assertSame(['home', 'thanks'], array_column(QueryBus::execute(new ExportContentQuery())->payload['pages'], 'slug'));
+        self::assertSame(array_values(array_diff($before, ['en:about'])), $exported());
     }
 }

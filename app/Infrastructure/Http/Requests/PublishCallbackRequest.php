@@ -10,15 +10,17 @@ use App\Infrastructure\Models\Publish;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * POST /cms-api/v1/publishes/{publish}/status: the result Jenkins reports after the site build.
+ * POST /cms-api/v1/publishes/{publish}/status: the result the site's build reports, from the publisher or from Jenkins.
  *
- * Body: {"result": "SUCCESS"|"UNSTABLE"|"FAILURE"|"ABORTED"|…, "buildUrl": "…", "contentHash": "sha256:…", "message": "…"}
- * `UNSTABLE` deployed the site (a warning only): success with a note in `message`.
+ * Body: {"result": "SUCCESS"|"UNSTABLE"|"FAILURE"|"ABORTED"|…, "contentHash": "sha256:…", "message": "…", and from the publisher
+ * "release": "r<UTC timestamp>-<short sha>", from Jenkins "buildUrl": "…"}. `UNSTABLE` deployed the site (a warning only):
+ * success with a note in `message`.
  *
  * @property-read string $result
  * @property-read string|null $buildUrl
  * @property-read string|null $contentHash
  * @property-read string|null $message
+ * @property-read string|null $release
  */
 final class PublishCallbackRequest extends FormRequest
 {
@@ -36,6 +38,7 @@ final class PublishCallbackRequest extends FormRequest
             'buildUrl' => ['nullable', 'url', 'max:255'],
             'contentHash' => ['nullable', 'string', 'max:80'],
             'message' => ['nullable', 'string', 'max:2000'],
+            'release' => ['nullable', 'string', 'max:100'],
         ];
     }
 
@@ -54,6 +57,7 @@ final class PublishCallbackRequest extends FormRequest
             buildUrl: $this->filled('buildUrl') ? $this->string('buildUrl')->toString() : null,
             contentHash: $this->filled('contentHash') ? $this->string('contentHash')->toString() : null,
             message: $message,
+            release: $this->filled('release') ? $this->string('release')->toString() : null,
         );
     }
 }

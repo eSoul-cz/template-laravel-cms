@@ -6,7 +6,7 @@ namespace App\Domain\Cms;
 
 /**
  * How a form submission ended. `code` is what the frontend sees (`?form=<code>` and the JSON `code`); the
- * human messages are all here, in English, so one place holds the wording.
+ * human messages are in `lang/<language>/forms.php` (`outcomes.<code>`), in the language of the visitor's page.
  */
 enum FormOutcome: string
 {
@@ -25,23 +25,5 @@ enum FormOutcome: string
     public function isSent(): bool
     {
         return $this === self::Sent;
-    }
-
-    /** @param  string|null  $contact  contact e-mail of the site, offered as the alternative to the form */
-    public function message(?string $contact = null): string
-    {
-        $alternative = $contact === null ? '' : " or contact us at {$contact}";
-
-        return match ($this) {
-            self::Sent => 'Thank you, your message has been sent.',
-            self::Invalid => 'Please check the form and try again.',
-            self::OriginForbidden => 'This website is not allowed to send messages.',
-            self::RateLimited => "Too many messages from your address. Please try again later{$alternative}.",
-            self::CaptchaMissing => "Enable JavaScript{$alternative} to send this form.",
-            self::CaptchaFailed => "We could not verify that you are human. Please try again{$alternative}.",
-            self::CaptchaUnavailable => "The spam check is not available right now. Please try again later{$alternative}.",
-            self::Unavailable => "The form is temporarily unavailable. Please try again later{$alternative}.",
-            self::Failed => "Your message could not be saved. Please try again later{$alternative}.",
-        };
     }
 }

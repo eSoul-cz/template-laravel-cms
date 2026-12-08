@@ -13,6 +13,9 @@ final readonly class BlockField
     /** What an image field holds: a file directly in `images/` of the media disk, never a path that leaves it. */
     public const string IMAGE_PATH_PATTERN = '^images/[A-Za-z0-9][A-Za-z0-9._-]{0,200}$';
 
+    /** What a shared block field holds: the translation key of a shared block. */
+    public const string UUID_PATTERN = '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$';
+
     /**
      * @param  array<array-key, string>  $options  `Choice` only: allowed stored value => label
      * @param  string|null  $default  value a new block starts with
@@ -55,6 +58,10 @@ final readonly class BlockField
             return 'must be the path of an uploaded image (images/<file name>)';
         }
 
+        if ($this->type === BlockFieldType::SharedBlock && $value !== '' && preg_match('#' . self::UUID_PATTERN . '#', $value) !== 1) {
+            return 'must be the translation key of a shared block';
+        }
+
         return null;
     }
 
@@ -86,6 +93,7 @@ final readonly class BlockField
         $schema = match ($this->type) {
             BlockFieldType::Choice => ['enum' => $this->choiceValues()],
             BlockFieldType::Image => ['type' => 'string', 'pattern' => self::IMAGE_PATH_PATTERN],
+            BlockFieldType::SharedBlock => ['type' => 'string', 'pattern' => self::UUID_PATTERN],
             BlockFieldType::Text, BlockFieldType::Textarea => ['type' => 'string'],
         };
 
