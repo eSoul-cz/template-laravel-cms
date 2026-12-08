@@ -6,6 +6,7 @@ namespace Tests\Feature\Cms;
 
 use App\Application\Contract\Cms\PublicMediaStore;
 use App\Domain\Cms\PublishStatus;
+use App\Domain\Cms\PublishTrigger;
 use App\Infrastructure\Models\Publish;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\Sites;
@@ -26,6 +27,50 @@ final class PrunePublicMediaTest extends TestCase
 
         $disk->assertMissing('old.png');
         $disk->assertExists('fresh.png');
+    }
+
+    public function test_the_files_of_every_release_the_publisher_keeps_stay(): void
+    {
+        $disk = Storage::fake(PublicMediaStore::DISK);
+        $site = Sites::main();
+        // Built in this order: a rollback to the release of 50 days, then three newer builds, which the publisher keeps.
+        $this->build($site->id, 'r20261009T000000Z-aaaaaaa', 60);
+        $this->build($site->id, 'r20261019T000000Z-bbbbbbb', 50);
+        Publish::factory()->release('r20261019T000000Z-bbbbbbb')->create(['site_id' => $site->id, 'trigger' => PublishTrigger::Rollback, 'started_at' => now()->subDays(40), 'finished_at' => now()->subDays(40)]);
+        $this->build($site->id, 'r20261108T000000Z-ccccccc', 30);
+        $this->build($site->id, 'r20261118T000000Z-ddddddd', 20);
+        $this->build($site->id, 'r20261128T000000Z-eeeeeee', 10);
+
+        // Each file was touched by the export of the one build that used it.
+        foreach (['only-60.png' => 60, 'only-50.png' => 50, 'only-30.png' => 30] as $name => $days) {
+            $disk->put($name, 'a');
+            touch($disk->path($name), now()->subDays($days)->addMinute()->getTimestamp());
+        }
+
+        $this->artisan('cms:prune-public-media')->assertSuccessful();
+
+        // The oldest kept release (30 days) can be rolled back to; the release of the replaced rollback is gone.
+        $disk->assertExists('only-30.png');
+        $disk->assertMissing('only-50.png');
+        $disk->assertMissing('only-60.png');
+    }
+
+    public function test_the_files_of_the_previous_release_older_than_the_newest_three_stay(): void
+    {
+        $disk = Storage::fake(PublicMediaStore::DISK);
+        $site = Sites::main();
+        // A rollback to the release of 50 days, then a build: the publisher keeps the rolled back release as the previous one.
+        $this->build($site->id, 'r20261019T000000Z-bbbbbbb', 50);
+        $this->build($site->id, 'r20261108T000000Z-ccccccc', 30);
+        $this->build($site->id, 'r20261118T000000Z-ddddddd', 20);
+        Publish::factory()->release('r20261019T000000Z-bbbbbbb')->create(['site_id' => $site->id, 'trigger' => PublishTrigger::Rollback, 'started_at' => now()->subDays(15), 'finished_at' => now()->subDays(15)]);
+        $this->build($site->id, 'r20261128T000000Z-eeeeeee', 10);
+        $disk->put('only-50.png', 'a');
+        touch($disk->path('only-50.png'), now()->subDays(50)->addMinute()->getTimestamp());
+
+        $this->artisan('cms:prune-public-media')->assertSuccessful();
+
+        $disk->assertExists('only-50.png');
     }
 
     public function test_the_oldest_anchor_of_the_sites_limits_the_deletion(): void
@@ -97,5 +142,10 @@ final class PrunePublicMediaTest extends TestCase
         self::assertSame(substr($hash, 0, 20) . '.png', resolve(PublicMediaStore::class)->name($hash, 'image/png'));
         self::assertNull(resolve(PublicMediaStore::class)->name($hash, 'text/html'));
         self::assertNull(resolve(PublicMediaStore::class)->name('short', 'image/png'));
+    }
+
+    private function build(int $siteId, string $release, int $daysAgo): void
+    {
+        Publish::factory()->release($release)->create(['site_id' => $siteId, 'started_at' => now()->subDays($daysAgo), 'finished_at' => now()->subDays($daysAgo)]);
     }
 }

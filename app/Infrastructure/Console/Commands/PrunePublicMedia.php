@@ -7,7 +7,6 @@ namespace App\Infrastructure\Console\Commands;
 use App\Application\Contract\Cms\PublicMediaStore;
 use App\Domain\Cms\PublishStatus;
 use App\Domain\Cms\PublishTrigger;
-use App\Domain\CQRS\Cms\CurrentPublish;
 use App\Infrastructure\Models\Publish;
 use App\Infrastructure\Models\Site;
 use Carbon\CarbonImmutable;
@@ -24,11 +23,14 @@ use Illuminate\Console\Command;
  */
 final class PrunePublicMedia extends Command
 {
+    /** The releases a publisher keeps (`publish-build.sh`): the live one and two to roll back to. */
+    private const int KEPT_RELEASES = 3;
+
     protected $signature = 'cms:prune-public-media {--days=7 : How long to keep files the site no longer references}';
 
     protected $description = 'Delete site media (/_cms/) that no recent build references.';
 
-    public function handle(PublicMediaStore $media, CurrentPublish $publishes): int
+    public function handle(PublicMediaStore $media): int
     {
         $days = (int) $this->option('days');
 
@@ -49,12 +51,26 @@ final class PrunePublicMedia extends Command
             ->map(static fn (mixed $anchor): ?CarbonImmutable => is_string($anchor) ? CarbonImmutable::parse($anchor) : null)
             ->filter();
 
-        // A site rolled back serves an older build: the files its export referenced stay.
+        // The site can be rolled back to any release its publisher keeps (ADR-0010 Decision 7): the newest three, and the
+        // active and the previous one, which after a rollback can be older. The files the builds of those releases exported
+        // stay. A release shared by several publishes counts from the first of them.
         foreach ($anchors->keys() as $siteId) {
-            $live = $publishes->rollback($siteId) === null ? null : $publishes->live($siteId)?->started_at;
+            $successful = Publish::query()->where('site_id', $siteId)->where('status', PublishStatus::Success)->whereNotNull('release');
+            // What was live last and before it: builds and rollbacks in the order they happened.
+            $liveAndPrevious = (clone $successful)->orderByDesc('id')->pluck('release')->unique()->take(2)->all();
+            $builds = (clone $successful)
+                ->where('trigger', '!=', PublishTrigger::Rollback)
+                ->groupBy('release')
+                ->selectRaw('release, min(started_at) as started')
+                ->orderByDesc('release')
+                ->get();
+            $kept = $builds->filter(static fn (Publish $build, int $index): bool => $index < self::KEPT_RELEASES || in_array($build->release, $liveAndPrevious, true))
+                ->map(static fn (Publish $build): ?CarbonImmutable => is_string($build->getAttribute('started')) ? CarbonImmutable::parse($build->getAttribute('started')) : null)
+                ->filter()
+                ->min();
 
-            if ($live !== null && $live->lessThan($anchors[$siteId])) {
-                $anchors[$siteId] = CarbonImmutable::parse($live);
+            if ($kept instanceof CarbonImmutable && $kept->lessThan($anchors[$siteId])) {
+                $anchors[$siteId] = $kept;
             }
         }
 

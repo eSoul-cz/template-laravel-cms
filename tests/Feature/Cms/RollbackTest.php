@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Cms;
 
+use App\Application\Cms\SitePublishLock;
 use App\Application\Contract\Cms\PublicMediaStore;
 use App\Domain\Cms\PublishStatus;
 use App\Domain\Cms\PublishTrigger;
@@ -28,15 +29,19 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Sleep;
 use Livewire\Livewire;
-use Tests\Support\SampleContent;
+use RuntimeException;
+use Tests\Support\PageFixtures;
 use Tests\Support\Sites;
 use Tests\TestCase;
 
 /** Rolling a site back from the admin (ADR-0010 Decision 7) and the pause of automatic publishing that follows. */
 final class RollbackTest extends TestCase
 {
-    private const string PUBLISHER = 'http://publisher-example:8787';
+    private const string PUBLISHER = 'http://publisher-main:8787';
+
+    private const string SITE_RELEASE = 'https://main.example.com/.well-known/release';
 
     private const string OLDER = 'r20261208T090000Z-aaaaaaa';
 
@@ -56,9 +61,9 @@ final class RollbackTest extends TestCase
 
         Storage::fake(PublicMediaStore::MEDIA_DISK);
         config(['cms.deploy_scheme' => 'auto']);
-        $this->site = SampleContent::create();
-        Sites::tokens(SampleContent::SITE_KEY);
-        Sites::env(SampleContent::SITE_KEY, ['PUBLISHER_TOKEN' => 'publisher-secret']);
+        $this->site = Sites::main();
+        Sites::tokens();
+        Sites::env(Sites::KEY, ['PUBLISHER_TOKEN' => 'publisher-secret']);
         $this->older = $this->build(self::OLDER, 'sha256:older');
         $this->newer = $this->build(self::NEWER, 'sha256:newer');
         $this->admin = User::factory()->create(['name' => 'Ada', 'is_admin' => true]);
@@ -150,6 +155,7 @@ final class RollbackTest extends TestCase
     {
         Queue::fake([AutoPublishSite::class]);
         Http::fake([self::PUBLISHER . '/publishes' => Http::response(['state' => 'queued'], 202)]);
+        PageFixtures::page('home', 'Home', home: true);
         // A job that was queued for a change before the rollback finds automatic publishing paused and publishes nothing.
         $this->edit('About us, before the rollback');
         Queue::assertPushed(AutoPublishSite::class, 1);
@@ -202,6 +208,107 @@ final class RollbackTest extends TestCase
         Livewire::test(PublishWebsite::class)->assertSee(self::OLDER)->assertSee('automatic publishing is paused');
     }
 
+    public function test_a_lost_answer_is_a_rollback_when_the_site_serves_the_release(): void
+    {
+        Http::fake([
+            self::PUBLISHER . '/rollbacks' => Http::failedConnection(),
+            self::SITE_RELEASE => Http::response(self::OLDER . "\n"),
+        ]);
+
+        CommandBus::dispatch(new RollBackSiteCommand($this->admin, $this->site->id, self::OLDER));
+
+        $rollback = Publish::query()->where('trigger', PublishTrigger::Rollback)->sole();
+        self::assertSame([PublishStatus::Success, self::OLDER, self::NEWER], [$rollback->status, $rollback->release, $rollback->previous_release]);
+        self::assertTrue(app(CurrentPublish::class)->autoPublishPaused($this->site->id));
+    }
+
+    public function test_a_lost_answer_is_a_failure_when_the_site_still_serves_another_release(): void
+    {
+        Http::fake([
+            self::PUBLISHER . '/rollbacks' => Http::failedConnection(),
+            self::SITE_RELEASE => Http::response(self::NEWER),
+        ]);
+
+        try {
+            CommandBus::dispatch(new RollBackSiteCommand($this->admin, $this->site->id, self::OLDER));
+            self::fail('A rollback the site does not serve was taken as done.');
+        } catch (RollbackRefused $refused) {
+            self::assertSame(RollbackRefusal::Failed, $refused->reason);
+        }
+
+        self::assertSame(PublishStatus::Failed, Publish::query()->where('trigger', PublishTrigger::Rollback)->sole()->status);
+        self::assertFalse($this->site->refresh()->auto_publish_paused);
+    }
+
+    public function test_the_record_and_the_pause_are_written_together(): void
+    {
+        Http::fake([self::PUBLISHER . '/rollbacks' => Http::response(['previous' => self::NEWER, 'current' => self::OLDER])]);
+        Site::updating(static fn () => throw new RuntimeException('The database refused the pause.'));
+
+        try {
+            CommandBus::dispatch(new RollBackSiteCommand($this->admin, $this->site->id, self::OLDER));
+            self::fail('The pause was lost silently.');
+        } catch (RuntimeException) {
+        }
+
+        // No rollback in the history that does not hold automatic publishing.
+        self::assertSame(0, Publish::query()->where('trigger', PublishTrigger::Rollback)->count());
+    }
+
+    public function test_a_rollback_waits_for_an_automatic_publish_that_is_being_started(): void
+    {
+        Sleep::fake();
+        Sleep::syncWithCarbon();
+        Http::fake();
+        $starting = SitePublishLock::of($this->site->id, 60);
+        self::assertTrue($starting->get());
+
+        try {
+            CommandBus::dispatch(new RollBackSiteCommand($this->admin, $this->site->id, self::OLDER));
+            self::fail('A rollback ran while an automatic publish was being started.');
+        } catch (RollbackRefused $refused) {
+            self::assertSame(RollbackRefusal::Busy, $refused->reason);
+        }
+
+        Http::assertNothingSent();
+        $starting->release();
+
+        // While a rollback holds the lock, an automatic publish waits for it instead of starting.
+        $rolling = SitePublishLock::of($this->site->id, 60);
+        self::assertTrue($rolling->get());
+        $job = new AutoPublishSite($this->site->id)->withFakeQueueInteractions();
+        $job->handle(app(CurrentPublish::class), app(PublishNotifications::class));
+        $job->assertReleased(1);
+        Http::assertNothingSent();
+    }
+
+    public function test_resume_publishing_resumes_only_the_sites_the_administrator_confirmed(): void
+    {
+        $this->rollBack();
+        $other = Sites::create('other');
+        $dialog = Livewire::test(PublishWebsite::class)->mountAction('resumePublishing');
+
+        // Before the dialog is confirmed, a rebuild ends this site's rollback and another site is rolled back.
+        Publish::factory()->release('r20261208T110000Z-ccccccc')->create(['site_id' => $this->site->id]);
+        Publish::factory()->release('r20261208T080000Z-ddddddd')->create(['site_id' => $other->id]);
+        Publish::factory()->release('r20261208T080000Z-ddddddd')->create(['site_id' => $other->id, 'trigger' => PublishTrigger::Rollback]);
+        $other->update(['auto_publish_paused' => true]);
+
+        $dialog->callMountedAction();
+
+        self::assertTrue(app(CurrentPublish::class)->autoPublishPaused($other->id));
+        Http::assertNotSent(fn (Request $request): bool => str_ends_with($request->url(), '/publishes'));
+    }
+
+    public function test_a_rollback_after_a_failed_build_shows_the_rolled_back_release(): void
+    {
+        Publish::factory()->failed()->create(['site_id' => $this->site->id]);
+
+        $this->rollBack();
+
+        Livewire::test(PublishWebsite::class)->assertSee('(rolled back)')->assertDontSee('Failed:');
+    }
+
     private function rollBack(): void
     {
         Http::fake([self::PUBLISHER . '/rollbacks' => Http::response(['previous' => self::NEWER, 'current' => self::OLDER])]);
@@ -210,20 +317,12 @@ final class RollbackTest extends TestCase
 
     private function build(string $release, string $hash): Publish
     {
-        return Publish::query()->create([
-            'site_id' => $this->site->id,
-            'status' => PublishStatus::Success,
-            'trigger' => PublishTrigger::Manual,
-            'release' => $release,
-            'content_hash' => $hash,
-            'started_at' => now(),
-            'finished_at' => now(),
-        ]);
+        return Publish::factory()->release($release, $hash)->create(['site_id' => $this->site->id]);
     }
 
     private function edit(string $title): void
     {
-        $page = Page::query()->where('slug', 'about')->sole();
+        $page = Page::query()->where('slug', 'home')->sole();
         CommandBus::dispatch(new SavePageCommand($page->id, ['title' => $title], RevisionSource::Admin, $this->admin));
     }
 }

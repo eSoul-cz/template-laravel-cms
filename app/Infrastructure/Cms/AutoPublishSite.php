@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Cms;
 
 use App\Application\Cms\CmsSettings;
+use App\Application\Cms\SitePublishLock;
 use App\Domain\Cms\PublishBlocked;
 use App\Domain\Cms\PublishStatus;
 use App\Domain\Cms\PublishTrigger;
@@ -22,7 +23,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\Jobs\SyncJob;
-use Illuminate\Support\Facades\Cache;
 
 /**
  * Publishes a site after a burst of content changes, with `DEPLOY_SCHEME=auto` (ADR-0010 Decision 9). Every change queues a
@@ -87,14 +87,16 @@ final class AutoPublishSite implements ShouldBeUniqueUntilProcessing, ShouldQueu
 
     public function handle(CurrentPublish $publishes, PublishNotifications $notifications): void
     {
-        // One process runs a sync job: nothing to lock, and releasing it queues nothing.
+        // One process runs a sync job: nothing to lock, and releasing it queues nothing. (A development set-up: a rollback in
+        // another request is not kept out here.)
         if ($this->job instanceof SyncJob) {
             $this->publishBurst($publishes, $notifications, true);
 
             return;
         }
 
-        $lock = Cache::lock("cms.auto_publish.run.{$this->siteId}", self::LOCK_SECONDS);
+        // The same lock as a rollback's: the check of the pause and the start of the publish never straddle a rollback.
+        $lock = SitePublishLock::of($this->siteId, self::LOCK_SECONDS);
 
         if ( ! $lock->get()) {
             $this->release(1);

@@ -18,4 +18,7 @@ interface SiteRollback
      * @throws RollbackRefused
      */
     public function rollBack(string $siteKey, string $release): array;
+
+    /** The release the site serves (its `/.well-known/release`), or null when it cannot be read (a locked site, a network error). */
+    public function servedRelease(string $siteUrl): ?string;
 }

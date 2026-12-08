@@ -294,19 +294,24 @@ final class PublishWebsite extends Page implements HasTable
         return CmsAdmin::sites()->filter(static fn (Site $site): bool => $publishes->autoPublishPaused($site->id))->values()->toBase();
     }
 
-    /** @return list<CheckboxList> the paused sites to resume, when there is more than one */
+    /**
+     * The paused sites to resume, also when there is one: the dialog confirms these sites, and only they are resumed, even if
+     * another site is paused by the time it is confirmed.
+     *
+     * @return list<CheckboxList>
+     */
     private static function pausedChoice(): array
     {
         $paused = self::pausedSites();
 
-        return $paused->count() > 1 ? [
+        return [
             CheckboxList::make('sites')
                 ->label('Sites')
                 ->options($paused->mapWithKeys(static fn (Site $site): array => [$site->id => $site->name])->all())
                 ->default($paused->map(static fn (Site $site): int => $site->id)->all())
                 ->required()
                 ->bulkToggleable(),
-        ] : [];
+        ];
     }
 
     /** @param  array<array-key, mixed>  $data */
@@ -318,8 +323,8 @@ final class PublishWebsite extends Page implements HasTable
             return;
         }
 
-        $chosen = is_array($data['sites'] ?? null) ? array_map(static fn (mixed $id): int => is_numeric($id) ? (int) $id : 0, $data['sites']) : null;
-        $sites = self::pausedSites()->filter(static fn (Site $site): bool => $chosen === null || in_array($site->id, $chosen, true));
+        $chosen = is_array($data['sites'] ?? null) ? array_map(static fn (mixed $id): int => is_numeric($id) ? (int) $id : 0, $data['sites']) : [];
+        $sites = self::pausedSites()->filter(static fn (Site $site): bool => in_array($site->id, $chosen, true));
 
         foreach ($sites as $site) {
             CommandBus::dispatch(new ResumeAutoPublishCommand($user, $site->id));
@@ -481,15 +486,14 @@ final class PublishWebsite extends Page implements HasTable
         }
 
         // The build that finished last decides what is live (a start build may be recorded after an older publish ended); a
-        // rollback is no build.
+        // rollback is no build, but a failure before it no longer says what is live.
         $latest = Publish::query()->where('site_id', $overview->siteId)->where('trigger', '!=', PublishTrigger::Rollback)->whereNotNull('finished_at')->latest('finished_at')->latest('id')->first();
-
-        if ($latest instanceof Publish && $latest->status === PublishStatus::Failed) {
-            return Text::make('Failed: ' . Str::limit((string) $latest->message, 500) . ' The previous version stays live.')->weight('bold')->color('danger');
-        }
-
         $publishes = app(CurrentPublish::class);
         $rollback = $publishes->rollback($overview->siteId);
+
+        if ($latest instanceof Publish && $latest->status === PublishStatus::Failed && ($rollback === null || $latest->id > $rollback->id)) {
+            return Text::make('Failed: ' . Str::limit((string) $latest->message, 500) . ' The previous version stays live.')->weight('bold')->color('danger');
+        }
 
         if ($rollback !== null) {
             return Text::make('Live since ' . $rollback->finished_at?->format('Y-m-d H:i') . ", release {$rollback->release} (rolled back).")->weight('bold')->color('warning');

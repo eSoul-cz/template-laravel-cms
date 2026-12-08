@@ -6,7 +6,10 @@ namespace App\Infrastructure\Models;
 
 use App\Domain\Cms\PublishStatus;
 use App\Domain\Cms\PublishTrigger;
+use Database\Factories\PublishFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -31,8 +34,12 @@ use Illuminate\Support\Carbon;
  * @property-read Site $site
  */
 #[Fillable(['site_id', 'user_id', 'status', 'trigger', 'content_hash', 'build_ref', 'build_url', 'release', 'previous_release', 'message', 'started_at', 'finished_at'])]
+#[UseFactory(PublishFactory::class)]
 class Publish extends Model
 {
+    /** @use HasFactory<PublishFactory> */
+    use HasFactory;
+
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {

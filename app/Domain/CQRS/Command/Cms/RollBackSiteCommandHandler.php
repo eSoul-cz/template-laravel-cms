@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\CQRS\Command\Cms;
 
 use App\Application\Cms\CmsSettings;
+use App\Application\Cms\SitePublishLock;
 use App\Application\Cms\SiteSecrets;
 use App\Application\Contract\Cms\SiteRollback;
 use App\Domain\Cms\BuildTriggerKind;
@@ -16,19 +17,29 @@ use App\Domain\Cms\SiteVariable;
 use App\Domain\CQRS\Cms\CurrentPublish;
 use App\Infrastructure\Models\Publish;
 use App\Infrastructure\Models\Site;
+use Carbon\CarbonInterface;
 use Esoul\Cqrs\Attributes\HandlesCommand;
 use Esoul\Cqrs\Contracts\CommandHandlerInterface;
 use Esoul\Cqrs\Contracts\CommandInterface;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Database\ConnectionInterface;
 use LogicException;
 
 #[HandlesCommand(RollBackSiteCommand::class)]
 final readonly class RollBackSiteCommandHandler implements CommandHandlerInterface
 {
+    /** Held over the publisher's answer (at most 60 s) and the record; an automatic publish waits for it meanwhile. */
+    private const int LOCK_SECONDS = 90;
+
+    /** How long a rollback waits for an automatic publish that is being started. */
+    private const int LOCK_WAIT_SECONDS = 15;
+
     public function __construct(
         private SiteRollback $rollback,
         private CurrentPublish $publishes,
         private SiteSecrets $secrets,
+        private ConnectionInterface $db,
     ) {}
 
     /**
@@ -57,25 +68,59 @@ final readonly class RollBackSiteCommandHandler implements CommandHandlerInterfa
             throw new RollbackRefused(RollbackRefusal::Unsupported, 'The site is not configured, set ' . implode(', ', $missing) . '.');
         }
 
+        // An automatic publish checks the pause and starts under the same lock, so none starts between the switch and the pause.
+        $lock = SitePublishLock::of($site->id, self::LOCK_SECONDS);
+
+        try {
+            $lock->block(self::LOCK_WAIT_SECONDS);
+        } catch (LockTimeoutException) {
+            throw new RollbackRefused(RollbackRefusal::Busy, 'An automatic publish of the site is being started.');
+        }
+
+        try {
+            return $this->rollBack($site, $command);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /** @throws RollbackRefused */
+    private function rollBack(Site $site, RollBackSiteCommand $command): int
+    {
         $from = $this->publishes->live($site->id)?->release;
         $startedAt = now();
 
         try {
             $switched = $this->rollback->rollBack($site->key, $command->release);
         } catch (RollbackRefused $refused) {
-            $this->record($site, $command, PublishStatus::Failed, $command->release, $from, $refused->getMessage(), $startedAt);
+            // A lost answer (a timeout, a dropped connection, a proxy error) says nothing of the switch: the site is asked
+            // which release it serves, and a switch that happened is recorded as one.
+            $served = $refused->reason === RollbackRefusal::Failed ? $this->rollback->servedRelease($site->url) : null;
 
-            throw $refused;
+            if ($served === null || $served !== $command->release) {
+                $known = $refused->reason !== RollbackRefusal::Failed ? '' : ($served === null
+                    ? ' Whether the site switched is not known: its release could not be read.'
+                    : " The site serves {$served}.");
+                $this->record($site, $command, PublishStatus::Failed, $command->release, $from, $refused->getMessage() . $known, $startedAt);
+
+                throw $refused;
+            }
+
+            $switched = ['previous' => $from, 'current' => $served];
         }
 
-        $id = $this->record($site, $command, PublishStatus::Success, $switched['current'], $switched['previous'], "Rolled back from {$switched['previous']} to {$switched['current']}.", $startedAt);
-        // Owner's decision (2026-12-08): the next automatic publish would undo the rollback, so it waits for an administrator.
-        $site->update(['auto_publish_paused' => true]);
+        // The record and the pause hold together: a rollback in the history always holds automatic publishing.
+        return $this->db->transaction(function () use ($site, $command, $switched, $startedAt): int {
+            $previous = $switched['previous'] ?? 'an unknown release';
+            $id = $this->record($site, $command, PublishStatus::Success, $switched['current'], $switched['previous'], "Rolled back from {$previous} to {$switched['current']}.", $startedAt);
+            // Owner's decision (2026-12-08): the next automatic publish would undo the rollback, so it waits for an administrator.
+            $site->update(['auto_publish_paused' => true]);
 
-        return $id;
+            return $id;
+        });
     }
 
-    private function record(Site $site, RollBackSiteCommand $command, PublishStatus $status, string $release, ?string $previous, string $message, mixed $startedAt): int
+    private function record(Site $site, RollBackSiteCommand $command, PublishStatus $status, string $release, ?string $previous, string $message, CarbonInterface $startedAt): int
     {
         // The live site has the content of the build that made the release: the export hash of that build.
         $built = $status === PublishStatus::Success

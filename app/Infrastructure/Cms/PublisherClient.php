@@ -136,6 +136,19 @@ final readonly class PublisherClient implements CoalescingBuildTrigger, SiteRoll
         return ['previous' => $previous, 'current' => $current];
     }
 
+    public function servedRelease(string $siteUrl): ?string
+    {
+        try {
+            $response = Http::withoutRedirecting()->timeout(10)->get(rtrim($siteUrl, '/') . '/.well-known/release');
+        } catch (ConnectionException) {
+            return null;
+        }
+
+        $release = trim($response->body());
+
+        return $response->status() === 200 && preg_match('/^r[0-9A-Za-z-]{1,62}$/', $release) === 1 ? $release : null;
+    }
+
     /** `cms.publisher.url` with `{site}` replaced by the site key, without a trailing slash. */
     private function baseUrl(string $siteKey): string
     {
