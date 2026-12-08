@@ -169,11 +169,14 @@ asks the publisher of a site to build it, and each site's build reads its conten
   the site no longer has (422) are told to the administrator and change nothing. After a rollback, **automatic publishing of that site is
   paused**: saves are recorded as unpublished changes but publish nothing, and a banner above the admin (in its site's section on the
   Publish page) names the release. **Resume publishing** (administrators) ends the pause and publishes the current content. With
-  `DEPLOY_SCHEME=manual` the banner warns that the next publish replaces the rollback. Any successful build after the rollback (a publish,
-  Rebuild now, the build of a new publisher container at a deploy) ends it. Rollbacks are per site, in either `CMS_SITE_MODE`. A lost answer
-  of the publisher is checked against the site's `/.well-known/release`: a switch that happened is recorded as a rollback and pauses. A
-  rollback and an automatic publish of the same site take one lock (`SitePublishLock`), so none starts between the switch and the pause.
-  The media prune keeps the files of every release the publisher keeps (the newest three, the active and the previous one).
+  `DEPLOY_SCHEME=manual` the banner warns that the next publish replaces the rollback. A successful build that installs a newer release
+  than the one the rollback left (a publish, Rebuild now, the build of a new publisher container at a deploy) ends it; a repeated report of
+  an older build does not. Rollbacks are per site, in either `CMS_SITE_MODE`. A lost answer
+  of the publisher is checked against its `GET /release` (a staging site's basic auth does not stand in the way): a switch that happened is
+  recorded as a rollback and pauses; when the publisher cannot say either, the attempt is recorded as `unknown`, pauses too and the banner
+  asks to check the site. A rollback and an automatic publish of the same site take one lock (`SitePublishLock`), so none starts between
+  the switch and the pause. The media prune keeps the files of every release the publisher keeps (the newest three, the active and the
+  previous one), and prunes nothing of a site that may serve a release whose build the history does not hold.
 - **Contract v2:** the export of a site holds `site`, its `locales` with their settings, and its published pages of every language. A language
   without a translation of a published default-language page gets a fallback entry with the default page's content (`fallback: {contentLocale,
   originalPath}`), unless the page is not offered in other languages.

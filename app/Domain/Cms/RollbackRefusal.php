@@ -15,4 +15,6 @@ enum RollbackRefusal: string
     case Unsupported = 'unsupported';
     /** The publisher could not be reached or could not switch the release. */
     case Failed = 'failed';
+    /** The answer was lost and the publisher cannot say which release the site serves: automatic publishing pauses. */
+    case Unknown = 'unknown';
 }

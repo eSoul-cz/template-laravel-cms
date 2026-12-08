@@ -265,7 +265,7 @@ final class PublishWebsite extends Page implements HasTable
             CommandBus::dispatch(new RollBackSiteCommand($user, $site->id, $record->release));
         } catch (RollbackRefused $refused) {
             // The publisher's own text goes to the history and, when unexpected, the log; the admin gets the reason.
-            if ($refused->reason === RollbackRefusal::Failed) {
+            if ($refused->reason === RollbackRefusal::Failed || $refused->reason === RollbackRefusal::Unknown) {
                 report($refused);
             }
 
@@ -274,6 +274,7 @@ final class PublishWebsite extends Page implements HasTable
                 RollbackRefusal::UnknownRelease => "The site no longer has release {$record->release}: the publisher keeps the last three releases.",
                 RollbackRefusal::Unsupported => $refused->getMessage(),
                 RollbackRefusal::Failed => 'The publisher could not switch the release. See the application log for details.',
+                RollbackRefusal::Unknown => 'The publisher did not answer, and it is not known whether the site switched. Automatic publishing is paused: check the site, then resume publishing or roll back again.',
             })->persistent()->send();
 
             return;
@@ -496,7 +497,9 @@ final class PublishWebsite extends Page implements HasTable
         }
 
         if ($rollback !== null) {
-            return Text::make('Live since ' . $rollback->finished_at?->format('Y-m-d H:i') . ", release {$rollback->release} (rolled back).")->weight('bold')->color('warning');
+            return $rollback->status === PublishStatus::Success
+                ? Text::make('Live since ' . $rollback->finished_at?->format('Y-m-d H:i') . ", release {$rollback->release} (rolled back).")->weight('bold')->color('warning')
+                : Text::make("Not known: a rollback to {$rollback->release} got no answer.")->weight('bold')->color('warning');
         }
 
         $live = $publishes->live($overview->siteId);

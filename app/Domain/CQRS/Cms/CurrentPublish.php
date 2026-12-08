@@ -52,33 +52,41 @@ final readonly class CurrentPublish
     }
 
     /**
-     * The rollback the site still serves: the last successful one, unless a build succeeded after it (a publish, Rebuild now,
-     * a publisher's start build after a deploy), which replaced it. Builds are ordered by id: the publisher refuses a rollback
-     * while a build runs or waits, so a build that succeeds after a rollback started after it.
+     * The rollback the site still serves, or may serve: the last successful one, or one whose answer was lost and whose
+     * outcome is not known (PublishStatus::Unknown). A build replaces it once it installed a release newer than the one the
+     * rollback left (a publish, Rebuild now, a publisher's start build after a deploy). The release decides, not the order
+     * of the rows: a late or repeated report of a build from before the rollback (a start report sent again) names an older
+     * release and replaces nothing, and a publish started while the rollback was recorded replaces it once it is installed.
+     * Without a known release left behind, the order of the rows decides.
      */
     public function rollback(int $siteId): ?Publish
     {
-        $rollback = Publish::query()->where('site_id', $siteId)->where('trigger', PublishTrigger::Rollback)->where('status', PublishStatus::Success)->latest('id')->first();
+        $rollback = Publish::query()->where('site_id', $siteId)->where('trigger', PublishTrigger::Rollback)
+            ->whereIn('status', [PublishStatus::Success, PublishStatus::Unknown])->latest('id')->first();
 
         if ($rollback === null) {
             return null;
         }
 
-        $replaced = Publish::query()->where('site_id', $siteId)->where('trigger', '!=', PublishTrigger::Rollback)
-            ->where('status', PublishStatus::Success)->where('id', '>', $rollback->id)->exists();
+        $builds = Publish::query()->where('site_id', $siteId)->where('trigger', '!=', PublishTrigger::Rollback)->where('status', PublishStatus::Success);
+        $left = max((string) $rollback->previous_release, (string) $rollback->release);
+        $replaced = $rollback->previous_release !== null
+            ? $builds->where('release', '>', $left)->exists()
+            : $builds->where('id', '>', $rollback->id)->exists();
 
         return $replaced ? null : $rollback;
     }
 
     /**
      * The build the site serves: after a rollback the build that made the release it switched to (the rollback itself when
-     * the history does not hold that build), else the newest successful build.
+     * the history does not hold that build), else the newest successful build. A rollback whose outcome is not known changes
+     * nothing here.
      */
     public function live(int $siteId): ?Publish
     {
         $rollback = $this->rollback($siteId);
 
-        if ($rollback === null) {
+        if ($rollback === null || $rollback->status !== PublishStatus::Success) {
             return $this->lastSuccessful($siteId);
         }
 

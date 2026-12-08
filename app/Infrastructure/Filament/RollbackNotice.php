@@ -33,9 +33,16 @@ final class RollbackNotice
         $rollback->loadMissing('user');
         $paused = CmsSettings::deployScheme() === DeployScheme::Auto && $site->auto_publish_paused;
         $when = 'Rolled back ' . $rollback->finished_at?->format('Y-m-d H:i') . ($rollback->user === null ? '' : " by {$rollback->user->name}") . '.';
+        $known = $rollback->status === PublishStatus::Success;
+
+        if ( ! $known) {
+            $when = 'A rollback ' . $rollback->finished_at?->format('Y-m-d H:i') . ($rollback->user === null ? '' : " by {$rollback->user->name}")
+                . ' got no answer, and the publisher could not say which release the site serves. Check the site.';
+        }
 
         return [
-            'heading' => "{$site->name} runs an older release, {$rollback->release}" . ($paused ? '; automatic publishing is paused' : ''),
+            'heading' => ($known ? "{$site->name} runs an older release, {$rollback->release}" : "{$site->name} may run an older release, {$rollback->release}")
+                . ($paused ? '; automatic publishing is paused' : ''),
             'description' => $when . ($paused
                 ? ' Saved changes wait until an administrator resumes publishing on the Publish page, which publishes the current content.'
                 : ' The next publish replaces it with the current content.'),
@@ -50,7 +57,7 @@ final class RollbackNotice
         }
 
         // Only sites that were ever rolled back are looked at, so a page load costs one query in the common case.
-        $rolledBack = Publish::query()->where('trigger', PublishTrigger::Rollback)->where('status', PublishStatus::Success)->distinct()->pluck('site_id')
+        $rolledBack = Publish::query()->where('trigger', PublishTrigger::Rollback)->whereIn('status', [PublishStatus::Success, PublishStatus::Unknown])->distinct()->pluck('site_id')
             ->map(static fn (mixed $id): int => is_numeric($id) ? (int) $id : 0)->all();
 
         if ($rolledBack === []) {

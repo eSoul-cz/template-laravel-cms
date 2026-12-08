@@ -54,10 +54,13 @@ final class PrunePublicMedia extends Command
         // The site can be rolled back to any release its publisher keeps (ADR-0010 Decision 7): the newest three, and the
         // active and the previous one, which after a rollback can be older. The files the builds of those releases exported
         // stay. A release shared by several publishes counts from the first of them.
+        $blocked = [];
+
         foreach ($anchors->keys() as $siteId) {
             $successful = Publish::query()->where('site_id', $siteId)->where('status', PublishStatus::Success)->whereNotNull('release');
-            // What was live last and before it: builds and rollbacks in the order they happened.
-            $liveAndPrevious = (clone $successful)->orderByDesc('id')->pluck('release')->unique()->take(2)->all();
+            // What was live last and before it: builds and rollbacks (also one whose outcome is not known) in the order they happened.
+            $liveAndPrevious = Publish::query()->where('site_id', $siteId)->whereIn('status', [PublishStatus::Success, PublishStatus::Unknown])
+                ->whereNotNull('release')->orderByDesc('id')->pluck('release')->map(static fn (mixed $release): string => is_string($release) ? $release : '')->unique()->take(2)->all();
             $builds = (clone $successful)
                 ->where('trigger', '!=', PublishTrigger::Rollback)
                 ->groupBy('release')
@@ -69,9 +72,23 @@ final class PrunePublicMedia extends Command
                 ->filter()
                 ->min();
 
+            // A release the site may serve whose build the history does not hold (a rollback to it, a build marked failed
+            // by the timeout): the time its files were exported is not known, so nothing of the site is pruned.
+            if (array_diff($liveAndPrevious, $builds->map(static fn (Publish $build): string => (string) $build->release)->all()) !== []) {
+                $blocked[] = $siteId;
+
+                continue;
+            }
+
             if ($kept instanceof CarbonImmutable && $kept->lessThan($anchors[$siteId])) {
                 $anchors[$siteId] = $kept;
             }
+        }
+
+        if ($blocked !== []) {
+            $this->info('A live or previous release of ' . Site::query()->whereKey($blocked)->orderBy('key')->pluck('key')->implode(', ') . ' has no successful build in the history, nothing to prune.');
+
+            return self::SUCCESS;
         }
 
         $unanchored = Site::query()->whereKeyNot($anchors->keys()->all())->orderBy('key')->pluck('key');

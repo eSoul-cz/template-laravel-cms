@@ -10,6 +10,8 @@ enum PublishStatus: string
     case Running = 'running';
     case Success = 'success';
     case Failed = 'failed';
+    /** A rollback whose answer was lost: whether the site switched is not known (ADR-0010 Decision 7). */
+    case Unknown = 'unknown';
 
     public function label(): string
     {
@@ -22,11 +24,12 @@ enum PublishStatus: string
             self::Queued, self::Running => 'info',
             self::Success => 'success',
             self::Failed => 'danger',
+            self::Unknown => 'warning',
         };
     }
 
     public function isFinished(): bool
     {
-        return $this === self::Success || $this === self::Failed;
+        return $this !== self::Queued && $this !== self::Running;
     }
 }

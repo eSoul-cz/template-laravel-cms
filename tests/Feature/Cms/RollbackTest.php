@@ -12,6 +12,7 @@ use App\Domain\Cms\RevisionSource;
 use App\Domain\Cms\RollbackRefusal;
 use App\Domain\Cms\RollbackRefused;
 use App\Domain\CQRS\Cms\CurrentPublish;
+use App\Domain\CQRS\Command\Cms\RecordStartPublishCommand;
 use App\Domain\CQRS\Command\Cms\ResumeAutoPublishCommand;
 use App\Domain\CQRS\Command\Cms\RollBackSiteCommand;
 use App\Domain\CQRS\Command\Cms\SavePageCommand;
@@ -25,13 +26,14 @@ use App\Infrastructure\Models\Site;
 use App\Infrastructure\Models\User;
 use Esoul\LaravelCqrs\Facades\CommandBus;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Sleep;
 use Livewire\Livewire;
-use RuntimeException;
 use Tests\Support\PageFixtures;
 use Tests\Support\Sites;
 use Tests\TestCase;
@@ -40,8 +42,6 @@ use Tests\TestCase;
 final class RollbackTest extends TestCase
 {
     private const string PUBLISHER = 'http://publisher-main:8787';
-
-    private const string SITE_RELEASE = 'https://main.example.com/.well-known/release';
 
     private const string OLDER = 'r20261208T090000Z-aaaaaaa';
 
@@ -212,7 +212,7 @@ final class RollbackTest extends TestCase
     {
         Http::fake([
             self::PUBLISHER . '/rollbacks' => Http::failedConnection(),
-            self::SITE_RELEASE => Http::response(self::OLDER . "\n"),
+            self::PUBLISHER . '/release' => Http::response(['current' => self::OLDER]),
         ]);
 
         CommandBus::dispatch(new RollBackSiteCommand($this->admin, $this->site->id, self::OLDER));
@@ -220,13 +220,16 @@ final class RollbackTest extends TestCase
         $rollback = Publish::query()->where('trigger', PublishTrigger::Rollback)->sole();
         self::assertSame([PublishStatus::Success, self::OLDER, self::NEWER], [$rollback->status, $rollback->release, $rollback->previous_release]);
         self::assertTrue(app(CurrentPublish::class)->autoPublishPaused($this->site->id));
+        Http::assertSent(fn (Request $request): bool => $request->url() === self::PUBLISHER . '/release'
+            && $request->method() === 'GET'
+            && $request->hasHeader('Authorization', 'Bearer publisher-secret'));
     }
 
     public function test_a_lost_answer_is_a_failure_when_the_site_still_serves_another_release(): void
     {
         Http::fake([
             self::PUBLISHER . '/rollbacks' => Http::failedConnection(),
-            self::SITE_RELEASE => Http::response(self::NEWER),
+            self::PUBLISHER . '/release' => Http::response(['current' => self::NEWER]),
         ]);
 
         try {
@@ -243,12 +246,13 @@ final class RollbackTest extends TestCase
     public function test_the_record_and_the_pause_are_written_together(): void
     {
         Http::fake([self::PUBLISHER . '/rollbacks' => Http::response(['previous' => self::NEWER, 'current' => self::OLDER])]);
-        Site::updating(static fn () => throw new RuntimeException('The database refused the pause.'));
+        // The database refuses the pause.
+        DB::statement("CREATE TRIGGER refuse_pause BEFORE UPDATE OF auto_publish_paused ON sites BEGIN SELECT RAISE(ABORT, 'refused'); END");
 
         try {
             CommandBus::dispatch(new RollBackSiteCommand($this->admin, $this->site->id, self::OLDER));
             self::fail('The pause was lost silently.');
-        } catch (RuntimeException) {
+        } catch (QueryException) {
         }
 
         // No rollback in the history that does not hold automatic publishing.
@@ -307,6 +311,80 @@ final class RollbackTest extends TestCase
         $this->rollBack();
 
         Livewire::test(PublishWebsite::class)->assertSee('(rolled back)')->assertDontSee('Failed:');
+    }
+
+    public function test_a_resume_while_the_publisher_switches_does_not_lose_the_pause(): void
+    {
+        // The site is paused from an earlier rollback; an administrator resumes it while another rolls it back again.
+        $this->site->update(['auto_publish_paused' => true]);
+        Http::fake([self::PUBLISHER . '/rollbacks' => function () {
+            Site::query()->whereKey($this->site->id)->update(['auto_publish_paused' => false]);
+
+            return Http::response(['previous' => self::NEWER, 'current' => self::OLDER]);
+        }]);
+
+        CommandBus::dispatch(new RollBackSiteCommand($this->admin, $this->site->id, self::OLDER));
+
+        self::assertTrue(app(CurrentPublish::class)->autoPublishPaused($this->site->id));
+    }
+
+    public function test_a_rollback_whose_outcome_is_not_known_pauses_automatic_publishing(): void
+    {
+        Http::fake([
+            self::PUBLISHER . '/rollbacks' => Http::failedConnection(),
+            self::PUBLISHER . '/release' => Http::response(['message' => 'cannot read current'], 500),
+        ]);
+
+        try {
+            CommandBus::dispatch(new RollBackSiteCommand($this->admin, $this->site->id, self::OLDER));
+            self::fail('A rollback of unknown outcome was taken as done.');
+        } catch (RollbackRefused $refused) {
+            self::assertSame(RollbackRefusal::Unknown, $refused->reason);
+        }
+
+        self::assertSame(PublishStatus::Unknown, Publish::query()->where('trigger', PublishTrigger::Rollback)->sole()->status);
+        self::assertTrue(app(CurrentPublish::class)->autoPublishPaused($this->site->id));
+        // What is live is not known: the newest build stays the one the admin works from.
+        self::assertSame($this->newer->id, app(CurrentPublish::class)->live($this->site->id)?->id);
+        $this->get('/admin')->assertOk()->assertSee('may run an older release');
+    }
+
+    public function test_a_late_start_report_of_the_release_before_the_rollback_does_not_end_it(): void
+    {
+        $this->rollBack();
+
+        // The publisher sends the start report of the release the site left once more (a retry).
+        CommandBus::dispatch(new RecordStartPublishCommand($this->site->id, true, 'sha256:newer', self::NEWER, null));
+
+        self::assertNotNull(app(CurrentPublish::class)->rollback($this->site->id));
+        self::assertTrue(app(CurrentPublish::class)->autoPublishPaused($this->site->id));
+
+        // A deploy's start build installs a newer release: that ends the rollback.
+        CommandBus::dispatch(new RecordStartPublishCommand($this->site->id, true, 'sha256:deployed', 'r20261208T120000Z-fffffff', null));
+
+        self::assertNull(app(CurrentPublish::class)->rollback($this->site->id));
+    }
+
+    public function test_a_publish_started_while_the_rollback_was_recorded_ends_it_once_installed(): void
+    {
+        // Its row is older than the rollback's, but the build installs a newer release than the one the rollback left.
+        $publish = Publish::factory()->create(['site_id' => $this->site->id, 'status' => PublishStatus::Queued, 'finished_at' => null]);
+        $this->rollBack();
+        self::assertNotNull(app(CurrentPublish::class)->rollback($this->site->id));
+
+        $publish->update(['status' => PublishStatus::Success, 'release' => 'r20261208T110000Z-ccccccc', 'finished_at' => now()]);
+
+        self::assertNull(app(CurrentPublish::class)->rollback($this->site->id));
+    }
+
+    public function test_the_banner_shows_a_site_name_as_text(): void
+    {
+        $this->site->update(['name' => '<script>alert(1)</script>']);
+        $this->rollBack();
+
+        $this->get('/admin')->assertOk()
+            ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)
+            ->assertDontSee('<script>alert(1)</script>', false);
     }
 
     private function rollBack(): void

@@ -55,6 +55,21 @@ final class PrunePublicMediaTest extends TestCase
         $disk->assertMissing('only-60.png');
     }
 
+    public function test_nothing_is_pruned_while_the_site_serves_a_release_without_a_build(): void
+    {
+        $disk = Storage::fake(PublicMediaStore::DISK);
+        $site = Sites::main();
+        $this->build($site->id, 'r20261128T000000Z-eeeeeee', 10);
+        // Rolled back to a release whose build the history does not hold: when its files were exported is not known.
+        Publish::factory()->release('r20261009T000000Z-aaaaaaa')->create(['site_id' => $site->id, 'trigger' => PublishTrigger::Rollback, 'previous_release' => 'r20261128T000000Z-eeeeeee']);
+        $disk->put('only-old.png', 'a');
+        touch($disk->path('only-old.png'), now()->subDays(60)->getTimestamp());
+
+        $this->artisan('cms:prune-public-media')->assertSuccessful();
+
+        $disk->assertExists('only-old.png');
+    }
+
     public function test_the_files_of_the_previous_release_older_than_the_newest_three_stay(): void
     {
         $disk = Storage::fake(PublicMediaStore::DISK);

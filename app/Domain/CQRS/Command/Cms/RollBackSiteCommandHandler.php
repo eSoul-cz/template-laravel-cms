@@ -93,14 +93,25 @@ final readonly class RollBackSiteCommandHandler implements CommandHandlerInterfa
         try {
             $switched = $this->rollback->rollBack($site->key, $command->release);
         } catch (RollbackRefused $refused) {
-            // A lost answer (a timeout, a dropped connection, a proxy error) says nothing of the switch: the site is asked
-            // which release it serves, and a switch that happened is recorded as one.
-            $served = $refused->reason === RollbackRefusal::Failed ? $this->rollback->servedRelease($site->url) : null;
+            // A lost answer (a timeout, a dropped connection, a proxy error) says nothing of the switch: the publisher is asked
+            // which release the site serves, and a switch that happened is recorded as one.
+            $served = $refused->reason === RollbackRefusal::Failed ? $this->rollback->servedRelease($site->key) : null;
 
-            if ($served === null || $served !== $command->release) {
-                $known = $refused->reason !== RollbackRefusal::Failed ? '' : ($served === null
-                    ? ' Whether the site switched is not known: its release could not be read.'
-                    : " The site serves {$served}.");
+            // Nobody can say whether the site switched: the attempt holds automatic publishing like a rollback, since a
+            // publish could undo a switch that did happen, until an administrator checks the site and resumes.
+            if ($refused->reason === RollbackRefusal::Failed && $served === null) {
+                $message = $refused->getMessage() . ' Whether the site switched is not known: the publisher could not say which release it serves.';
+
+                $this->db->transaction(function () use ($site, $command, $from, $message, $startedAt): void {
+                    $this->record($site, $command, PublishStatus::Unknown, $command->release, $from, $message, $startedAt);
+                    $this->pause($site);
+                });
+
+                throw new RollbackRefused(RollbackRefusal::Unknown, $message);
+            }
+
+            if ($served !== $command->release) {
+                $known = $served === null ? '' : " The site serves {$served}.";
                 $this->record($site, $command, PublishStatus::Failed, $command->release, $from, $refused->getMessage() . $known, $startedAt);
 
                 throw $refused;
@@ -114,10 +125,19 @@ final readonly class RollBackSiteCommandHandler implements CommandHandlerInterfa
             $previous = $switched['previous'] ?? 'an unknown release';
             $id = $this->record($site, $command, PublishStatus::Success, $switched['current'], $switched['previous'], "Rolled back from {$previous} to {$switched['current']}.", $startedAt);
             // Owner's decision (2026-12-08): the next automatic publish would undo the rollback, so it waits for an administrator.
-            $site->update(['auto_publish_paused' => true]);
+            $this->pause($site);
 
             return $id;
         });
+    }
+
+    /**
+     * Always written, never compared with the site as read before the lock: a resume meanwhile may have cleared it, and
+     * the model, still `true`, would write nothing.
+     */
+    private function pause(Site $site): void
+    {
+        Site::query()->whereKey($site->id)->update(['auto_publish_paused' => true]);
     }
 
     private function record(Site $site, RollBackSiteCommand $command, PublishStatus $status, string $release, ?string $previous, string $message, CarbonInterface $startedAt): int
