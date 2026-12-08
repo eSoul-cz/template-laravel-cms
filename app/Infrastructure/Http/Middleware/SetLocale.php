@@ -12,6 +12,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
+use Symfony\Component\HttpFoundation\AcceptHeader;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -88,11 +89,18 @@ final readonly class SetLocale
         return is_string($code) ? $this->locales->find($code) : null;
     }
 
-    /** The first listed locale among the languages of the `Accept-Language` header, which Symfony sorts by quality. */
+    /**
+     * The first listed locale among the languages of the `Accept-Language` header, by quality. A language with `q=0` is one the visitor
+     * refuses; `Request::getLanguages()` keeps it, so the header is read here.
+     */
     private function acceptedLocale(Request $request): ?Locale
     {
-        foreach ($request->getLanguages() as $language) {
-            $locale = $this->locales->findBySegment(strtolower(strtok($language, '_-') ?: ''));
+        foreach (AcceptHeader::fromString($request->headers->get('Accept-Language'))->all() as $language) {
+            if ($language->getQuality() <= 0.0) {
+                continue;
+            }
+
+            $locale = $this->locales->findBySegment(strtolower(strtok($language->getValue(), '_-') ?: ''));
 
             if ($locale !== null) {
                 return $locale;

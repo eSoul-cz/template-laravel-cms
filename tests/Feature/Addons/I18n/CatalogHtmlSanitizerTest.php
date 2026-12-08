@@ -5,10 +5,27 @@ declare(strict_types=1);
 namespace Tests\Feature\Addons\I18n;
 
 use App\Infrastructure\Localization\CatalogHtmlSanitizer;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 final class CatalogHtmlSanitizerTest extends TestCase
 {
+    /** @return iterable<string, array{string, bool}> a link target and whether it stays: what the compiler accepts in a literal `href` */
+    public static function linkTargets(): iterable
+    {
+        yield 'site path' => ['/kontakt', true];
+        yield 'fragment' => ['#sekce', true];
+        yield 'query' => ['?tab=1', true];
+        yield 'https' => ['https://example.com/x', true];
+        yield 'mailto' => ['mailto:me@example.com', true];
+        yield 'path relative to the page' => ['kontakt', false];
+        yield 'parent path' => ['../x', false];
+        yield 'protocol-relative' => ['//evil.example', false];
+        yield 'protocol-relative with a backslash' => ['/\\evil.example', false];
+        yield 'protocol-relative behind a tab' => ["/\t/evil.example", false];
+        yield 'http' => ['http://example.com', false];
+    }
+
     public function test_the_markup_the_compiler_accepts_in_html_copy_stays(): void
     {
         $html = $this->sanitize(
@@ -37,6 +54,14 @@ final class CatalogHtmlSanitizerTest extends TestCase
             self::assertStringNotContainsString($forbidden, $html);
         }
         self::assertStringContainsString('<strong>y</strong>', $html);
+    }
+
+    #[DataProvider('linkTargets')]
+    public function test_a_link_target_stays_only_in_a_form_the_compiler_accepts(string $target, bool $stays): void
+    {
+        $html = $this->sanitize('<a href="' . htmlspecialchars($target) . '">x</a>');
+
+        self::assertSame($stays, str_contains($html, 'href='), $html);
     }
 
     private function sanitize(string $html): string

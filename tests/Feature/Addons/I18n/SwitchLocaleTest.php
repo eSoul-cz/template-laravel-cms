@@ -48,6 +48,12 @@ final class SwitchLocaleTest extends TestCase
         $this->from('https://elsewhere.example/fixture/page')
             ->post(route('locale.update'), ['locale' => 'en_US'])
             ->assertRedirect('/');
+
+        foreach (['http://:80', '//'] as $invalid) {
+            $this->withHeader('referer', $invalid)
+                ->post(route('locale.update'), ['locale' => 'en_US'])
+                ->assertRedirect('/');
+        }
     }
 
     public function test_a_locale_that_is_not_listed_is_rejected(): void

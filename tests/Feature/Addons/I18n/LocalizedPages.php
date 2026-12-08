@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 
 /**
- * The routes of the tests: a few pages under `Route::localized()` and one outside it, on the fixture catalog (FixtureCatalog). `fixture.home`
- * takes over `/` for the test, which is what the redirect of `/` needs.
+ * The routes of the tests: a few pages under `Route::localized()`, one of them inside a named group (`account.`), and one outside it, on
+ * the fixture catalog (FixtureCatalog). `fixture.home` takes over `/` for the test, which is what the redirect of `/` needs.
  */
 trait LocalizedPages
 {
@@ -27,6 +27,12 @@ trait LocalizedPages
             });
 
             Route::get('fixture/plain', static fn (): string => Blade::render("@langText('fixture.title')"))->name('fixture.plain');
+
+            Route::name('account.')->group(static function (): void {
+                Route::localized(static function (): void {
+                    Route::get('fixture/account', static fn (): string => 'account')->name('fixture.account');
+                });
+            });
         });
 
         // Routes added after the application booted have to be looked up by name again.

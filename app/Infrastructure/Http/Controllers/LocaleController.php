@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 /**
@@ -33,13 +34,17 @@ final readonly class LocaleController
         $request->session()->put(SetLocale::SESSION_KEY, $locale->code);
 
         // `/` is the one URL every project has: it answers in the stored choice (SetLocale), so a visitor who came from nowhere
-        // known, or from another host, starts there.
+        // known, from another host or from a `Referer` that is not a URL (`http://:80`), starts there.
         $previous = $request->headers->get('referer');
-        if ($previous === null) {
+        if ($previous === null || $previous === '') {
             return redirect()->to('/');
         }
 
-        $page = Request::create($previous);
+        try {
+            $page = Request::create($previous);
+        } catch (BadRequestException) {
+            return redirect()->to('/');
+        }
         if ($page->getHost() !== $request->getHost()) {
             return redirect()->to('/');
         }

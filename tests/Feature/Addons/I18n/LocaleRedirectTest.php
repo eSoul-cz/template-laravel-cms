@@ -26,6 +26,8 @@ final class LocaleRedirectTest extends TestCase
     {
         $this->get('/', ['Accept-Language' => 'cs-CZ,en;q=0.5'])->assertOk()->assertSee('Zkušební nadpis');
         $this->get('/', ['Accept-Language' => 'de, fr;q=0.8'])->assertOk()->assertSee('Zkušební nadpis');
+        // `q=0` refuses a language.
+        $this->get('/', ['Accept-Language' => 'fr, en;q=0'])->assertOk()->assertSee('Zkušební nadpis');
         // Without the header; a test request carries `en-us` by default.
         $this->get('/', ['Accept-Language' => ''])->assertOk()->assertSee('Zkušební nadpis');
     }

@@ -26,6 +26,12 @@ use InvalidArgumentException;
  */
 final readonly class LocalizedRoutes
 {
+    /**
+     * The action key of the name prefix of the groups around `Route::localized()` (`account.`). Laravel puts it before the locale's
+     * name prefix (`account.contact`, `account.en.contact`), so a variant's name is built around it.
+     */
+    private const string OUTER_NAME = 'localized_outer_name';
+
     public function __construct(
         private Router $router,
         private UrlGenerator $urls,
@@ -41,9 +47,11 @@ final readonly class LocalizedRoutes
     {
         $default = $this->locales->default;
         $others = array_filter($this->locales->all, fn (Locale $locale): bool => ! $this->locales->isDefault($locale));
+        $group = Arr::last($this->router->getGroupStack());
+        $outer = is_array($group) && is_string($group['as'] ?? null) ? $group['as'] : '';
 
         foreach ([...$others, $default] as $locale) {
-            $attributes = ['locale' => $locale->code];
+            $attributes = ['locale' => $locale->code, self::OUTER_NAME => $outer];
 
             if ( ! $this->locales->isDefault($locale)) {
                 $attributes['prefix'] = $locale->segment;
@@ -68,10 +76,17 @@ final readonly class LocalizedRoutes
         return is_string($code) ? $this->locales->find($code) : null;
     }
 
-    /** The route name of a locale's variant of `$name` (the name in the default locale). */
+    /** The route name of a locale's variant of `$name` (the name in the default locale, `account.contact` → `account.en.contact`). */
     public function nameFor(string $name, Locale $locale): string
     {
-        return $this->locales->isDefault($locale) ? $name : $locale->segment . '.' . $name;
+        if ($this->locales->isDefault($locale)) {
+            return $name;
+        }
+
+        $outer = $this->outerName($this->router->getRoutes()->getByName($name));
+        $outer = str_starts_with($name, $outer) ? $outer : '';
+
+        return $outer . $locale->segment . '.' . substr($name, strlen($outer));
     }
 
     /**
@@ -107,7 +122,7 @@ final readonly class LocalizedRoutes
             return null;
         }
 
-        $base = $this->baseName($name, $current);
+        $base = $this->baseName($route, $name, $current);
         $variant = $this->nameFor($base, $locale);
 
         return $this->router->getRoutes()->hasNamedRoute($variant) ? $this->urls->route($variant, Arr::only($route->originalParameters(), $route->parameterNames()), true) : null;
@@ -140,9 +155,23 @@ final readonly class LocalizedRoutes
         return $alternates;
     }
 
-    /** The name of a route in the default locale, from its name in `$locale`. */
-    private function baseName(string $name, Locale $locale): string
+    /** The name of a route in the default locale, from its name in `$locale` (`account.en.contact` → `account.contact`). */
+    private function baseName(Route $route, string $name, Locale $locale): string
     {
-        return $this->locales->isDefault($locale) ? $name : substr($name, strlen($locale->segment) + 1);
+        if ($this->locales->isDefault($locale)) {
+            return $name;
+        }
+
+        $outer = $this->outerName($route);
+
+        return $outer . substr($name, strlen($outer . $locale->segment . '.'));
+    }
+
+    /** The name prefix of the groups around the `Route::localized()` that defined `$route` (empty without one, or for another route). */
+    private function outerName(?Route $route): string
+    {
+        $outer = $route?->getAction(self::OUTER_NAME);
+
+        return is_string($outer) ? $outer : '';
     }
 }

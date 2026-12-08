@@ -61,6 +61,15 @@ final class LocalizedRoutesTest extends TestCase
         self::assertSame(url('/fixture/plain'), url()->localizedRoute('fixture.plain', locale: 'en_US'));
     }
 
+    public function test_the_name_prefix_of_a_group_around_the_localized_routes_stays_in_front(): void
+    {
+        self::assertSame(url('/en/fixture/account'), route('account.en.fixture.account'));
+        self::assertSame(url('/en/fixture/account'), url()->localizedRoute('account.fixture.account', locale: 'en_US'));
+
+        $this->from(url('/en/fixture/account'))->post(route('locale.update'), ['locale' => 'cs_CZ'])->assertRedirect(url('/fixture/account'));
+        $this->from(url('/fixture/account'))->post(route('locale.update'), ['locale' => 'en_US'])->assertRedirect(url('/en/fixture/account'));
+    }
+
     public function test_a_route_that_is_not_localized_answers_in_the_default_locale(): void
     {
         $this->get('/fixture/plain')->assertOk()->assertSee('Zkušební nadpis')->assertHeader('Content-Language', 'cs-CZ');

@@ -30,7 +30,7 @@ msgstr ":Attribute může obsahovat pouze písmena."
 
 msgctxt "validation.alpha_dash"
 msgid "The :attribute field must only contain letters, numbers, dashes, and underscores."
-msgstr ":Attribute může obsahovat pouze písmena, číslice, pomlčky a podtržítka. České znaky (á, é, í, ó, ú, ů, ž, š, č, ř, ď, ť, ň) nejsou podporovány."
+msgstr ":Attribute může obsahovat pouze písmena, číslice, pomlčky a podtržítka."
 
 msgctxt "validation.alpha_num"
 msgid "The :attribute field must only contain letters and numbers."
@@ -38,7 +38,7 @@ msgstr ":Attribute může obsahovat pouze písmena a číslice."
 
 msgctxt "validation.any_of"
 msgid "The :attribute field is invalid."
-msgstr ":attribute pole je neplatné."
+msgstr "Hodnota pole :attribute je neplatná."
 
 msgctxt "validation.array"
 msgid "The :attribute field must be an array."
@@ -150,11 +150,11 @@ msgstr "Pole :attribute nesmí obsahovat žádný z následujících: :values."
 
 msgctxt "validation.doesnt_end_with"
 msgid "The :attribute field must not end with one of the following: :values."
-msgstr ":Attribute nemusí končit jedním z následujících: :values."
+msgstr ":Attribute nesmí končit jedním z následujících: :values."
 
 msgctxt "validation.doesnt_start_with"
 msgid "The :attribute field must not start with one of the following: :values."
-msgstr "Číslo :attribute nemusí začínat jedním z následujících: :values."
+msgstr ":Attribute nesmí začínat jedním z následujících: :values."
 
 msgctxt "validation.email"
 msgid "The :attribute field must be a valid email address."
@@ -210,7 +210,7 @@ msgstr "Pole :attribute musí mít :value prvků nebo více."
 
 msgctxt "validation.gte.file"
 msgid "The :attribute field must be greater than or equal to :value kilobytes."
-msgstr "Velikost souboru :attribute musí být větší nebo rovno :value kB."
+msgstr "Velikost souboru :attribute musí být větší nebo rovna :value kB."
 
 msgctxt "validation.gte.numeric"
 msgid "The :attribute field must be greater than or equal to :value."
@@ -238,7 +238,7 @@ msgstr ":Attribute není obsažen v :other."
 
 msgctxt "validation.in_array_keys"
 msgid "The :attribute field must contain at least one of the following keys: :values."
-msgstr ":attribute pole musí obsahovat alespoň jeden z následujících klíčů: :values."
+msgstr "Pole :attribute musí obsahovat alespoň jeden z následujících klíčů: :values."
 
 msgctxt "validation.integer"
 msgid "The :attribute field must be an integer."
@@ -290,11 +290,11 @@ msgstr ":Attribute by měl obsahovat maximálně :value položek."
 
 msgctxt "validation.lte.file"
 msgid "The :attribute field must be less than or equal to :value kilobytes."
-msgstr "Velikost souboru :attribute musí být menší než :value kB."
+msgstr "Velikost souboru :attribute musí být menší nebo rovna :value kB."
 
 msgctxt "validation.lte.numeric"
 msgid "The :attribute field must be less than or equal to :value."
-msgstr ":Attribute musí být menší nebo rovno než :value."
+msgstr ":Attribute musí být menší nebo rovno :value."
 
 msgctxt "validation.lte.string"
 msgid "The :attribute field must be less than or equal to :value characters."
