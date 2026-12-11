@@ -94,7 +94,7 @@ A pull request that changes behaviour MUST contain a test that fails without the
 
 ## Regression tests
 
-- A bug fix MUST come with a regression test that **fails without the fix**. Run it against the unfixed code once and say so in the pull request.
+- A bug fix MUST come with a regression test that **fails without the fix**. Run it against the unfixed code once and say so in the pull request description in one line: `reverted <change> → <test> fails`. The line is written once, not repeated in every review round. A fix made for a review finding needs a regression test, and its line, only when it fixes a bug ([More tests are not more safety](#more-tests-are-not-more-safety)).
 - The test is named after the behaviour, not the ticket: a reader who never saw the issue has to understand what is protected.
 - The regression test sits at the layer where the bug was observable to its caller, not only in the unit that was patched.
 - A regression test is never deleted as part of unrelated cleanup.

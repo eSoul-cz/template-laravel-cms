@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domain\Providers\AppServiceProvider;
 use App\Domain\Providers\CmsServiceProvider;
 use App\Domain\Providers\Filament\AdminPanelProvider;
+use App\Domain\Providers\LocalizationServiceProvider;
 
 // Service providers of the application live in App\Domain\Providers. That namespace is the one
 // exception to "the domain uses no container, facades or framework": the layer architecture test
@@ -18,7 +19,7 @@ return [
     AdminPanelProvider::class,
     CmsServiceProvider::class,
     // @esoul-addon i18n
-    \App\Domain\Providers\LocalizationServiceProvider::class,
+    LocalizationServiceProvider::class,
     // @esoul-addon-end i18n
     // @esoul-slot providers
 ];

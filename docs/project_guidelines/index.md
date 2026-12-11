@@ -20,7 +20,7 @@ Layers: `general`, `framework/laravel`, `package/mariadb`, `package/mutation-tes
 | [CQRS](cqrs.md) | Commands and queries with esoul-cz/laravel-cqrs - discovery, handlers, writing and calling them. | `framework/laravel` |
 | [Requests and validation](requests-and-validation.md) | Form requests - where validation lives, validated data, mapping to commands and queries, decimal and date input. | `framework/laravel` |
 | [Tools](tools.md) | Versions, where tools run, read-only checks, static analysis, autofixes, code generators and Laravel Boost. | `framework/laravel`, `package/mariadb`, `package/mutation-testing`, `package/i18n` |
-| [Frontend](frontend.md) | Vite and asset builds, Tailwind CSS tokens, pnpm and the frontend commands that hold for every Laravel user interface. | `framework/laravel`, `package/filament`, `package/i18n` |
+| [Frontend](frontend.md) | Vite and asset builds, pnpm and the frontend commands that hold for every Laravel user interface. | `framework/laravel`, `package/filament`, `package/i18n` |
 
 > Local additions go below this managed block. Content outside the block is preserved when the guidelines are synced.
 <!-- esoul-guidelines:end index -->

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Infrastructure\Http\Middleware\SetLocale;
 use App\Infrastructure\Http\Middleware\TrustProxies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -23,7 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             // @esoul-addon i18n
-            \App\Infrastructure\Http\Middleware\SetLocale::class,
+            SetLocale::class,
             // @esoul-addon-end i18n
             // @esoul-slot web-middleware
         ]);

@@ -18,7 +18,7 @@ The commands below are the project's contract with developers, agents and CI.
 | Runtime and delivery | Docker (base image `php-fpm-laravel:8.5`), Jenkins, Komodo | see [deployment.md](deployment.md) |
 | Agent tooling | Laravel Boost (guidelines, skills, MCP), skills in `.agents/skills` | `AGENTS.md`, `.ai/guidelines/`, `skills-lock.json` |
 
-`composer.json`, `package.json` and their lockfiles are authoritative for installed versions. Use documentation that matches the installed majors (Laravel, PHPUnit, Tailwind and the other installed packages), even when a skill links to a newer one; check the installed source before concluding that a feature does not exist. Adding or upgrading a dependency needs the maintainer's approval.
+`composer.json`, `package.json` and their lockfiles are authoritative for installed versions. Use documentation that matches the installed majors (Laravel, PHPUnit and the other installed packages), even when a skill links to a newer one; check the installed source before concluding that a feature does not exist. Adding or upgrading a dependency needs the maintainer's approval.
 
 <!-- from: package/mutation-testing -->
 Mutation testing adds this row:
